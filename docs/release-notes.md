@@ -13,6 +13,7 @@ by commit, is in the [changelog](changelog.md).
 
 ### Changed
 
+- Remove emoji decorations from command help, interactive menus and panels.
 - Require ezplog 2.4.0 or newer and Typer for the command-line interface.
 
 ## 5.6.0 — 2026-11-27

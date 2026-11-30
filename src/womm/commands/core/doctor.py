@@ -34,7 +34,7 @@ def doctor_cmd(
         typer.Option("-v", "--verbose", help="Enable verbose output (DEBUG level)"),
     ] = False,
 ) -> None:
-    """🩺 Report the installed runtime without changing user configuration."""
+    """Report the installed runtime without changing user configuration."""
     from ezplog import LogLevel
 
     from ...interfaces import DoctorInterface

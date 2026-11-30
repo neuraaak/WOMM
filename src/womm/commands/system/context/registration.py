@@ -146,7 +146,7 @@ def context_register(
         bool, typer.Option("-v", "--verbose", help="Verbose mode")
     ] = False,
 ) -> None:
-    """📝 Register scripts in Windows context menu."""
+    """Register scripts in Windows context menu."""
     from ezplog import LogLevel
 
     from ....interfaces import ContextMenuInterface
@@ -235,7 +235,7 @@ def context_unregister(
         typer.Option("-v", "--verbose", help="Enable verbose output (DEBUG level)"),
     ] = False,
 ) -> None:
-    """🗑️ Unregister scripts from Windows context menu."""
+    """Unregister scripts from Windows context menu."""
     from ezplog import LogLevel
 
     from ....interfaces import ContextMenuInterface

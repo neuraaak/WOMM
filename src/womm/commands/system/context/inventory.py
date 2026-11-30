@@ -40,7 +40,7 @@ def context_list(
         typer.Option("-v", "--verbose", help="Enable verbose output (DEBUG level)"),
     ] = False,
 ) -> None:
-    """📋 List registered context menu entries."""
+    """List registered context menu entries."""
     from ezplog import LogLevel
 
     from ....interfaces import ContextMenuInterface
@@ -80,7 +80,7 @@ def context_quick_setup(
         typer.Option("-v", "--verbose", help="Enable verbose output (DEBUG level)"),
     ] = False,
 ) -> None:
-    """⚡ Quick setup common WOMM tools in context menu."""
+    """Quick setup common WOMM tools in context menu."""
     from ezplog import LogLevel
 
     from ....interfaces import ContextMenuInterface

@@ -141,7 +141,7 @@ def _womm(
         ),
     ] = False,
 ) -> None:
-    """🛠️ Works On My Machine - Universal development tools."""
+    """Works On My Machine - Universal development tools."""
     if ctx.invoked_subcommand is not None:
         if _update_check_enabled():
             # Runs once the command is done, failed runs included.

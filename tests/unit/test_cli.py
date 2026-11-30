@@ -12,6 +12,7 @@ from __future__ import annotations
 import os
 import subprocess
 import sys
+import webbrowser
 
 import pytest
 from typer.main import get_command
@@ -246,7 +247,7 @@ def test_docs_opens_the_documentation_or_prints_its_url(monkeypatch, opened) -> 
     assert ("Opened documentation:" in result.output) is opened
 
 
-@pytest.mark.parametrize("error_type", [OSError, RuntimeError])
+@pytest.mark.parametrize("error_type", [OSError, RuntimeError, webbrowser.Error])
 def test_docs_reports_browser_errors(monkeypatch, error_type) -> None:
     def fail(*_args, **_kwargs):
         raise error_type("Browser unavailable")

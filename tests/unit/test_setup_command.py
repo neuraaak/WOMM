@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import pytest
@@ -96,6 +97,7 @@ def test_every_command_accepts_short_help() -> None:
     for path in walk(get_command(womm), []):
         result = CliRunner().invoke(womm, [*path, "-h"])
         assert result.exit_code == 0, f"womm {' '.join(path)} -h: {result.output}"
+        assert not re.search("[\U0001f000-\U0001faff\ufe0f]", result.output)
 
 
 @pytest.mark.parametrize("suggest_setup", [True, False])

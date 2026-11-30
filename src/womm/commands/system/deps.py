@@ -77,7 +77,7 @@ def deps_check(
     ] = False,
 ) -> None:
     """
-    🔍 Check availability of all dependencies across both strata.
+    Check availability of all dependencies across both strata.
 
     Probes the runtimes and the runtime package managers, then reports which
     are present. Exit status is 0 when every runtime is installed and at least
@@ -116,7 +116,7 @@ def deps_status(
     ] = False,
 ) -> None:
     """
-    📊 Show a comprehensive dependency status table.
+    Show a comprehensive dependency status table.
 
     Renders a table with the status of every component across the two
     strata, including versions and availability.
@@ -149,7 +149,7 @@ def deps_list(
     ] = False,
 ) -> None:
     """
-    📋 List the dependencies WOMM knows about (static inventory).
+    List the dependencies WOMM knows about (static inventory).
 
     Shows the configured runtimes and runtime package managers, without
     probing the machine.

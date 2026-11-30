@@ -59,7 +59,7 @@ def system_detect(
         typer.Option("-v", "--verbose", help="Enable verbose output (DEBUG level)"),
     ] = False,
 ) -> None:
-    """🔍 Detect system information and available tools."""
+    """Detect system information and available tools."""
     from ezplog import LogLevel
     from rich.progress import TaskID
 
@@ -80,7 +80,7 @@ def system_detect(
         task_id = TaskID(task)
         progress.update(
             task_id,
-            description="🔍 Detecting system information...",
+            description="Detecting system information...",
             status="Scanning system...",
         )
         result = interface.detect_system()
@@ -102,7 +102,7 @@ def system_refresh_env(
         typer.Option("-v", "--verbose", help="Enable verbose output (DEBUG level)"),
     ] = False,
 ) -> None:
-    """🔄 Refresh environment variables (Windows only)."""
+    """Refresh environment variables (Windows only)."""
     from ezplog import LogLevel
     from rich.progress import TaskID
 

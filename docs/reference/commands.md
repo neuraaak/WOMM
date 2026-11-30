@@ -125,5 +125,5 @@ confirm. `init -I` then offers to register the new skeleton.
 | `womm doctor`             | Report the installed runtime; changes nothing    |
 | `womm system detect`      | Detect system information and available tools    |
 | `womm system refresh-env` | Refresh the environment variables (Windows only) |
-| `womm docs`             | Open the online documentation in your browser     |
-| `womm --version`, `-v`          | Print the version                                |
+| `womm docs`               | Open the online documentation in your browser    |
+| `womm --version`, `-v`    | Print the version                                |

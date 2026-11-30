@@ -75,7 +75,7 @@ def _setup_group(
         ),
     ] = False,
 ) -> None:
-    """🔧 Configure existing projects with development tools."""
+    """Configure existing projects with development tools."""
     # Configure verbose mode if requested
     if verbose:
         from ezplog import LogLevel
@@ -152,7 +152,7 @@ def setup_detect(
         typer.Option("-v", "--verbose", help="Enable verbose output (DEBUG level)"),
     ] = False,
 ) -> None:
-    """🔍 Detect the project type and show the setup steps available for it.
+    """Detect the project type and show the setup steps available for it.
 
     Use -I to run the guided setup on the detected type.
     """
@@ -269,7 +269,7 @@ def setup_python(
         typer.Option("-v", "--verbose", help="Enable verbose output (DEBUG level)"),
     ] = False,
 ) -> None:
-    """🐍 Configure existing Python project with development environment.
+    """Configure existing Python project with development environment.
 
     Every step is opt-in: pass the flags of the steps to run. Without any,
     the project is only checked and nothing is written.
@@ -364,7 +364,7 @@ def setup_javascript(
         typer.Option("-v", "--verbose", help="Enable verbose output (DEBUG level)"),
     ] = False,
 ) -> None:
-    """🟨 Configure existing JavaScript project with development environment.
+    """Configure existing JavaScript project with development environment.
 
     Every step is opt-in: pass the flags of the steps to run. Without any,
     the project is only checked and nothing is written.

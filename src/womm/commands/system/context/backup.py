@@ -51,7 +51,7 @@ def context_backup_create(
         typer.Option("-v", "--verbose", help="Enable verbose output (DEBUG level)"),
     ] = False,
 ) -> None:
-    """💾 Create backup of current context menu entries."""
+    """Create backup of current context menu entries."""
     from ezplog import LogLevel
 
     from ....interfaces import ContextMenuInterface
@@ -99,7 +99,7 @@ def context_backup_list(
         typer.Option("-v", "--verbose", help="Enable verbose output (DEBUG level)"),
     ] = False,
 ) -> None:
-    """📋 List available context menu backup files."""
+    """List available context menu backup files."""
     from ezplog import LogLevel
 
     from ....interfaces import ContextMenuInterface
@@ -130,7 +130,7 @@ def context_backup_show(
         typer.Option("-v", "--verbose", help="Enable verbose output (DEBUG level)"),
     ] = False,
 ) -> None:
-    """🔍 Show the content of a context menu backup.
+    """Show the content of a context menu backup.
 
     NAME is a bare backup file name, as listed by 'backup list'.
     """
@@ -204,7 +204,7 @@ def context_backup_restore(
         typer.Option("-v", "--verbose", help="Enable verbose output (DEBUG level)"),
     ] = False,
 ) -> None:
-    """🔄 Restore context menu entries from a backup.
+    """Restore context menu entries from a backup.
 
     NAME is a bare backup file name, as listed by 'backup list'. Without
     NAME, a backup is chosen interactively.
@@ -280,7 +280,7 @@ def context_cherry_pick(
         typer.Option("-v", "--verbose", help="Enable verbose output (DEBUG level)"),
     ] = False,
 ) -> None:
-    """🍒 Cherry-pick specific context menu entries from backups."""
+    """Cherry-pick specific context menu entries from backups."""
     from ezplog import LogLevel
 
     from ....interfaces import ContextMenuInterface

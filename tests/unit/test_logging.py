@@ -71,11 +71,11 @@ def test_create_panel_returns_panel_with_given_content(printer):
     assert isinstance(panel, Panel)
 
 
-def test_create_info_panel_uses_info_icon(printer):
+def test_create_info_panel_preserves_the_title(printer):
     panel = printer.create_info_panel("Info", "content")
 
     assert isinstance(panel, Panel)
-    assert panel.title == "ℹ️ Info"
+    assert panel.title == "Info"
 
 
 # ///////////////////////////////////////////////////////////////

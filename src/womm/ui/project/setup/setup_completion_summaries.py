@@ -84,28 +84,28 @@ def print_setup_completion_summary(
         )
         if enabled
     ]
-    content = f"📁 Project location: {project_path}\n📋 Project type: {project_type}"
+    content = f"Project location: {project_path}\nProject type: {project_type}"
     if completed:
-        content += "\n\n🔧 Configuration completed:\n"
+        content += "\n\nConfiguration completed:\n"
         content += "\n".join(f"  • {label}" for label in completed)
     if warning_count:
         content += (
-            f"\n\n⚠️  Some steps did not complete ({warning_count} warning(s) "
+            f"\n\nSome steps did not complete ({warning_count} warning(s) "
             "below): fix the cause, then run the setup again."
         )
 
-    content += "\n\n🚀 Next steps:\n"
+    content += "\n\nNext steps:\n"
     if (project_path / "README.md").is_file():
         content += "Read the project's README.md for setup and usage instructions.\n"
     content += "Check the project configuration for available development commands."
 
     title = {
-        "python": "🔧 Python Project Setup Completed!",
-        "javascript": "🔧 JavaScript Project Setup Completed!",
-        "node": "🔧 JavaScript Project Setup Completed!",
-        "react": "🔧 JavaScript Project Setup Completed!",
-        "vue": "🔧 JavaScript Project Setup Completed!",
-    }.get(project_type, "🔧 Project Setup Completed!")
+        "python": "Python Project Setup Completed!",
+        "javascript": "JavaScript Project Setup Completed!",
+        "node": "JavaScript Project Setup Completed!",
+        "react": "JavaScript Project Setup Completed!",
+        "vue": "JavaScript Project Setup Completed!",
+    }.get(project_type, "Project Setup Completed!")
     border_style = "bright_blue"
     if warning_count:
         title = title.replace("Completed!", "Incomplete")
@@ -150,11 +150,11 @@ def print_setup_steps_hint(language: str, project_path: Path) -> None:
         command += f' -p "{project_path}"'
     width = max(len(flag) for flag, _description in flags)
     content = "No setup step requested: nothing was changed.\n\n"
-    content += "🔧 Choose the steps to run:\n"
+    content += "Choose the steps to run:\n"
     content += "\n".join(
         f"  {flag:<{width}}  {description}" for flag, description in flags
     )
-    content += "\n\n🚀 For example, all of them:\n"
+    content += "\n\nFor example, all of them:\n"
     content += f"  {command} " + " ".join(flag for flag, _description in flags)
     content += f"\n\nGuided mode: {command} -I"
 
@@ -162,7 +162,7 @@ def print_setup_steps_hint(language: str, project_path: Path) -> None:
     ezconsole.print(
         Panel(
             content,
-            title="🔧 No Setup Step Requested",
+            title="No Setup Step Requested",
             border_style="bright_blue",
             width=80,
             padding=(1, 1),

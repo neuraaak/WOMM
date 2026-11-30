@@ -45,7 +45,7 @@ path_group = typer.Typer(
 
 @path_group.callback()
 def _path_group(ctx: typer.Context) -> None:
-    """🧭 PATH utilities: inspect, back up and restore your PATH."""
+    """PATH utilities: inspect, back up and restore your PATH."""
     if ctx.invoked_subcommand is None:
         typer.echo(ctx.get_help())
 
@@ -61,7 +61,7 @@ path_group.add_typer(path_backup_group, name="backup")
 
 @path_backup_group.callback()
 def _path_backup_group() -> None:
-    """💾 Manage PATH backups."""
+    """Manage PATH backups."""
 
 
 # ///////////////////////////////////////////////////////////////
@@ -76,7 +76,7 @@ def path_list(
         typer.Option("-v", "--verbose", help="Enable verbose output (DEBUG level)"),
     ] = False,
 ) -> None:
-    """📋 List the entries of your current PATH."""
+    """List the entries of your current PATH."""
     from ezplog import LogLevel
 
     from ...interfaces import SystemPathInterface
@@ -106,7 +106,7 @@ def path_add(
         typer.Option("-v", "--verbose", help="Enable verbose output (DEBUG level)"),
     ] = False,
 ) -> None:
-    """➕ Add a directory to your PATH.
+    """Add a directory to your PATH.
 
     DIRECTORY must exist and hold at least one executable. The current PATH
     is backed up before the change, so 'backup restore' undoes it.
@@ -135,7 +135,7 @@ def path_remove(
         typer.Option("-v", "--verbose", help="Enable verbose output (DEBUG level)"),
     ] = False,
 ) -> None:
-    """➖ Remove a directory from your PATH.
+    """Remove a directory from your PATH.
 
     DIRECTORY does not have to exist — dropping the entry of an uninstalled
     tool is the usual reason to run this. The current PATH is backed up
@@ -169,7 +169,7 @@ def path_backup_create(
         typer.Option("-v", "--verbose", help="Enable verbose output (DEBUG level)"),
     ] = False,
 ) -> None:
-    """💾 Create a backup of your current PATH."""
+    """Create a backup of your current PATH."""
     from ezplog import LogLevel
 
     from ...interfaces import SystemPathInterface
@@ -193,7 +193,7 @@ def path_backup_list(
         typer.Option("-v", "--verbose", help="Enable verbose output (DEBUG level)"),
     ] = False,
 ) -> None:
-    """📋 List available PATH backups."""
+    """List available PATH backups."""
     from ezplog import LogLevel
 
     from ...interfaces import SystemPathInterface
@@ -218,7 +218,7 @@ def path_backup_show(
         typer.Option("-v", "--verbose", help="Enable verbose output (DEBUG level)"),
     ] = False,
 ) -> None:
-    """🔍 Show the content of a PATH backup (file name, not a path)."""
+    """Show the content of a PATH backup (file name, not a path)."""
     from ezplog import LogLevel
 
     from ...interfaces import SystemPathInterface
@@ -243,7 +243,7 @@ def path_backup_restore(
         typer.Option("-v", "--verbose", help="Enable verbose output (DEBUG level)"),
     ] = False,
 ) -> None:
-    """🔄 Restore your PATH from a backup.
+    """Restore your PATH from a backup.
 
     NAME is a bare backup file name, as listed by 'backup list'. Without
     NAME, a backup is chosen interactively.
