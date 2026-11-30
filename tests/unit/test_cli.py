@@ -15,6 +15,7 @@ import sys
 import webbrowser
 
 import pytest
+from rich.text import Text
 from typer.main import get_command
 
 # Third-party imports
@@ -157,14 +158,18 @@ def test_create_keeps_equals_signs_in_values():
     assert parse_data_options(("k=a=b",)) == {"k": "a=b"}
 
 
-def test_create_help_lists_the_generic_arguments():
+@pytest.mark.parametrize("ansi", [False, True])
+def test_create_help_lists_the_generic_arguments(monkeypatch, ansi):
     from typer.testing import CliRunner
 
-    result = CliRunner().invoke(womm, ["create", "--help"])
+    monkeypatch.setattr("typer.rich_utils.COLOR_SYSTEM", "standard" if ansi else None)
+    monkeypatch.setattr("typer.rich_utils.FORCE_TERMINAL", True)
+    result = CliRunner().invoke(womm, ["create", "--help"], color=True)
 
     assert result.exit_code == 0
-    assert "TEMPLATE" in result.output
-    assert "--setup" in result.output
+    output = Text.from_ansi(result.output).plain
+    assert "TEMPLATE" in output
+    assert "--setup" in output
 
 
 @pytest.mark.parametrize("option", ["--version", "-v"])

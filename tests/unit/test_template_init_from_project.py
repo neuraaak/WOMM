@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 import yaml
+from rich.text import Text
 from typer.testing import CliRunner
 
 from womm.commands.project.template import template_group
@@ -150,13 +151,16 @@ def test_cli_init_from_reports_the_extraction(project: Path, tmp_path: Path):
     assert not (tmp_path / "tpl" / "template" / "page.html.jinja.womm").exists()
 
 
-def test_cli_exclude_needs_from(tmp_path: Path):
+@pytest.mark.parametrize("ansi", [False, True])
+def test_cli_exclude_needs_from(tmp_path: Path, monkeypatch, ansi):
+    monkeypatch.setattr("typer.rich_utils.COLOR_SYSTEM", "standard" if ansi else None)
+    monkeypatch.setattr("typer.rich_utils.FORCE_TERMINAL", True)
     result = CliRunner().invoke(
-        template_group, ["init", str(tmp_path / "tpl"), "--exclude", "x"]
+        template_group, ["init", str(tmp_path / "tpl"), "--exclude", "x"], color=True
     )
 
     assert result.exit_code == 2
-    assert "--exclude needs --from" in result.output
+    assert "--exclude needs --from" in Text.from_ansi(result.output).plain
 
 
 def test_extraction_flags_cannot_be_set_without_from(tmp_path: Path):
