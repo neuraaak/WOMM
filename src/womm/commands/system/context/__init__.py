@@ -20,7 +20,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 # Third-party imports
-import click
+import typer
 
 # Heavy imports stay in the callbacks: `womm -h` must not load them.
 if TYPE_CHECKING:
@@ -37,22 +37,37 @@ _NON_WINDOWS_MESSAGE = "Context menu management is Windows-specific"
 # ///////////////////////////////////////////////////////////////
 
 
-@click.group(invoke_without_command=True)
-@click.help_option("-h", "--help")
-@click.pass_context
-def context_group(ctx: click.Context) -> None:
+context_group = typer.Typer(
+    name="context",
+    invoke_without_command=True,
+    context_settings={"help_option_names": ["-h", "--help"]},
+    add_completion=False,
+    pretty_exceptions_enable=False,
+)
+
+
+@context_group.callback()
+def _context_group(ctx: typer.Context) -> None:
     """Windows context menu management."""
     if ctx.invoked_subcommand is None:
-        click.echo(ctx.get_help())
+        typer.echo(ctx.get_help())
 
 
-@context_group.group("backup", invoke_without_command=True)
-@click.help_option("-h", "--help")
-@click.pass_context
-def context_backup_group(ctx: click.Context) -> None:
+context_backup_group = typer.Typer(
+    name="backup",
+    invoke_without_command=True,
+    context_settings={"help_option_names": ["-h", "--help"]},
+    add_completion=False,
+    pretty_exceptions_enable=False,
+)
+context_group.add_typer(context_backup_group, name="backup")
+
+
+@context_backup_group.callback()
+def _context_backup_group(ctx: typer.Context) -> None:
     """Manage context menu backups."""
     if ctx.invoked_subcommand is None:
-        click.echo(ctx.get_help())
+        typer.echo(ctx.get_help())
 
 
 # ///////////////////////////////////////////////////////////////

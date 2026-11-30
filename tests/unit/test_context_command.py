@@ -23,7 +23,7 @@ from unittest.mock import MagicMock
 
 # Third-party imports
 import pytest
-from click.testing import CliRunner
+from typer.testing import CliRunner
 
 # Local imports
 from womm.commands.system.context import context_group

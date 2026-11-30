@@ -18,9 +18,10 @@ from __future__ import annotations
 # ///////////////////////////////////////////////////////////////
 # Standard library imports
 import sys
+from typing import Annotated
 
 # Third-party imports
-import click
+import typer
 
 # Local imports
 from . import _check_windows, context_group
@@ -33,14 +34,12 @@ from . import _check_windows, context_group
 
 
 @context_group.command("list")
-@click.help_option("-h", "--help")
-@click.option(
-    "-v",
-    "--verbose",
-    is_flag=True,
-    help="Enable verbose output (DEBUG level)",
-)
-def context_list(verbose: bool) -> None:
+def context_list(
+    verbose: Annotated[
+        bool,
+        typer.Option("-v", "--verbose", help="Enable verbose output (DEBUG level)"),
+    ] = False,
+) -> None:
     """📋 List registered context menu entries."""
     from ezplog import LogLevel
 
@@ -75,14 +74,12 @@ def context_list(verbose: bool) -> None:
 
 
 @context_group.command("quick-setup")
-@click.help_option("-h", "--help")
-@click.option(
-    "-v",
-    "--verbose",
-    is_flag=True,
-    help="Enable verbose output (DEBUG level)",
-)
-def context_quick_setup(verbose: bool) -> None:
+def context_quick_setup(
+    verbose: Annotated[
+        bool,
+        typer.Option("-v", "--verbose", help="Enable verbose output (DEBUG level)"),
+    ] = False,
+) -> None:
     """⚡ Quick setup common WOMM tools in context menu."""
     from ezplog import LogLevel
 

@@ -13,8 +13,11 @@ import os
 import subprocess
 import sys
 
+import pytest
+from typer.main import get_command
+
 # Third-party imports
-from click.testing import CliRunner
+from typer.testing import CliRunner
 
 # Local imports
 from womm import cli
@@ -72,7 +75,7 @@ def test_help_loads_without_windows_registry(tmp_path) -> None:
             sys.executable,
             "-c",
             "import sys; sys.modules['winreg'] = None; "
-            "from click.testing import CliRunner; "
+            "from typer.testing import CliRunner; "
             "from womm.cli import womm; "
             "raise SystemExit(CliRunner().invoke(womm, ['--help']).exit_code)",
         ],
@@ -89,8 +92,8 @@ def test_help_does_not_expose_removed_self_installation_commands() -> None:
     result = CliRunner().invoke(womm, ["--help"])
 
     assert result.exit_code == 0
-    assert "install" not in womm.commands
-    assert "uninstall" not in womm.commands
+    assert "install" not in get_command(womm).commands
+    assert "uninstall" not in get_command(womm).commands
 
 
 def test_doctor_reports_runtime_without_creating_data_directory(
@@ -137,12 +140,12 @@ def test_create_parses_repeated_data_options():
 
 
 def test_create_rejects_a_malformed_data_option():
-    import click
     import pytest
+    import typer
 
     from womm.commands.project.create import parse_data_options
 
-    with pytest.raises(click.BadParameter):
+    with pytest.raises(typer.BadParameter):
         parse_data_options(("novalue",))
 
 
@@ -153,21 +156,20 @@ def test_create_keeps_equals_signs_in_values():
 
 
 def test_create_help_lists_the_generic_arguments():
-    from click.testing import CliRunner
+    from typer.testing import CliRunner
 
-    from womm.commands.project.create import create_command
-
-    result = CliRunner().invoke(create_command, ["--help"])
+    result = CliRunner().invoke(womm, ["create", "--help"])
 
     assert result.exit_code == 0
     assert "TEMPLATE" in result.output
     assert "--setup" in result.output
 
 
-def test_version_option_reports_the_public_package_version() -> None:
+@pytest.mark.parametrize("option", ["--version", "-v"])
+def test_version_option_reports_the_public_package_version(option: str) -> None:
     import womm as womm_package
 
-    result = CliRunner().invoke(womm, ["--version"])
+    result = CliRunner().invoke(womm, [option])
 
     assert result.exit_code == 0
     assert womm_package.__version__ in result.output
@@ -207,9 +209,9 @@ def test_importing_the_cli_loads_no_heavy_module() -> None:
 
 def test_bare_group_help_loads_no_heavy_module() -> None:
     code = (
-        "from click.testing import CliRunner\n"
+        "from typer.testing import CliRunner\n"
         "from womm.cli import womm\n"
-        "for args in (['--version'], ['-h'], ['create'], ['context'], ['path']):\n"
+        "for args in (['--version'], ['-v'], ['-h'], ['create'], ['context'], ['path']):\n"
         "    CliRunner().invoke(womm, args)"
     )
 

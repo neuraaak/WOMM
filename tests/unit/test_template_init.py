@@ -3,7 +3,7 @@
 from pathlib import Path
 
 import pytest
-from click.testing import CliRunner
+from typer.testing import CliRunner
 
 from womm.commands.project.template import template_group
 from womm.interfaces.project.template_store_interface import (

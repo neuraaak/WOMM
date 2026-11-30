@@ -146,7 +146,7 @@ uv run mkdocs serve        # preview the documentation
 
 | Dependency | Constraint       | Role                       |
 | ---------- | ---------------- | -------------------------- |
-| click      | `>=8.0.0`        | Command-line interface     |
+| typer      | `>=0.29`         | Command-line interface     |
 | rich       | `>=13.0.0`       | Terminal rendering         |
 | ezplog     | `>=2.0.0,<3.0.0` | Logging and console output |
 | InquirerPy | `>=0.3.4`        | Interactive prompts        |

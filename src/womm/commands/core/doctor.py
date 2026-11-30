@@ -17,7 +17,9 @@ from __future__ import annotations
 # IMPORTS
 # ///////////////////////////////////////////////////////////////
 # Third-party imports
-import click
+from typing import Annotated
+
+import typer
 
 # Heavy imports stay in the callbacks: `womm -h` must not load them.
 
@@ -26,15 +28,12 @@ import click
 # ///////////////////////////////////////////////////////////////
 
 
-@click.command("doctor")
-@click.help_option("-h", "--help")
-@click.option(
-    "-v",
-    "--verbose",
-    is_flag=True,
-    help="Enable verbose output (DEBUG level)",
-)
-def doctor_cmd(verbose: bool) -> None:
+def doctor_cmd(
+    verbose: Annotated[
+        bool,
+        typer.Option("-v", "--verbose", help="Enable verbose output (DEBUG level)"),
+    ] = False,
+) -> None:
     """🩺 Report the installed runtime without changing user configuration."""
     from ezplog import LogLevel
 

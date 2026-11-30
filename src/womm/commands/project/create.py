@@ -19,9 +19,10 @@ from __future__ import annotations
 # ///////////////////////////////////////////////////////////////
 # Standard library imports
 from pathlib import Path
+from typing import Annotated
 
 # Third-party imports
-import click
+import typer
 
 # Heavy imports stay in the callbacks: `womm -h` must not load them.
 
@@ -30,7 +31,7 @@ import click
 # ///////////////////////////////////////////////////////////////
 
 
-def parse_data_options(values: tuple[str, ...]) -> dict[str, str]:
+def parse_data_options(values: list[str] | tuple[str, ...] | None) -> dict[str, str]:
     """Parse repeated ``--data KEY=VALUE`` options.
 
     Values stay raw strings: casting is delegated to the declared Copier
@@ -43,13 +44,13 @@ def parse_data_options(values: tuple[str, ...]) -> dict[str, str]:
         dict[str, str]: Answers keyed by question name.
 
     Raises:
-        click.BadParameter: If an entry has no "=" separator.
+        typer.BadParameter: If an entry has no "=" separator.
     """
     answers: dict[str, str] = {}
-    for item in values:
+    for item in values or ():
         key, separator, value = item.partition("=")
         if not separator or not key:
-            raise click.BadParameter(
+            raise typer.BadParameter(
                 f"Expected KEY=VALUE, got: {item}", param_hint="--data"
             )
         answers[key] = value
@@ -61,47 +62,40 @@ def parse_data_options(values: tuple[str, ...]) -> dict[str, str]:
 # ///////////////////////////////////////////////////////////////
 
 
-@click.command("create", no_args_is_help=True)
-@click.help_option("-h", "--help")
-@click.argument("template")
-@click.argument("destination", type=click.Path(path_type=Path))
-@click.option(
-    "--data",
-    "data",
-    multiple=True,
-    metavar="KEY=VALUE",
-    help="Pre-fill a template answer. Repeatable.",
-)
-@click.option(
-    "--defaults",
-    is_flag=True,
-    help="Use template defaults instead of prompting.",
-)
-@click.option(
-    "--force",
-    is_flag=True,
-    help="Render into a non-empty destination.",
-)
-@click.option(
-    "--pretend",
-    is_flag=True,
-    help="Simulate the rendering without writing anything.",
-)
-@click.option(
-    "--setup",
-    is_flag=True,
-    help="Prepare the environment after rendering (virtualenv, dependencies, git).",
-)
-@click.option("-v", "--verbose", is_flag=True, help="Show detailed output.")
 def create_command(
-    template: str,
-    destination: Path,
-    data: tuple[str, ...],
-    defaults: bool,
-    force: bool,
-    pretend: bool,
-    setup: bool,
-    verbose: bool,
+    template: Annotated[str, typer.Argument(metavar="TEMPLATE")],
+    destination: Annotated[Path, typer.Argument(metavar="DESTINATION")],
+    data: Annotated[
+        list[str] | None,
+        typer.Option(
+            "--data",
+            metavar="KEY=VALUE",
+            help="Pre-fill a template answer. Repeatable.",
+        ),
+    ] = None,
+    defaults: Annotated[
+        bool,
+        typer.Option("--defaults", help="Use template defaults instead of prompting."),
+    ] = False,
+    force: Annotated[
+        bool, typer.Option("--force", help="Render into a non-empty destination.")
+    ] = False,
+    pretend: Annotated[
+        bool,
+        typer.Option(
+            "--pretend", help="Simulate the rendering without writing anything."
+        ),
+    ] = False,
+    setup: Annotated[
+        bool,
+        typer.Option(
+            "--setup",
+            help="Prepare the environment after rendering (virtualenv, dependencies, git).",
+        ),
+    ] = False,
+    verbose: Annotated[
+        bool, typer.Option("-v", "--verbose", help="Show detailed output.")
+    ] = False,
 ) -> None:
     """Create a project from a catalog template."""
     from ...interfaces.project.create_interface import ProjectCreateInterface

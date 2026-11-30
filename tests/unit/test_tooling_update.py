@@ -8,7 +8,7 @@ import tomllib
 from pathlib import Path
 
 import pytest
-from click.testing import CliRunner
+from typer.testing import CliRunner
 
 from womm.commands.project.setup import setup_group
 from womm.exceptions.project import ProjectServiceError

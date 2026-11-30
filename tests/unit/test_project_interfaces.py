@@ -28,7 +28,7 @@ from types import ModuleType
 
 # Third-party imports
 import pytest
-from click.testing import CliRunner
+from typer.testing import CliRunner
 
 # Local imports
 import womm.interfaces.project.create_interface as create_interface_module

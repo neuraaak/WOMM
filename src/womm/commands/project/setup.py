@@ -19,10 +19,10 @@ from __future__ import annotations
 # Standard library imports
 import sys
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, Annotated, Any, Literal, cast
 
 # Third-party imports
-import click
+import typer
 
 # Heavy imports stay in the callbacks: `womm -h` must not load them.
 if TYPE_CHECKING:
@@ -33,45 +33,47 @@ if TYPE_CHECKING:
 # ///////////////////////////////////////////////////////////////
 
 
-@click.group(invoke_without_command=True)
-@click.help_option("-h", "--help")
-@click.option(
-    "--update",
-    "update_tools",
-    is_flag=True,
-    help="Update official template tooling and reviewed configurations",
+setup_group = typer.Typer(
+    name="setup",
+    invoke_without_command=True,
+    context_settings={"help_option_names": ["-h", "--help"]},
+    add_completion=False,
+    pretty_exceptions_enable=False,
 )
-@click.option(
-    "--path",
-    "update_path",
-    type=click.Path(exists=True, file_okay=False, path_type=Path),
-    default=".",
-    help="Project to update",
-)
-@click.option(
-    "--dry-run",
-    is_flag=True,
-    help="Resolve and validate an update without changing the project",
-)
-@click.option(
-    "--allow-destructive-actions",
-    is_flag=True,
-    help="Allow reviewed block moves and destructive configuration migrations",
-)
-@click.option(
-    "-v",
-    "--verbose",
-    is_flag=True,
-    help="Enable verbose output (DEBUG level)",
-)
-@click.pass_context
-def setup_group(
-    ctx: click.Context,
-    verbose: bool,
-    update_tools: bool,
-    update_path: Path,
-    dry_run: bool,
-    allow_destructive_actions: bool,
+
+
+@setup_group.callback()
+def _setup_group(
+    ctx: typer.Context,
+    verbose: Annotated[
+        bool,
+        typer.Option("-v", "--verbose", help="Enable verbose output (DEBUG level)"),
+    ] = False,
+    update_tools: Annotated[
+        bool,
+        typer.Option(
+            "--update",
+            help="Update official template tooling and reviewed configurations",
+        ),
+    ] = False,
+    update_path: Annotated[
+        Path,
+        typer.Option("--path", exists=True, file_okay=False, help="Project to update"),
+    ] = Path("."),
+    dry_run: Annotated[
+        bool,
+        typer.Option(
+            "--dry-run",
+            help="Resolve and validate an update without changing the project",
+        ),
+    ] = False,
+    allow_destructive_actions: Annotated[
+        bool,
+        typer.Option(
+            "--allow-destructive-actions",
+            help="Allow reviewed block moves and destructive configuration migrations",
+        ),
+    ] = False,
 ) -> None:
     """🔧 Configure existing projects with development tools."""
     # Configure verbose mode if requested
@@ -85,15 +87,15 @@ def setup_group(
     update_options = (
         dry_run
         or allow_destructive_actions
-        or ctx.get_parameter_source("update_path")
-        == click.core.ParameterSource.COMMANDLINE
+        or (source := ctx.get_parameter_source("update_path")) is not None
+        and source.name == "COMMANDLINE"
     )
     if ctx.invoked_subcommand is not None and (update_tools or update_options):
-        raise click.UsageError(
+        raise typer.BadParameter(
             "Update options cannot be combined with a setup subcommand"
         )
     if update_options and not update_tools:
-        raise click.UsageError("These options require --update")
+        raise typer.BadParameter("These options require --update")
     if update_tools:
         from ...interfaces.project.tooling_update_interface import update_tooling
         from ...ui.common import ezprinter
@@ -101,7 +103,7 @@ def setup_group(
 
         def approve(result: Any) -> bool:
             print_tooling_update_plan(result)
-            return click.confirm("Apply this tooling update?", default=False)
+            return typer.confirm("Apply this tooling update?", default=False)
 
         result = update_tooling(
             update_path,
@@ -110,14 +112,15 @@ def setup_group(
             approve=approve,
         )
         if not result.success:
-            raise click.ClickException(result.error)
+            typer.echo(f"Error: {result.error}", err=True)
+            raise typer.Exit(1)
         if dry_run:
             print_tooling_update_plan(result)
         ezprinter.info(result.message)
         if result.backup_path:
             ezprinter.info(f"Backup: {result.backup_path}")
     elif ctx.invoked_subcommand is None:
-        click.echo(ctx.get_help())
+        typer.echo(ctx.get_help())
 
 
 # ///////////////////////////////////////////////////////////////
@@ -126,31 +129,28 @@ def setup_group(
 
 
 @setup_group.command("detect")
-@click.help_option("-h", "--help")
-@click.option(
-    "-p",
-    "--path",
-    "project_path",
-    type=click.Path(exists=True, file_okay=False, dir_okay=True, path_type=Path),
-    default=".",
-    help="Path to the project directory",
-)
-@click.option(
-    "-I",
-    "--interactive",
-    is_flag=True,
-    help="Run in interactive mode with guided setup",
-)
-@click.option(
-    "-v",
-    "--verbose",
-    is_flag=True,
-    help="Enable verbose output (DEBUG level)",
-)
 def setup_detect(
-    project_path: Path,
-    interactive: bool,
-    verbose: bool,
+    project_path: Annotated[
+        Path,
+        typer.Option(
+            "-p",
+            "--path",
+            exists=True,
+            file_okay=False,
+            dir_okay=True,
+            help="Path to the project directory",
+        ),
+    ] = Path("."),
+    interactive: Annotated[
+        bool,
+        typer.Option(
+            "-I", "--interactive", help="Run in interactive mode with guided setup"
+        ),
+    ] = False,
+    verbose: Annotated[
+        bool,
+        typer.Option("-v", "--verbose", help="Enable verbose output (DEBUG level)"),
+    ] = False,
 ) -> None:
     """🔍 Detect the project type and show the setup steps available for it.
 
@@ -223,55 +223,51 @@ def setup_detect(
 
 
 @setup_group.command("python")
-@click.help_option("-h", "--help")
-@click.option(
-    "-p",
-    "--path",
-    "project_path",
-    type=click.Path(exists=True, file_okay=False, dir_okay=True, path_type=Path),
-    default=".",
-    help="Path to the Python project directory",
-)
-@click.option(
-    "-I",
-    "--interactive",
-    is_flag=True,
-    help="Run in interactive mode with guided setup",
-)
-@click.option(
-    "--virtual-env",
-    is_flag=True,
-    help="Create virtual environment",
-)
-@click.option(
-    "--install-deps",
-    is_flag=True,
-    help="Install dependencies, development ones included",
-)
-@click.option(
-    "--setup-git-hooks",
-    is_flag=True,
-    help="Initialize the Git repository and install its pre-commit hooks",
-)
-@click.option(
-    "--setup-vscode",
-    is_flag=True,
-    help="Write the VS Code settings and recommended extensions",
-)
-@click.option(
-    "-v",
-    "--verbose",
-    is_flag=True,
-    help="Enable verbose output (DEBUG level)",
-)
 def setup_python(
-    project_path: Path,
-    interactive: bool,
-    virtual_env: bool,
-    install_deps: bool,
-    setup_git_hooks: bool,
-    setup_vscode: bool,
-    verbose: bool,
+    project_path: Annotated[
+        Path,
+        typer.Option(
+            "-p",
+            "--path",
+            exists=True,
+            file_okay=False,
+            dir_okay=True,
+            help="Path to the Python project directory",
+        ),
+    ] = Path("."),
+    interactive: Annotated[
+        bool,
+        typer.Option(
+            "-I", "--interactive", help="Run in interactive mode with guided setup"
+        ),
+    ] = False,
+    virtual_env: Annotated[
+        bool, typer.Option("--virtual-env", help="Create virtual environment")
+    ] = False,
+    install_deps: Annotated[
+        bool,
+        typer.Option(
+            "--install-deps", help="Install dependencies, development ones included"
+        ),
+    ] = False,
+    setup_git_hooks: Annotated[
+        bool,
+        typer.Option(
+            "--setup-git-hooks",
+            help="Initialize the Git repository and install its pre-commit hooks",
+        ),
+    ] = False,
+    setup_vscode: Annotated[
+        bool,
+        typer.Option(
+            "--setup-vscode",
+            help="Write the VS Code settings and recommended extensions",
+        ),
+    ] = False,
+    verbose: Annotated[
+        bool,
+        typer.Option("-v", "--verbose", help="Enable verbose output (DEBUG level)"),
+    ] = False,
 ) -> None:
     """🐍 Configure existing Python project with development environment.
 
@@ -321,57 +317,52 @@ def setup_python(
 
 
 @setup_group.command("javascript")
-@click.help_option("-h", "--help")
-@click.option(
-    "-p",
-    "--path",
-    "project_path",
-    type=click.Path(exists=True, file_okay=False, dir_okay=True, path_type=Path),
-    default=".",
-    help="Path to the JavaScript project directory",
-)
-@click.option(
-    "-t",
-    "--type",
-    "project_type",
-    type=click.Choice(["javascript", "react", "vue"]),
-    help="JavaScript project type (auto-detected if not specified)",
-)
-@click.option(
-    "-I",
-    "--interactive",
-    is_flag=True,
-    help="Run in interactive mode with guided setup",
-)
-@click.option(
-    "--install-deps",
-    is_flag=True,
-    help="Install dependencies, devDependencies included",
-)
-@click.option(
-    "--setup-git-hooks",
-    is_flag=True,
-    help="Initialize the Git repository",
-)
-@click.option(
-    "--setup-vscode",
-    is_flag=True,
-    help="Write the VS Code settings and recommended extensions",
-)
-@click.option(
-    "-v",
-    "--verbose",
-    is_flag=True,
-    help="Enable verbose output (DEBUG level)",
-)
 def setup_javascript(
-    project_path: Path,
-    project_type: str | None,
-    interactive: bool,
-    install_deps: bool,
-    setup_git_hooks: bool,
-    setup_vscode: bool,
-    verbose: bool,
+    project_path: Annotated[
+        Path,
+        typer.Option(
+            "-p",
+            "--path",
+            exists=True,
+            file_okay=False,
+            dir_okay=True,
+            help="Path to the JavaScript project directory",
+        ),
+    ] = Path("."),
+    project_type: Annotated[
+        Literal["javascript", "react", "vue"] | None,
+        typer.Option(
+            "-t",
+            "--type",
+            help="JavaScript project type (auto-detected if not specified)",
+        ),
+    ] = None,
+    interactive: Annotated[
+        bool,
+        typer.Option(
+            "-I", "--interactive", help="Run in interactive mode with guided setup"
+        ),
+    ] = False,
+    install_deps: Annotated[
+        bool,
+        typer.Option(
+            "--install-deps", help="Install dependencies, devDependencies included"
+        ),
+    ] = False,
+    setup_git_hooks: Annotated[
+        bool, typer.Option("--setup-git-hooks", help="Initialize the Git repository")
+    ] = False,
+    setup_vscode: Annotated[
+        bool,
+        typer.Option(
+            "--setup-vscode",
+            help="Write the VS Code settings and recommended extensions",
+        ),
+    ] = False,
+    verbose: Annotated[
+        bool,
+        typer.Option("-v", "--verbose", help="Enable verbose output (DEBUG level)"),
+    ] = False,
 ) -> None:
     """🟨 Configure existing JavaScript project with development environment.
 
@@ -392,7 +383,7 @@ def setup_javascript(
 
     try:
         # Auto-detect type if not specified
-        if not project_type:
+        if project_type is None:
             detection_result = project_manager.detect_project_type(project_path)
             detected_type = detection_result.project_type
             confidence = detection_result.confidence
@@ -406,7 +397,7 @@ def setup_javascript(
                 ezprinter.info("Please specify --type (javascript, react, vue)")
                 sys.exit(1)
 
-        if not project_type:
+        if project_type is None:
             ezprinter.error("Project type is required for setup")
             sys.exit(1)
         project_type_value = cast(str, project_type)

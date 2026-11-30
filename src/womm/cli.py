@@ -4,7 +4,7 @@
 # Project: works-on-my-machine
 # ///////////////////////////////////////////////////////////////
 
-"""Click entry point for Works On My Machine."""
+"""Typer entry point for Works On My Machine."""
 
 from __future__ import annotations
 
@@ -16,7 +16,9 @@ import os
 import sys
 
 # Third-party imports
-import click
+from typing import Annotated
+
+import typer
 
 # Local imports
 from ._version import __version__
@@ -66,7 +68,7 @@ def _report_update() -> None:
 
     update = check_for_update(__version__)
     if update is not None:
-        click.secho(
+        typer.secho(
             f"\nWOMM {update.latest} is available (installed: {update.current})."
             f" Upgrade with: {update.upgrade_command}",
             fg="yellow",
@@ -109,11 +111,35 @@ def _version_status() -> tuple[str, str]:
 # ///////////////////////////////////////////////////////////////
 
 
-@click.group(invoke_without_command=True)
-@click.help_option("-h", "--help")
-@click.version_option(version=__version__)
-@click.pass_context
-def womm(ctx: click.Context) -> None:
+womm = typer.Typer(
+    invoke_without_command=True,
+    context_settings={"help_option_names": ["-h", "--help"]},
+    add_completion=False,
+    pretty_exceptions_enable=False,
+    pretty_exceptions_show_locals=False,
+)
+
+
+def _version_callback(value: bool) -> None:
+    if value:
+        typer.echo(f"WOMM, version {__version__}")
+        raise typer.Exit()
+
+
+@womm.callback()
+def _womm(
+    ctx: typer.Context,
+    _version: Annotated[
+        bool,
+        typer.Option(
+            "--version",
+            "-v",
+            callback=_version_callback,
+            is_eager=True,
+            help="Show the version and exit.",
+        ),
+    ] = False,
+) -> None:
     """🛠️ Works On My Machine - Universal development tools."""
     if ctx.invoked_subcommand is not None:
         if _update_check_enabled():
@@ -162,17 +188,17 @@ def womm(ctx: click.Context) -> None:
 # ///////////////////////////////////////////////////////////////
 
 
-for command in (
-    doctor_cmd,
-    path_group,
-    create_command,
-    system_group,
-    context_group,
-    setup_group,
-    template_group,
-    deps_group,
+womm.command("doctor")(doctor_cmd)
+womm.command("create", no_args_is_help=True)(create_command)
+for name, group in (
+    ("path", path_group),
+    ("system", system_group),
+    ("context", context_group),
+    ("setup", setup_group),
+    ("template", template_group),
+    ("deps", deps_group),
 ):
-    womm.add_command(command)
+    womm.add_typer(group, name=name)
 
 
 def main() -> None:

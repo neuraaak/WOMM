@@ -21,7 +21,8 @@ from unittest.mock import MagicMock
 
 # Third-party imports
 import pytest
-from click.testing import CliRunner
+from typer.main import get_command
+from typer.testing import CliRunner
 
 # Local imports
 from womm.commands.core.path import path_group
@@ -58,8 +59,9 @@ def test_path_without_subcommand_shows_help():
 
 
 def test_path_group_exposes_the_expected_subcommands():
-    assert set(path_group.commands) == {"list", "add", "remove", "backup"}
-    backup_group = path_group.commands["backup"]
+    command = get_command(path_group)
+    assert set(command.commands) == {"list", "add", "remove", "backup"}
+    backup_group = command.commands["backup"]
     assert set(backup_group.commands) == {"create", "list", "show", "restore"}
 
 
