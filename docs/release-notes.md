@@ -5,6 +5,12 @@ by commit, is in the [changelog](changelog.md).
 
 ## 5.7.0 — Unreleased
 
+### Added
+
+- `womm docs` opens the online documentation, or prints its URL when no browser
+  can be opened.
+- `womm -v` prints the installed version, like `womm --version`.
+
 ### Changed
 
 - Require ezplog 2.4.0 or newer and Typer for the command-line interface.

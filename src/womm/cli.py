@@ -22,7 +22,7 @@ import typer
 
 # Local imports
 from ._version import __version__
-from .commands.core import doctor_cmd, path_group
+from .commands.core import docs_command, doctor_cmd, path_group
 from .commands.project import create_command, setup_group, template_group
 from .commands.system import context_group, deps_group, system_group
 
@@ -112,6 +112,7 @@ def _version_status() -> tuple[str, str]:
 
 
 womm = typer.Typer(
+    name="womm",
     invoke_without_command=True,
     context_settings={"help_option_names": ["-h", "--help"]},
     add_completion=False,
@@ -188,6 +189,7 @@ def _womm(
 # ///////////////////////////////////////////////////////////////
 
 
+womm.command("docs")(docs_command)
 womm.command("doctor")(doctor_cmd)
 womm.command("create", no_args_is_help=True)(create_command)
 for name, group in (

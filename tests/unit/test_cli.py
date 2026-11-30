@@ -47,6 +47,7 @@ def test_help_registers_all_operational_command_groups() -> None:
 
     assert result.exit_code == 0
     for command in (
+        "docs",
         "doctor",
         "path",
         "create",
@@ -224,3 +225,34 @@ def test_create_without_arguments_shows_its_help() -> None:
     assert "Usage:" in result.output
     assert "TEMPLATE" in result.output
     assert "Missing argument" not in result.output
+
+
+@pytest.mark.parametrize("opened", [True, False])
+def test_docs_opens_the_documentation_or_prints_its_url(monkeypatch, opened) -> None:
+    from womm.commands.core.docs import DOCS_URL
+
+    calls = []
+
+    def open_browser(url, *, new):
+        calls.append((url, new))
+        return opened
+
+    monkeypatch.setattr("womm.commands.core.docs.webbrowser.open", open_browser)
+    result = CliRunner().invoke(womm, ["docs"])
+
+    assert result.exit_code == 0
+    assert calls == [(DOCS_URL, 2)]
+    assert DOCS_URL in result.output
+    assert ("Opened documentation:" in result.output) is opened
+
+
+@pytest.mark.parametrize("error_type", [OSError, RuntimeError])
+def test_docs_reports_browser_errors(monkeypatch, error_type) -> None:
+    def fail(*_args, **_kwargs):
+        raise error_type("Browser unavailable")
+
+    monkeypatch.setattr("womm.commands.core.docs.webbrowser.open", fail)
+    result = CliRunner().invoke(womm, ["docs"])
+
+    assert result.exit_code == 1
+    assert "Browser unavailable" in result.stderr
