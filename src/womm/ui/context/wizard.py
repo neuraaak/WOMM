@@ -51,31 +51,31 @@ class ContextMenuWizard:
         Returns:
             Tuple of (script_path, label, icon, context_params) or (None, None, None, None) if cancelled
         """
-        ezprinter.info("🎯 Interactive Context Menu Setup")
+        ezprinter.info("Interactive Context Menu Setup")
         ezprinter.info("=" * 50)
 
         # Step 1: Select script file
         ezconsole.print("", style="dim")
-        ezconsole.print("📁 Step 1: Select script file", style="bold blue")
+        ezconsole.print("Step 1: Select script file", style="bold blue")
         script_path = ContextMenuWizard._select_script()
         if not script_path:
             return None, None, None, None
 
         # Step 2: Enter label
         ezconsole.print("\n" + (":" * 80) + "\n", style="dim")
-        ezconsole.print("🏷️  Step 2: Enter display label", style="bold blue")
+        ezconsole.print("Step 2: Enter display label", style="bold blue")
         label = ContextMenuWizard._get_label()
         if not label:
             return None, None, None, None
 
         # Step 3: Select icon
         ezconsole.print("\n" + (":" * 80) + "\n", style="dim")
-        ezconsole.print("🎨 Step 3: Select icon", style="bold blue")
+        ezconsole.print("Step 3: Select icon", style="bold blue")
         icon = ContextMenuWizard._select_icon(script_path)
 
         # Step 4: Select context type
         ezconsole.print("\n" + (":" * 80) + "\n", style="dim")
-        ezconsole.print("🎯 Step 4: Select context type", style="bold blue")
+        ezconsole.print("Step 4: Select context type", style="bold blue")
         context_params = ContextMenuWizard._select_context()
 
         return script_path, label, icon, context_params
@@ -208,12 +208,12 @@ class ContextMenuWizard:
 
         items.append(
             {
-                "label": "📁 Browse parent directory",
+                "label": "Browse parent directory",
                 "type": "parent",
                 "path": current_dir.parent,
             }
         )
-        items.append({"label": "❌ Cancel", "type": "cancel", "path": None})
+        items.append({"label": "Cancel", "type": "cancel", "path": None})
 
         selected = menu.select_from_list(items, display_func=lambda item: item["label"])
         if not selected or selected["type"] == "cancel":
@@ -264,7 +264,7 @@ class ContextMenuWizard:
         if directory.parent != directory:
             items.append(
                 {
-                    "label": "📁 .. (Parent directory)",
+                    "label": ".. (Parent directory)",
                     "type": "parent",
                     "path": directory.parent,
                 }
@@ -272,20 +272,20 @@ class ContextMenuWizard:
 
         # Add subdirectories
         for subdir in subdirs:
-            items.append({"label": f"📁 {subdir.name}/", "type": "dir", "path": subdir})
+            items.append({"label": f"{subdir.name}/", "type": "dir", "path": subdir})
 
         # Add script files
         for file in script_files:
             items.append(
                 {
-                    "label": f"📄 {file.name} ({file.suffix.upper()})",
+                    "label": f"{file.name} ({file.suffix.upper()})",
                     "type": "file",
                     "path": file,
                 }
             )
 
         # Add cancel option
-        items.append({"label": "❌ Cancel", "type": "cancel", "path": None})
+        items.append({"label": "Cancel", "type": "cancel", "path": None})
 
         if not script_files and not subdirs:
             ezprinter.error(f"No script files or subdirectories found in {directory}")

@@ -138,7 +138,7 @@ def test_display_best_manager_available(monkeypatch):
 
     display_module.display_best_manager("winget", version="1.0")
 
-    ezprinter.tip.assert_called_once_with("✨ Best manager: winget (version 1.0)")
+    ezprinter.tip.assert_called_once_with("Best manager: winget (version 1.0)")
 
 
 def test_display_best_manager_available_verbose_shows_selection_criteria(

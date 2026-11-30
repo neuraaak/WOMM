@@ -3,6 +3,19 @@
 What changed for you, newest version first. The full technical history, commit
 by commit, is in the [changelog](changelog.md).
 
+## 5.7.0 — Unreleased
+
+### Added
+
+- `womm docs` opens the online documentation, or prints its URL when no browser
+  can be opened.
+- `womm -v` prints the installed version, like `womm --version`.
+
+### Changed
+
+- Remove emoji decorations from command help, interactive menus and panels.
+- Require ezplog 2.4.0 or newer and Typer for the command-line interface.
+
 ## 5.6.0 — 2026-11-27
 
 ### Added

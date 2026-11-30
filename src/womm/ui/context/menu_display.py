@@ -45,7 +45,7 @@ def _describe(backup: BackupFileInfo) -> str:
         backup: Backup record as produced by the interface layer.
 
     Returns:
-        Label of the form ``name - 📅 date | 📦 size KB (n entries)``.
+        Label of the form ``name - date | size KB (n entries)``.
     """
     modified = (
         backup.modified_time.strftime("%Y-%m-%d %H:%M:%S")
@@ -53,8 +53,8 @@ def _describe(backup: BackupFileInfo) -> str:
         else "unknown"
     )
     return (
-        f"{backup.filename} - 📅 {modified} | "
-        f"📦 {backup.size_kb:.1f} KB ({backup.entry_count} entries)"
+        f"{backup.filename} - {modified} | "
+        f"{backup.size_kb:.1f} KB ({backup.entry_count} entries)"
     )
 
 

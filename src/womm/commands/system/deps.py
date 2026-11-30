@@ -23,9 +23,10 @@ from __future__ import annotations
 # ///////////////////////////////////////////////////////////////
 # Standard library imports
 import sys
+from typing import Annotated
 
 # Third-party imports
-import click
+import typer
 
 # Heavy imports stay in the callbacks: `womm -h` must not load them.
 
@@ -34,10 +35,17 @@ import click
 # ///////////////////////////////////////////////////////////////
 
 
-@click.group(invoke_without_command=True)
-@click.help_option("-h", "--help")
-@click.pass_context
-def deps_group(ctx: click.Context) -> None:
+deps_group = typer.Typer(
+    name="deps",
+    invoke_without_command=True,
+    context_settings={"help_option_names": ["-h", "--help"]},
+    add_completion=False,
+    pretty_exceptions_enable=False,
+)
+
+
+@deps_group.callback()
+def _deps_group(ctx: typer.Context) -> None:
     """
     Inspect the runtimes and runtime package managers WOMM relies on.
 
@@ -51,7 +59,7 @@ def deps_group(ctx: click.Context) -> None:
     install anything. Use your OS package manager to install what is missing.
     """
     if ctx.invoked_subcommand is None:
-        click.echo(ctx.get_help())
+        typer.echo(ctx.get_help())
 
 
 # ///////////////////////////////////////////////////////////////
@@ -60,16 +68,16 @@ def deps_group(ctx: click.Context) -> None:
 
 
 @deps_group.command(name="check")
-@click.help_option("-h", "--help")
-@click.option(
-    "-v",
-    "--verbose",
-    is_flag=True,
-    help="Show version details for each component.",
-)
-def deps_check(verbose: bool) -> None:
+def deps_check(
+    verbose: Annotated[
+        bool,
+        typer.Option(
+            "-v", "--verbose", help="Show version details for each component."
+        ),
+    ] = False,
+) -> None:
     """
-    🔍 Check availability of all dependencies across both strata.
+    Check availability of all dependencies across both strata.
 
     Probes the runtimes and the runtime package managers, then reports which
     are present. Exit status is 0 when every runtime is installed and at least
@@ -99,16 +107,16 @@ def deps_check(verbose: bool) -> None:
 
 
 @deps_group.command(name="status")
-@click.help_option("-h", "--help")
-@click.option(
-    "-v",
-    "--verbose",
-    is_flag=True,
-    help="Show additional details in the status report.",
-)
-def deps_status(verbose: bool) -> None:
+def deps_status(
+    verbose: Annotated[
+        bool,
+        typer.Option(
+            "-v", "--verbose", help="Show additional details in the status report."
+        ),
+    ] = False,
+) -> None:
     """
-    📊 Show a comprehensive dependency status table.
+    Show a comprehensive dependency status table.
 
     Renders a table with the status of every component across the two
     strata, including versions and availability.
@@ -135,16 +143,13 @@ def deps_status(verbose: bool) -> None:
 
 
 @deps_group.command(name="list")
-@click.help_option("-h", "--help")
-@click.option(
-    "-v",
-    "--verbose",
-    is_flag=True,
-    help="Reserved for future use.",
-)
-def deps_list(verbose: bool) -> None:
+def deps_list(
+    verbose: Annotated[
+        bool, typer.Option("-v", "--verbose", help="Reserved for future use.")
+    ] = False,
+) -> None:
     """
-    📋 List the dependencies WOMM knows about (static inventory).
+    List the dependencies WOMM knows about (static inventory).
 
     Shows the configured runtimes and runtime package managers, without
     probing the machine.

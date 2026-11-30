@@ -140,7 +140,7 @@ def display_best_manager(
         verbose: Whether to show additional information about selection criteria
     """
     if manager_name:
-        msg = f"✨ Best manager: {manager_name}"
+        msg = f"Best manager: {manager_name}"
         if version:
             msg += f" (version {version})"
         ezprinter.tip(msg)

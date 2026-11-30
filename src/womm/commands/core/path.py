@@ -14,10 +14,10 @@ from __future__ import annotations
 # Standard library imports
 import sys
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Annotated
 
 # Third-party imports
-import click
+import typer
 
 # Heavy imports stay in the callbacks: `womm -h` must not load them.
 if TYPE_CHECKING:
@@ -34,19 +34,34 @@ _CANCELLED = "Restoration cancelled"
 # ///////////////////////////////////////////////////////////////
 
 
-@click.group("path", invoke_without_command=True)
-@click.help_option("-h", "--help")
-@click.pass_context
-def path_group(ctx: click.Context) -> None:
-    """🧭 PATH utilities: inspect, back up and restore your PATH."""
+path_group = typer.Typer(
+    name="path",
+    invoke_without_command=True,
+    context_settings={"help_option_names": ["-h", "--help"]},
+    add_completion=False,
+    pretty_exceptions_enable=False,
+)
+
+
+@path_group.callback()
+def _path_group(ctx: typer.Context) -> None:
+    """PATH utilities: inspect, back up and restore your PATH."""
     if ctx.invoked_subcommand is None:
-        click.echo(ctx.get_help())
+        typer.echo(ctx.get_help())
 
 
-@path_group.group("backup")
-@click.help_option("-h", "--help")
-def path_backup_group() -> None:
-    """💾 Manage PATH backups."""
+path_backup_group = typer.Typer(
+    name="backup",
+    context_settings={"help_option_names": ["-h", "--help"]},
+    add_completion=False,
+    pretty_exceptions_enable=False,
+)
+path_group.add_typer(path_backup_group, name="backup")
+
+
+@path_backup_group.callback()
+def _path_backup_group() -> None:
+    """Manage PATH backups."""
 
 
 # ///////////////////////////////////////////////////////////////
@@ -55,15 +70,13 @@ def path_backup_group() -> None:
 
 
 @path_group.command("list")
-@click.help_option("-h", "--help")
-@click.option(
-    "-v",
-    "--verbose",
-    is_flag=True,
-    help="Enable verbose output (DEBUG level)",
-)
-def path_list(verbose: bool) -> None:
-    """📋 List the entries of your current PATH."""
+def path_list(
+    verbose: Annotated[
+        bool,
+        typer.Option("-v", "--verbose", help="Enable verbose output (DEBUG level)"),
+    ] = False,
+) -> None:
+    """List the entries of your current PATH."""
     from ezplog import LogLevel
 
     from ...interfaces import SystemPathInterface
@@ -86,16 +99,14 @@ def path_list(verbose: bool) -> None:
 
 
 @path_group.command("add", no_args_is_help=True)
-@click.help_option("-h", "--help")
-@click.argument("directory", type=click.Path(path_type=Path))
-@click.option(
-    "-v",
-    "--verbose",
-    is_flag=True,
-    help="Enable verbose output (DEBUG level)",
-)
-def path_add(directory: Path, verbose: bool) -> None:
-    """➕ Add a directory to your PATH.
+def path_add(
+    directory: Annotated[Path, typer.Argument(metavar="DIRECTORY")],
+    verbose: Annotated[
+        bool,
+        typer.Option("-v", "--verbose", help="Enable verbose output (DEBUG level)"),
+    ] = False,
+) -> None:
+    """Add a directory to your PATH.
 
     DIRECTORY must exist and hold at least one executable. The current PATH
     is backed up before the change, so 'backup restore' undoes it.
@@ -117,16 +128,14 @@ def path_add(directory: Path, verbose: bool) -> None:
 
 
 @path_group.command("remove", no_args_is_help=True)
-@click.help_option("-h", "--help")
-@click.argument("directory", type=click.Path(path_type=Path))
-@click.option(
-    "-v",
-    "--verbose",
-    is_flag=True,
-    help="Enable verbose output (DEBUG level)",
-)
-def path_remove(directory: Path, verbose: bool) -> None:
-    """➖ Remove a directory from your PATH.
+def path_remove(
+    directory: Annotated[Path, typer.Argument(metavar="DIRECTORY")],
+    verbose: Annotated[
+        bool,
+        typer.Option("-v", "--verbose", help="Enable verbose output (DEBUG level)"),
+    ] = False,
+) -> None:
+    """Remove a directory from your PATH.
 
     DIRECTORY does not have to exist — dropping the entry of an uninstalled
     tool is the usual reason to run this. The current PATH is backed up
@@ -154,15 +163,13 @@ def path_remove(directory: Path, verbose: bool) -> None:
 
 
 @path_backup_group.command("create")
-@click.help_option("-h", "--help")
-@click.option(
-    "-v",
-    "--verbose",
-    is_flag=True,
-    help="Enable verbose output (DEBUG level)",
-)
-def path_backup_create(verbose: bool) -> None:
-    """💾 Create a backup of your current PATH."""
+def path_backup_create(
+    verbose: Annotated[
+        bool,
+        typer.Option("-v", "--verbose", help="Enable verbose output (DEBUG level)"),
+    ] = False,
+) -> None:
+    """Create a backup of your current PATH."""
     from ezplog import LogLevel
 
     from ...interfaces import SystemPathInterface
@@ -180,15 +187,13 @@ def path_backup_create(verbose: bool) -> None:
 
 
 @path_backup_group.command("list")
-@click.help_option("-h", "--help")
-@click.option(
-    "-v",
-    "--verbose",
-    is_flag=True,
-    help="Enable verbose output (DEBUG level)",
-)
-def path_backup_list(verbose: bool) -> None:
-    """📋 List available PATH backups."""
+def path_backup_list(
+    verbose: Annotated[
+        bool,
+        typer.Option("-v", "--verbose", help="Enable verbose output (DEBUG level)"),
+    ] = False,
+) -> None:
+    """List available PATH backups."""
     from ezplog import LogLevel
 
     from ...interfaces import SystemPathInterface
@@ -206,16 +211,14 @@ def path_backup_list(verbose: bool) -> None:
 
 
 @path_backup_group.command("show", no_args_is_help=True)
-@click.help_option("-h", "--help")
-@click.argument("name")
-@click.option(
-    "-v",
-    "--verbose",
-    is_flag=True,
-    help="Enable verbose output (DEBUG level)",
-)
-def path_backup_show(name: str, verbose: bool) -> None:
-    """🔍 Show the content of a PATH backup (file name, not a path)."""
+def path_backup_show(
+    name: Annotated[str, typer.Argument(metavar="NAME")],
+    verbose: Annotated[
+        bool,
+        typer.Option("-v", "--verbose", help="Enable verbose output (DEBUG level)"),
+    ] = False,
+) -> None:
+    """Show the content of a PATH backup (file name, not a path)."""
     from ezplog import LogLevel
 
     from ...interfaces import SystemPathInterface
@@ -233,16 +236,14 @@ def path_backup_show(name: str, verbose: bool) -> None:
 
 
 @path_backup_group.command("restore")
-@click.help_option("-h", "--help")
-@click.argument("name", required=False)
-@click.option(
-    "-v",
-    "--verbose",
-    is_flag=True,
-    help="Enable verbose output (DEBUG level)",
-)
-def path_backup_restore(name: str | None, verbose: bool) -> None:
-    """🔄 Restore your PATH from a backup.
+def path_backup_restore(
+    name: Annotated[str | None, typer.Argument(metavar="NAME")] = None,
+    verbose: Annotated[
+        bool,
+        typer.Option("-v", "--verbose", help="Enable verbose output (DEBUG level)"),
+    ] = False,
+) -> None:
+    """Restore your PATH from a backup.
 
     NAME is a bare backup file name, as listed by 'backup list'. Without
     NAME, a backup is chosen interactively.

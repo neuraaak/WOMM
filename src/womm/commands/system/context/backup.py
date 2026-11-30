@@ -21,10 +21,10 @@ from __future__ import annotations
 import sys
 from datetime import datetime
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Annotated
 
 # Third-party imports
-import click
+import typer
 
 # Local imports
 from . import _check_windows, context_backup_group
@@ -39,20 +39,19 @@ if TYPE_CHECKING:
 
 
 @context_backup_group.command("create")
-@click.help_option("-h", "--help")
-@click.option(
-    "-o",
-    "--output",
-    help="Custom backup file path (default: auto-generated)",
-)
-@click.option(
-    "-v",
-    "--verbose",
-    is_flag=True,
-    help="Enable verbose output (DEBUG level)",
-)
-def context_backup_create(output: str | None, verbose: bool) -> None:
-    """💾 Create backup of current context menu entries."""
+def context_backup_create(
+    output: Annotated[
+        str | None,
+        typer.Option(
+            "-o", "--output", help="Custom backup file path (default: auto-generated)"
+        ),
+    ] = None,
+    verbose: Annotated[
+        bool,
+        typer.Option("-v", "--verbose", help="Enable verbose output (DEBUG level)"),
+    ] = False,
+) -> None:
+    """Create backup of current context menu entries."""
     from ezplog import LogLevel
 
     from ....interfaces import ContextMenuInterface
@@ -94,15 +93,13 @@ def context_backup_create(output: str | None, verbose: bool) -> None:
 
 
 @context_backup_group.command("list")
-@click.help_option("-h", "--help")
-@click.option(
-    "-v",
-    "--verbose",
-    is_flag=True,
-    help="Enable verbose output (DEBUG level)",
-)
-def context_backup_list(verbose: bool) -> None:
-    """📋 List available context menu backup files."""
+def context_backup_list(
+    verbose: Annotated[
+        bool,
+        typer.Option("-v", "--verbose", help="Enable verbose output (DEBUG level)"),
+    ] = False,
+) -> None:
+    """List available context menu backup files."""
     from ezplog import LogLevel
 
     from ....interfaces import ContextMenuInterface
@@ -126,16 +123,14 @@ def context_backup_list(verbose: bool) -> None:
 
 
 @context_backup_group.command("show", no_args_is_help=True)
-@click.help_option("-h", "--help")
-@click.argument("name")
-@click.option(
-    "-v",
-    "--verbose",
-    is_flag=True,
-    help="Enable verbose output (DEBUG level)",
-)
-def context_backup_show(name: str, verbose: bool) -> None:
-    """🔍 Show the content of a context menu backup.
+def context_backup_show(
+    name: Annotated[str, typer.Argument(metavar="NAME")],
+    verbose: Annotated[
+        bool,
+        typer.Option("-v", "--verbose", help="Enable verbose output (DEBUG level)"),
+    ] = False,
+) -> None:
+    """Show the content of a context menu backup.
 
     NAME is a bare backup file name, as listed by 'backup list'.
     """
@@ -202,16 +197,14 @@ def _describe_resolved_backup(
 
 
 @context_backup_group.command("restore")
-@click.help_option("-h", "--help")
-@click.argument("name", required=False)
-@click.option(
-    "-v",
-    "--verbose",
-    is_flag=True,
-    help="Enable verbose output (DEBUG level)",
-)
-def context_backup_restore(name: str | None, verbose: bool) -> None:
-    """🔄 Restore context menu entries from a backup.
+def context_backup_restore(
+    name: Annotated[str | None, typer.Argument(metavar="NAME")] = None,
+    verbose: Annotated[
+        bool,
+        typer.Option("-v", "--verbose", help="Enable verbose output (DEBUG level)"),
+    ] = False,
+) -> None:
+    """Restore context menu entries from a backup.
 
     NAME is a bare backup file name, as listed by 'backup list'. Without
     NAME, a backup is chosen interactively.
@@ -281,15 +274,13 @@ def context_backup_restore(name: str | None, verbose: bool) -> None:
 
 
 @context_backup_group.command("cherry-pick")
-@click.help_option("-h", "--help")
-@click.option(
-    "-v",
-    "--verbose",
-    is_flag=True,
-    help="Enable verbose output (DEBUG level)",
-)
-def context_cherry_pick(verbose: bool) -> None:
-    """🍒 Cherry-pick specific context menu entries from backups."""
+def context_cherry_pick(
+    verbose: Annotated[
+        bool,
+        typer.Option("-v", "--verbose", help="Enable verbose output (DEBUG level)"),
+    ] = False,
+) -> None:
+    """Cherry-pick specific context menu entries from backups."""
     from ezplog import LogLevel
 
     from ....interfaces import ContextMenuInterface

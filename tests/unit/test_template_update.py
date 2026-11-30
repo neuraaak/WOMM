@@ -5,7 +5,7 @@ import subprocess
 from pathlib import Path, PurePosixPath
 
 import pytest
-from click.testing import CliRunner
+from typer.testing import CliRunner
 
 from womm.commands.project.template import template_group
 from womm.exceptions.project import ProjectServiceError

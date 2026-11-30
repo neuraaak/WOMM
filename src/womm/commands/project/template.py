@@ -19,10 +19,10 @@ from __future__ import annotations
 # ///////////////////////////////////////////////////////////////
 # Standard library imports
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Annotated
 
 # Third-party imports
-import click
+import typer
 
 # Local imports
 from .create import parse_data_options
@@ -38,13 +38,20 @@ if TYPE_CHECKING:
 # ///////////////////////////////////////////////////////////////
 
 
-@click.group(invoke_without_command=True)
-@click.help_option("-h", "--help")
-@click.pass_context
-def template_group(ctx: click.Context) -> None:
+template_group = typer.Typer(
+    name="template",
+    invoke_without_command=True,
+    context_settings={"help_option_names": ["-h", "--help"]},
+    add_completion=False,
+    pretty_exceptions_enable=False,
+)
+
+
+@template_group.callback()
+def _template_group(ctx: typer.Context) -> None:
     """Manage the Copier template catalog."""
     if ctx.invoked_subcommand is None:
-        click.echo(ctx.get_help())
+        typer.echo(ctx.get_help())
 
 
 # ///////////////////////////////////////////////////////////////
@@ -53,9 +60,11 @@ def template_group(ctx: click.Context) -> None:
 
 
 @template_group.command("list")
-@click.help_option("-h", "--help")
-@click.option("-v", "--verbose", is_flag=True, help="Show detailed output.")
-def template_list(verbose: bool) -> None:
+def template_list(
+    verbose: Annotated[
+        bool, typer.Option("-v", "--verbose", help="Show detailed output.")
+    ] = False,
+) -> None:
     """List every known template."""
     from ...interfaces.project.template_store_interface import TemplateStoreInterface
     from ...ui.project import render_template_list
@@ -67,10 +76,12 @@ def template_list(verbose: bool) -> None:
 
 
 @template_group.command("show", no_args_is_help=True)
-@click.help_option("-h", "--help")
-@click.argument("identifier")
-@click.option("-v", "--verbose", is_flag=True, help="Show detailed output.")
-def template_show(identifier: str, verbose: bool) -> None:
+def template_show(
+    identifier: Annotated[str, typer.Argument(metavar="IDENTIFIER")],
+    verbose: Annotated[
+        bool, typer.Option("-v", "--verbose", help="Show detailed output.")
+    ] = False,
+) -> None:
     """Show a single catalog entry."""
     from ...interfaces.project.template_store_interface import TemplateStoreInterface
     from ...ui.project import render_template_result
@@ -85,13 +96,15 @@ INTERACTIVE_HELP = "Ask for missing arguments and confirm before writing."
 
 
 @template_group.command("add", no_args_is_help=True)
-@click.help_option("-h", "--help")
-@click.argument("identifier", required=False)
-@click.argument("source", type=click.Path(path_type=Path), required=False)
-@click.option("-I", "--interactive", is_flag=True, help=INTERACTIVE_HELP)
-@click.option("-v", "--verbose", is_flag=True, help="Show detailed output.")
 def template_add(
-    identifier: str | None, source: Path | None, interactive: bool, verbose: bool
+    identifier: Annotated[str | None, typer.Argument(metavar="IDENTIFIER")] = None,
+    source: Annotated[Path | None, typer.Argument(metavar="SOURCE")] = None,
+    interactive: Annotated[
+        bool, typer.Option("-I", "--interactive", help=INTERACTIVE_HELP)
+    ] = False,
+    verbose: Annotated[
+        bool, typer.Option("-v", "--verbose", help="Show detailed output.")
+    ] = False,
 ) -> None:
     """Register a local template under the user namespace."""
     from ...interfaces.project.template_store_interface import TemplateStoreInterface
@@ -119,11 +132,15 @@ def template_add(
 
 
 @template_group.command("remove", no_args_is_help=True)
-@click.help_option("-h", "--help")
-@click.argument("identifier", required=False)
-@click.option("-I", "--interactive", is_flag=True, help=INTERACTIVE_HELP)
-@click.option("-v", "--verbose", is_flag=True, help="Show detailed output.")
-def template_remove(identifier: str | None, interactive: bool, verbose: bool) -> None:
+def template_remove(
+    identifier: Annotated[str | None, typer.Argument(metavar="IDENTIFIER")] = None,
+    interactive: Annotated[
+        bool, typer.Option("-I", "--interactive", help=INTERACTIVE_HELP)
+    ] = False,
+    verbose: Annotated[
+        bool, typer.Option("-v", "--verbose", help="Show detailed output.")
+    ] = False,
+) -> None:
     """Unregister a user template."""
     from ...interfaces.project.template_store_interface import TemplateStoreInterface
     from ...ui.common import ezprinter
@@ -146,13 +163,15 @@ def template_remove(identifier: str | None, interactive: bool, verbose: bool) ->
 
 
 @template_group.command("rollback", no_args_is_help=True)
-@click.help_option("-h", "--help")
-@click.argument("identifier", required=False)
-@click.argument("version", required=False)
-@click.option("-I", "--interactive", is_flag=True, help=INTERACTIVE_HELP)
-@click.option("-v", "--verbose", is_flag=True, help="Show detailed output.")
 def template_rollback(
-    identifier: str | None, version: str | None, interactive: bool, verbose: bool
+    identifier: Annotated[str | None, typer.Argument(metavar="IDENTIFIER")] = None,
+    version: Annotated[str | None, typer.Argument(metavar="VERSION")] = None,
+    interactive: Annotated[
+        bool, typer.Option("-I", "--interactive", help=INTERACTIVE_HELP)
+    ] = False,
+    verbose: Annotated[
+        bool, typer.Option("-v", "--verbose", help="Show detailed output.")
+    ] = False,
 ) -> None:
     """Render a user template from an older version of WOMM's copy.
 
@@ -194,23 +213,24 @@ def template_rollback(
 
 
 @template_group.command("update", no_args_is_help=True)
-@click.help_option("-h", "--help")
-@click.argument("target", required=False)
-@click.argument("source", type=click.Path(path_type=Path), required=False)
-@click.option(
-    "--from",
-    "project",
-    type=click.Path(path_type=Path, exists=True, file_okay=False),
-    help="Project to update the template from, instead of the one it was extracted from.",
-)
-@click.option("-I", "--interactive", is_flag=True, help=INTERACTIVE_HELP)
-@click.option("-v", "--verbose", is_flag=True, help="Show detailed output.")
 def template_update(
-    target: str | None,
-    source: Path | None,
-    project: Path | None,
-    interactive: bool,
-    verbose: bool,
+    target: Annotated[str | None, typer.Argument(metavar="TARGET")] = None,
+    source: Annotated[Path | None, typer.Argument(metavar="SOURCE")] = None,
+    project: Annotated[
+        Path | None,
+        typer.Option(
+            "--from",
+            exists=True,
+            file_okay=False,
+            help="Project to update the template from, instead of the one it was extracted from.",
+        ),
+    ] = None,
+    interactive: Annotated[
+        bool, typer.Option("-I", "--interactive", help=INTERACTIVE_HELP)
+    ] = False,
+    verbose: Annotated[
+        bool, typer.Option("-v", "--verbose", help="Show detailed output.")
+    ] = False,
 ) -> None:
     """Update a template from its project, then WOMM's copy of it.
 
@@ -284,54 +304,53 @@ def _report_update_error(error: str) -> None:
 
 
 @template_group.command("init", no_args_is_help=True)
-@click.help_option("-h", "--help")
-@click.argument("destination", type=click.Path(path_type=Path), required=False)
-@click.option(
-    "--data",
-    "data",
-    multiple=True,
-    metavar="KEY=VALUE",
-    help="Pre-fill a meta-template answer. Repeatable.",
-)
-@click.option(
-    "--defaults",
-    is_flag=True,
-    help="Use meta-template defaults instead of prompting.",
-)
-@click.option(
-    "--force",
-    is_flag=True,
-    help="Scaffold into a non-empty destination.",
-)
-@click.option(
-    "--from",
-    "source",
-    type=click.Path(path_type=Path, exists=True, file_okay=False),
-    help="Build the template from this git project's tracked files.",
-)
-@click.option(
-    "--exclude",
-    "excludes",
-    multiple=True,
-    metavar="PATTERN",
-    help="With --from, leave out matching files (a trailing / targets a folder). Repeatable.",
-)
-@click.option(
-    "-I",
-    "--interactive",
-    is_flag=True,
-    help="Ask for the destination, then offer to register the skeleton.",
-)
-@click.option("-v", "--verbose", is_flag=True, help="Show detailed output.")
 def template_init(
-    destination: Path | None,
-    data: tuple[str, ...],
-    defaults: bool,
-    force: bool,
-    source: Path | None,
-    excludes: tuple[str, ...],
-    interactive: bool,
-    verbose: bool,
+    destination: Annotated[Path | None, typer.Argument(metavar="DESTINATION")] = None,
+    data: Annotated[
+        list[str] | None,
+        typer.Option(
+            "--data",
+            metavar="KEY=VALUE",
+            help="Pre-fill a meta-template answer. Repeatable.",
+        ),
+    ] = None,
+    defaults: Annotated[
+        bool,
+        typer.Option(
+            "--defaults", help="Use meta-template defaults instead of prompting."
+        ),
+    ] = False,
+    force: Annotated[
+        bool, typer.Option("--force", help="Scaffold into a non-empty destination.")
+    ] = False,
+    source: Annotated[
+        Path | None,
+        typer.Option(
+            "--from",
+            exists=True,
+            file_okay=False,
+            help="Build the template from this git project's tracked files.",
+        ),
+    ] = None,
+    excludes: Annotated[
+        list[str] | None,
+        typer.Option(
+            "--exclude",
+            metavar="PATTERN",
+            help="With --from, leave out matching files (a trailing / targets a folder). Repeatable.",
+        ),
+    ] = None,
+    interactive: Annotated[
+        bool,
+        typer.Option(
+            "-I",
+            "--interactive",
+            help="Ask for the destination, then offer to register the skeleton.",
+        ),
+    ] = False,
+    verbose: Annotated[
+        bool, typer.Option("-v", "--verbose", help="Show detailed output.")
+    ] = False,
 ) -> None:
     """Scaffold a new Copier template skeleton, or extract one with --from."""
     from ...interfaces.project.template_store_interface import TemplateStoreInterface
@@ -344,7 +363,7 @@ def template_init(
     )
 
     if excludes and source is None:
-        raise click.UsageError("--exclude needs --from.")
+        raise typer.BadParameter("--exclude needs --from.")
     answers = parse_data_options(data)
     if interactive and destination is None:
         destination = Path(ask_text("Template destination"))
@@ -357,7 +376,7 @@ def template_init(
         force=force,
         defaults=defaults,
         source=source,
-        excludes=excludes,
+        excludes=excludes or (),
     )
     render_project_creation_result(result, verbose=verbose)
     if not result.success:
@@ -381,7 +400,7 @@ def template_init(
 def _require[T](value: T | None, name: str) -> T:
     """Fail like a missing Click argument when ``-I`` did not supply it."""
     if value is None:
-        raise click.UsageError(f"Missing argument '{name}'. Pass it, or use -I.")
+        raise typer.BadParameter(f"Missing argument '{name}'. Pass it, or use -I.")
     return value
 
 

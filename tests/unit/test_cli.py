@@ -12,9 +12,14 @@ from __future__ import annotations
 import os
 import subprocess
 import sys
+import webbrowser
+
+import pytest
+from rich.text import Text
+from typer.main import get_command
 
 # Third-party imports
-from click.testing import CliRunner
+from typer.testing import CliRunner
 
 # Local imports
 from womm import cli
@@ -44,6 +49,7 @@ def test_help_registers_all_operational_command_groups() -> None:
 
     assert result.exit_code == 0
     for command in (
+        "docs",
         "doctor",
         "path",
         "create",
@@ -72,7 +78,7 @@ def test_help_loads_without_windows_registry(tmp_path) -> None:
             sys.executable,
             "-c",
             "import sys; sys.modules['winreg'] = None; "
-            "from click.testing import CliRunner; "
+            "from typer.testing import CliRunner; "
             "from womm.cli import womm; "
             "raise SystemExit(CliRunner().invoke(womm, ['--help']).exit_code)",
         ],
@@ -89,8 +95,8 @@ def test_help_does_not_expose_removed_self_installation_commands() -> None:
     result = CliRunner().invoke(womm, ["--help"])
 
     assert result.exit_code == 0
-    assert "install" not in womm.commands
-    assert "uninstall" not in womm.commands
+    assert "install" not in get_command(womm).commands
+    assert "uninstall" not in get_command(womm).commands
 
 
 def test_doctor_reports_runtime_without_creating_data_directory(
@@ -137,12 +143,12 @@ def test_create_parses_repeated_data_options():
 
 
 def test_create_rejects_a_malformed_data_option():
-    import click
     import pytest
+    import typer
 
     from womm.commands.project.create import parse_data_options
 
-    with pytest.raises(click.BadParameter):
+    with pytest.raises(typer.BadParameter):
         parse_data_options(("novalue",))
 
 
@@ -152,22 +158,25 @@ def test_create_keeps_equals_signs_in_values():
     assert parse_data_options(("k=a=b",)) == {"k": "a=b"}
 
 
-def test_create_help_lists_the_generic_arguments():
-    from click.testing import CliRunner
+@pytest.mark.parametrize("ansi", [False, True])
+def test_create_help_lists_the_generic_arguments(monkeypatch, ansi):
+    from typer.testing import CliRunner
 
-    from womm.commands.project.create import create_command
-
-    result = CliRunner().invoke(create_command, ["--help"])
+    monkeypatch.setattr("typer.rich_utils.COLOR_SYSTEM", "standard" if ansi else None)
+    monkeypatch.setattr("typer.rich_utils.FORCE_TERMINAL", True)
+    result = CliRunner().invoke(womm, ["create", "--help"], color=True)
 
     assert result.exit_code == 0
-    assert "TEMPLATE" in result.output
-    assert "--setup" in result.output
+    output = Text.from_ansi(result.output).plain
+    assert "TEMPLATE" in output
+    assert "--setup" in output
 
 
-def test_version_option_reports_the_public_package_version() -> None:
+@pytest.mark.parametrize("option", ["--version", "-v"])
+def test_version_option_reports_the_public_package_version(option: str) -> None:
     import womm as womm_package
 
-    result = CliRunner().invoke(womm, ["--version"])
+    result = CliRunner().invoke(womm, [option])
 
     assert result.exit_code == 0
     assert womm_package.__version__ in result.output
@@ -207,9 +216,9 @@ def test_importing_the_cli_loads_no_heavy_module() -> None:
 
 def test_bare_group_help_loads_no_heavy_module() -> None:
     code = (
-        "from click.testing import CliRunner\n"
+        "from typer.testing import CliRunner\n"
         "from womm.cli import womm\n"
-        "for args in (['--version'], ['-h'], ['create'], ['context'], ['path']):\n"
+        "for args in (['--version'], ['-v'], ['-h'], ['create'], ['context'], ['path']):\n"
         "    CliRunner().invoke(womm, args)"
     )
 
@@ -222,3 +231,34 @@ def test_create_without_arguments_shows_its_help() -> None:
     assert "Usage:" in result.output
     assert "TEMPLATE" in result.output
     assert "Missing argument" not in result.output
+
+
+@pytest.mark.parametrize("opened", [True, False])
+def test_docs_opens_the_documentation_or_prints_its_url(monkeypatch, opened) -> None:
+    from womm.commands.core.docs import DOCS_URL
+
+    calls = []
+
+    def open_browser(url, *, new):
+        calls.append((url, new))
+        return opened
+
+    monkeypatch.setattr("womm.commands.core.docs.webbrowser.open", open_browser)
+    result = CliRunner().invoke(womm, ["docs"])
+
+    assert result.exit_code == 0
+    assert calls == [(DOCS_URL, 2)]
+    assert DOCS_URL in result.output
+    assert ("Opened documentation:" in result.output) is opened
+
+
+@pytest.mark.parametrize("error_type", [OSError, RuntimeError, webbrowser.Error])
+def test_docs_reports_browser_errors(monkeypatch, error_type) -> None:
+    def fail(*_args, **_kwargs):
+        raise error_type("Browser unavailable")
+
+    monkeypatch.setattr("womm.commands.core.docs.webbrowser.open", fail)
+    result = CliRunner().invoke(womm, ["docs"])
+
+    assert result.exit_code == 1
+    assert "Browser unavailable" in result.stderr

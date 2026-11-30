@@ -13,7 +13,7 @@ import json
 
 # Third-party imports
 import pytest
-from click.testing import CliRunner
+from typer.testing import CliRunner
 
 # Local imports
 from womm import cli

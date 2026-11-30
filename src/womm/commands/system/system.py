@@ -19,9 +19,10 @@ from __future__ import annotations
 # ///////////////////////////////////////////////////////////////
 # Standard library imports
 import sys
+from typing import Annotated
 
 # Third-party imports
-import click
+import typer
 
 # Heavy imports stay in the callbacks: `womm -h` must not load them.
 
@@ -30,13 +31,20 @@ import click
 # ///////////////////////////////////////////////////////////////
 
 
-@click.group(invoke_without_command=True)
-@click.help_option("-h", "--help")
-@click.pass_context
-def system_group(ctx: click.Context) -> None:
+system_group = typer.Typer(
+    name="system",
+    invoke_without_command=True,
+    context_settings={"help_option_names": ["-h", "--help"]},
+    add_completion=False,
+    pretty_exceptions_enable=False,
+)
+
+
+@system_group.callback()
+def _system_group(ctx: typer.Context) -> None:
     """System detection and prerequisites."""
     if ctx.invoked_subcommand is None:
-        click.echo(ctx.get_help())
+        typer.echo(ctx.get_help())
 
 
 # ///////////////////////////////////////////////////////////////
@@ -45,15 +53,13 @@ def system_group(ctx: click.Context) -> None:
 
 
 @system_group.command("detect")
-@click.help_option("-h", "--help")
-@click.option(
-    "-v",
-    "--verbose",
-    is_flag=True,
-    help="Enable verbose output (DEBUG level)",
-)
-def system_detect(verbose: bool) -> None:
-    """🔍 Detect system information and available tools."""
+def system_detect(
+    verbose: Annotated[
+        bool,
+        typer.Option("-v", "--verbose", help="Enable verbose output (DEBUG level)"),
+    ] = False,
+) -> None:
+    """Detect system information and available tools."""
     from ezplog import LogLevel
     from rich.progress import TaskID
 
@@ -74,7 +80,7 @@ def system_detect(verbose: bool) -> None:
         task_id = TaskID(task)
         progress.update(
             task_id,
-            description="🔍 Detecting system information...",
+            description="Detecting system information...",
             status="Scanning system...",
         )
         result = interface.detect_system()
@@ -90,15 +96,13 @@ def system_detect(verbose: bool) -> None:
 
 
 @system_group.command("refresh-env")
-@click.help_option("-h", "--help")
-@click.option(
-    "-v",
-    "--verbose",
-    is_flag=True,
-    help="Enable verbose output (DEBUG level)",
-)
-def system_refresh_env(verbose: bool) -> None:
-    """🔄 Refresh environment variables (Windows only)."""
+def system_refresh_env(
+    verbose: Annotated[
+        bool,
+        typer.Option("-v", "--verbose", help="Enable verbose output (DEBUG level)"),
+    ] = False,
+) -> None:
+    """Refresh environment variables (Windows only)."""
     from ezplog import LogLevel
     from rich.progress import TaskID
 

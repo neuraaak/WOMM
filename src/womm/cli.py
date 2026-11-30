@@ -4,7 +4,7 @@
 # Project: works-on-my-machine
 # ///////////////////////////////////////////////////////////////
 
-"""Click entry point for Works On My Machine."""
+"""Typer entry point for Works On My Machine."""
 
 from __future__ import annotations
 
@@ -16,11 +16,13 @@ import os
 import sys
 
 # Third-party imports
-import click
+from typing import Annotated
+
+import typer
 
 # Local imports
 from ._version import __version__
-from .commands.core import doctor_cmd, path_group
+from .commands.core import docs_command, doctor_cmd, path_group
 from .commands.project import create_command, setup_group, template_group
 from .commands.system import context_group, deps_group, system_group
 
@@ -66,7 +68,7 @@ def _report_update() -> None:
 
     update = check_for_update(__version__)
     if update is not None:
-        click.secho(
+        typer.secho(
             f"\nWOMM {update.latest} is available (installed: {update.current})."
             f" Upgrade with: {update.upgrade_command}",
             fg="yellow",
@@ -109,43 +111,67 @@ def _version_status() -> tuple[str, str]:
 # ///////////////////////////////////////////////////////////////
 
 
-@click.group(invoke_without_command=True)
-@click.help_option("-h", "--help")
-@click.version_option(version=__version__)
-@click.pass_context
-def womm(ctx: click.Context) -> None:
-    """🛠️ Works On My Machine - Universal development tools."""
+womm = typer.Typer(
+    name="womm",
+    invoke_without_command=True,
+    context_settings={"help_option_names": ["-h", "--help"]},
+    add_completion=False,
+    pretty_exceptions_enable=False,
+    pretty_exceptions_show_locals=False,
+)
+
+
+def _version_callback(value: bool) -> None:
+    if value:
+        typer.echo(f"WOMM, version {__version__}")
+        raise typer.Exit()
+
+
+@womm.callback()
+def _womm(
+    ctx: typer.Context,
+    _version: Annotated[
+        bool,
+        typer.Option(
+            "--version",
+            "-v",
+            callback=_version_callback,
+            is_eager=True,
+            help="Show the version and exit.",
+        ),
+    ] = False,
+) -> None:
+    """Works On My Machine - Universal development tools."""
     if ctx.invoked_subcommand is not None:
         if _update_check_enabled():
             # Runs once the command is done, failed runs included.
             ctx.call_on_close(_report_update)
     else:
         # Imported here: the logger setup must not slow down `--version`/`-h`.
+        from rich.text import Text
+
         from .ui.common import ezprinter
 
-        ezprinter.console.print(r"""
-================================================================================
-                    __      _____  __  __ __  __
-                    \ \    / / _ \|  \/  |  \/  |
-                     \ \/\/ / (_) | |\/| | |\/| |
-                      \_/\_/ \___/|_|  |_|_|  |_|
-================================================================================
-
-
-""")
-        panel = ezprinter.create_info_panel(
-            "Welcome",
-            "\n".join(
-                [
-                    "Universal development tools for Python and JavaScript projects.",
-                    "",
-                    "Features:",
-                    "• Cross-platform project setup and configuration",
-                    "• Security validation and safe execution",
-                    "• Beautiful terminal interface with Rich",
-                    "• Global command access",
-                ]
-            ),
+        welcome = Text(
+            r""" __      _____  __  __ __  __
+ \ \    / / _ \|  \/  |  \/  |
+  \ \/\/ / (_) | |\/| | |\/| |
+   \_/\_/ \___/|_|  |_|_|  |_|""",
+            style="cyan",
+        )
+        welcome.append("\n\nWorks On My Machine\n", style="bold white")
+        welcome.append(
+            "Development tools for Python and JavaScript.\n\n", style="white"
+        )
+        welcome.append(
+            "womm --help   Commands       womm docs   Documentation", style="dim"
+        )
+        panel = ezprinter.create_panel(
+            welcome,
+            title="WOMM",
+            title_align="left",
+            border_style="cyan",
+            padding=(1, 2),
         )
         ezprinter.console.print(panel)
 
@@ -162,17 +188,18 @@ def womm(ctx: click.Context) -> None:
 # ///////////////////////////////////////////////////////////////
 
 
-for command in (
-    doctor_cmd,
-    path_group,
-    create_command,
-    system_group,
-    context_group,
-    setup_group,
-    template_group,
-    deps_group,
+womm.command("docs")(docs_command)
+womm.command("doctor")(doctor_cmd)
+womm.command("create", no_args_is_help=True)(create_command)
+for name, group in (
+    ("path", path_group),
+    ("system", system_group),
+    ("context", context_group),
+    ("setup", setup_group),
+    ("template", template_group),
+    ("deps", deps_group),
 ):
-    womm.add_command(command)
+    womm.add_typer(group, name=name)
 
 
 def main() -> None:

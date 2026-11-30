@@ -56,7 +56,7 @@ class ProjectWizard:
         Returns:
             Setup configuration dictionary or None if cancelled
         """
-        ezprinter.info(f"🔧 Interactive Setup for {project_type.title()} Project")
+        ezprinter.info(f"Interactive Setup for {project_type.title()} Project")
         ezprinter.info("=" * 40)
         ezprinter.info(f"Project path: {project_path.absolute()}")
 
@@ -136,7 +136,7 @@ class ProjectWizard:
 
         # Create a table for the setup configuration summary
         table = Table(
-            title="🔧 Setup Configuration Summary",
+            title="Setup Configuration Summary",
             show_header=True,
             header_style="bold blue",
         )

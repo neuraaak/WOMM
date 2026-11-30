@@ -2,14 +2,16 @@
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
-import click
 import pytest
-from click.testing import CliRunner
+from typer.core import TyperCommand, TyperGroup, TyperOption
+from typer.main import get_command
+from typer.testing import CliRunner
 
 from womm.cli import womm
-from womm.commands.project.setup import setup_javascript, setup_python
+from womm.commands.project.setup import setup_group
 from womm.shared.results import ProjectCreationResult
 from womm.ui.project.create import create_completion_summaries
 from womm.ui.project.setup import setup_completion_summaries
@@ -41,15 +43,15 @@ def printed(monkeypatch: pytest.MonkeyPatch) -> list[str]:
 
 @pytest.mark.parametrize(
     ("language", "command"),
-    [("python", setup_python), ("javascript", setup_javascript)],
+    [("python", "python"), ("javascript", "javascript")],
 )
 def test_the_hint_lists_exactly_the_step_flags_of_the_command(
-    language: str, command: click.Command
+    language: str, command: str
 ) -> None:
     flags = [
-        param.opts[-1]
-        for param in command.params
-        if isinstance(param, click.Option) and param.name not in NON_STEP_OPTIONS
+        next(opt for opt in param.opts if opt.startswith("--"))
+        for param in get_command(setup_group).commands[command].params
+        if isinstance(param, TyperOption) and param.name not in NON_STEP_OPTIONS
     ]
 
     assert flags == [flag for flag, _description in SETUP_STEP_FLAGS[language]]
@@ -86,15 +88,16 @@ def test_setup_vscode_flag_writes_the_vscode_configuration(
 
 
 def test_every_command_accepts_short_help() -> None:
-    def walk(command: click.Command, path: list[str]):
+    def walk(command: TyperCommand, path: list[str]):
         yield path
-        if isinstance(command, click.Group):
+        if isinstance(command, TyperGroup):
             for name, sub in command.commands.items():
                 yield from walk(sub, [*path, name])
 
-    for path in walk(womm, []):
+    for path in walk(get_command(womm), []):
         result = CliRunner().invoke(womm, [*path, "-h"])
         assert result.exit_code == 0, f"womm {' '.join(path)} -h: {result.output}"
+        assert not re.search("[\U0001f000-\U0001faff\ufe0f]", result.output)
 
 
 @pytest.mark.parametrize("suggest_setup", [True, False])

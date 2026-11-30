@@ -16,6 +16,7 @@ from __future__ import annotations
 # IMPORTS
 # ///////////////////////////////////////////////////////////////
 # Local imports
+from .docs import docs_command
 from .doctor import doctor_cmd
 from .path import path_group
 
@@ -24,6 +25,7 @@ from .path import path_group
 # ///////////////////////////////////////////////////////////////
 
 __all__ = [
+    "docs_command",
     "doctor_cmd",
     "path_group",
 ]

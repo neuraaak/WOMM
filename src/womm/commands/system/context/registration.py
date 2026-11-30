@@ -18,10 +18,11 @@ from __future__ import annotations
 # ///////////////////////////////////////////////////////////////
 # Standard library imports
 import sys
-from typing import TYPE_CHECKING
+from collections.abc import Sequence
+from typing import TYPE_CHECKING, Annotated
 
 # Third-party imports
-import click
+import typer
 
 # Local imports
 from . import _check_windows, context_group
@@ -43,8 +44,8 @@ def _resolve_registration_target(
     file: bool,
     files: bool,
     background: bool,
-    file_types: tuple[str, ...],
-    extensions: tuple[str, ...],
+    file_types: Sequence[str] | None,
+    extensions: Sequence[str] | None,
     interactive: bool,
 ) -> tuple[str, str, str, ContextParameters] | None:
     """Resolve the (target, label, icon, context_params) tuple for registration.
@@ -97,81 +98,55 @@ def _resolve_registration_target(
 
 
 @context_group.command("register", no_args_is_help=True)
-@click.help_option("-h", "--help")
-@click.option(
-    "--target",
-    "target_path",
-    type=click.Path(),
-    help="Script or executable to register in context menu",
-)
-@click.option(
-    "-l",
-    "--label",
-    help="Label to display in context menu",
-)
-@click.option(
-    "--icon",
-    default="auto",
-    help="Icon path or 'auto' for auto-detection (default: auto)",
-)
-@click.option(
-    "--root",
-    is_flag=True,
-    help="Register for root directories (drives) only",
-)
-@click.option(
-    "--file",
-    is_flag=True,
-    help="Register for single file selection",
-)
-@click.option(
-    "-F",
-    "--files",
-    is_flag=True,
-    help="Register for multiple file selection",
-)
-@click.option(
-    "--background",
-    is_flag=True,
-    help="Register for background context only",
-)
-@click.option(
-    "--file-types",
-    multiple=True,
-    help="File types to register for (e.g., image, text, archive)",
-)
-@click.option(
-    "--extension",
-    "extensions",
-    multiple=True,
-    help="Custom file extensions (e.g., .py, .js)",
-)
-@click.option(
-    "-I",
-    "--interactive",
-    is_flag=True,
-    help="Interactive mode - guided setup",
-)
-@click.option(
-    "-v",
-    "--verbose",
-    is_flag=True,
-    help="Verbose mode",
-)
 def context_register(
-    target_path: str | None,
-    label: str | None,
-    icon: str,
-    root: bool,
-    file: bool,
-    files: bool,
-    background: bool,
-    file_types: tuple[str, ...],
-    extensions: tuple[str, ...],
-    interactive: bool,
-    verbose: bool,
+    target_path: Annotated[
+        str | None,
+        typer.Option(
+            "--target", help="Script or executable to register in context menu"
+        ),
+    ] = None,
+    label: Annotated[
+        str | None,
+        typer.Option("-l", "--label", help="Label to display in context menu"),
+    ] = None,
+    icon: Annotated[
+        str,
+        typer.Option(
+            "--icon", help="Icon path or 'auto' for auto-detection (default: auto)"
+        ),
+    ] = "auto",
+    root: Annotated[
+        bool, typer.Option("--root", help="Register for root directories (drives) only")
+    ] = False,
+    file: Annotated[
+        bool, typer.Option("--file", help="Register for single file selection")
+    ] = False,
+    files: Annotated[
+        bool, typer.Option("-F", "--files", help="Register for multiple file selection")
+    ] = False,
+    background: Annotated[
+        bool, typer.Option("--background", help="Register for background context only")
+    ] = False,
+    file_types: Annotated[
+        list[str] | None,
+        typer.Option(
+            "--file-types",
+            help="File types to register for (e.g., image, text, archive)",
+        ),
+    ] = None,
+    extensions: Annotated[
+        list[str] | None,
+        typer.Option("--extension", help="Custom file extensions (e.g., .py, .js)"),
+    ] = None,
+    interactive: Annotated[
+        bool,
+        typer.Option("-I", "--interactive", help="Interactive mode - guided setup"),
+    ] = False,
+    verbose: Annotated[
+        bool, typer.Option("-v", "--verbose", help="Verbose mode")
+    ] = False,
 ) -> None:
-    """📝 Register scripts in Windows context menu."""
+    """Register scripts in Windows context menu."""
     from ezplog import LogLevel
 
     from ....interfaces import ContextMenuInterface
@@ -250,21 +225,17 @@ def context_register(
 
 
 @context_group.command("unregister", no_args_is_help=True)
-@click.help_option("-h", "--help")
-@click.option(
-    "--remove",
-    "remove_key",
-    required=True,
-    help="Key name to remove (as stored in registry)",
-)
-@click.option(
-    "-v",
-    "--verbose",
-    is_flag=True,
-    help="Enable verbose output (DEBUG level)",
-)
-def context_unregister(remove_key: str, verbose: bool) -> None:
-    """🗑️ Unregister scripts from Windows context menu."""
+def context_unregister(
+    remove_key: Annotated[
+        str,
+        typer.Option("--remove", help="Key name to remove (as stored in registry)"),
+    ],
+    verbose: Annotated[
+        bool,
+        typer.Option("-v", "--verbose", help="Enable verbose output (DEBUG level)"),
+    ] = False,
+) -> None:
+    """Unregister scripts from Windows context menu."""
     from ezplog import LogLevel
 
     from ....interfaces import ContextMenuInterface

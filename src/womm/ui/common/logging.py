@@ -86,7 +86,7 @@ class WommPrinter(EzPrinter):
         text = Text(content, style=style)
         return Panel(
             Align(text, align="left"),
-            title=f"ℹ️ {title}",
+            title=title,
             border_style=border_style,
             width=width,
             **kwargs,
