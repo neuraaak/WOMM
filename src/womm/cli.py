@@ -148,31 +148,30 @@ def _womm(
             ctx.call_on_close(_report_update)
     else:
         # Imported here: the logger setup must not slow down `--version`/`-h`.
+        from rich.text import Text
+
         from .ui.common import ezprinter
 
-        ezprinter.console.print(r"""
-================================================================================
-                    __      _____  __  __ __  __
-                    \ \    / / _ \|  \/  |  \/  |
-                     \ \/\/ / (_) | |\/| | |\/| |
-                      \_/\_/ \___/|_|  |_|_|  |_|
-================================================================================
-
-
-""")
-        panel = ezprinter.create_info_panel(
-            "Welcome",
-            "\n".join(
-                [
-                    "Universal development tools for Python and JavaScript projects.",
-                    "",
-                    "Features:",
-                    "• Cross-platform project setup and configuration",
-                    "• Security validation and safe execution",
-                    "• Beautiful terminal interface with Rich",
-                    "• Global command access",
-                ]
-            ),
+        welcome = Text(
+            r""" __      _____  __  __ __  __
+ \ \    / / _ \|  \/  |  \/  |
+  \ \/\/ / (_) | |\/| | |\/| |
+   \_/\_/ \___/|_|  |_|_|  |_|""",
+            style="cyan",
+        )
+        welcome.append("\n\nWorks On My Machine\n", style="bold white")
+        welcome.append(
+            "Development tools for Python and JavaScript.\n\n", style="white"
+        )
+        welcome.append(
+            "womm --help   Commands       womm docs   Documentation", style="dim"
+        )
+        panel = ezprinter.create_panel(
+            welcome,
+            title="WOMM",
+            title_align="left",
+            border_style="cyan",
+            padding=(1, 2),
         )
         ezprinter.console.print(panel)
 
