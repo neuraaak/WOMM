@@ -3,7 +3,15 @@
 What changed for you, newest version first. The full technical history, commit
 by commit, is in the [changelog](changelog.md).
 
-## 5.7.0 — Unreleased
+## 5.8.0 — 2026-12-02
+
+### Changed
+
+- Require ezplog 2.5.0 or newer, and bound every dependency to the range it
+  was tested with: the next major release, or the next minor one for packages
+  still in 0.x (Typer, InquirerPy, tomlkit).
+
+## 5.7.0 — 2026-11-30
 
 ### Added
 
