@@ -46,13 +46,13 @@ classifiers = [
 # /////////////////////////////////////////////////////////////////////
 
 dependencies = [
-    "typer>=0.29",
-    "rich>=13.0.0",
-    "ezplog>=2.4.0,<3.0.0",
-    "InquirerPy>=0.3.4",
+    "typer>=0.29.3,<0.30",
+    "rich>=14.0,<16",
+    "ezplog>=2.5.0,<3",
+    "InquirerPy>=0.3.4,<0.4",
     "copier>=9.17,<10",
-    "packaging>=24",
-    "tomlkit>=0.13,<1",
+    "packaging>=25",
+    "tomlkit>=0.15,<0.16",
     "json-five~=1.1.2",
 ]
 
@@ -70,25 +70,25 @@ test = [
     # Task runner: declared here rather than in `dev` so the CI test job,
     # which syncs this group alone, can call `poe test-ci` — the single
     # definition of the coverage gate.
-    "poethepoet>=0.32",
-    "pytest>=7.0.0",
-    "pytest-cov>=4.0.0",
-    "pytest-mock>=3.10.0",
-    "pytest-xdist>=3.0.0",
-    "import-linter>=2.0.0",
-    "grimp>=2.3.0",
+    "poethepoet>=0.49,<0.50",
+    "pytest>=9.1,<10",
+    "pytest-cov>=7.0,<8",
+    "pytest-mock>=3.15,<4",
+    "pytest-xdist>=3.8,<4",
+    "import-linter>=2.17,<3",
+    "grimp>=3.20,<4",
 ]
 docs = [
-    "mkdocs>=1.6.0,<2.0.0",
-    "mkdocs-material>=9.5.0",
-    "mkdocs-section-index>=0.3.0",
-    "mike>=2.0.0",
-    "pymdown-extensions>=10.7",
-    "git-cliff>=2.7.0",
-    "grimp>=2.3.0",
+    "mkdocs>=1.6.1,<2",
+    "mkdocs-material>=9.7,<10",
+    "mkdocs-section-index>=0.3.11,<0.4",
+    "mike>=2.1,<3",
+    "pymdown-extensions>=13.0,<14",
+    "git-cliff>=2.12,<3",
+    "grimp>=3.20,<4",
 
     # 04-docs runs Poe's docs-build and read-version tasks with this group.
-    "poethepoet>=0.32",
+    "poethepoet>=0.49,<0.50",
 ]
 dev = [
     # Tests (single source of truth, no duplication)
@@ -98,20 +98,20 @@ dev = [
     { include-group = "docs" },
 
     # Development tools
-    "ruff>=0.1.0",
-    "ty>=0.0.13",
-    "pyright>=1.1.0",
-    "pre-commit>=3.0.0",
+    "ruff>=0.17,<0.18",
+    "ty>=1.0,<2",
+    "pyright>=1.1.408,<2",
+    "pre-commit>=4.5,<5",
 
     # Task runner
-    "poethepoet>=0.32",
+    "poethepoet>=0.49,<0.50",
 
     # Security
-    "bandit>=1.7.0",
-    "pip-audit>=2.7.0",
+    "bandit>=1.9,<2",
+    "pip-audit>=2.10,<3",
 
     # Distribution
-    "twine>=4.0.0",
+    "twine>=7.0,<8",
 ]
 
 # ///////////////////////////////////////////////////////////////
