@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../../assets/favicon.ico">
-      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.8.0">
+      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.8.2">
     
     
       
@@ -687,6 +687,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="⚙️ Options">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#choose-development-tools" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Choose development tools
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -697,6 +714,23 @@
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="✅ Result">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#keep-tools-and-configurations-compatible" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Keep tools and configurations compatible
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -1332,6 +1366,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="⚙️ Options">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#choose-development-tools" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Choose development tools
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1342,6 +1393,23 @@
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="✅ Result">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#keep-tools-and-configurations-compatible" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Keep tools and configurations compatible
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -1446,7 +1514,8 @@ questions, writes the files, and optionally prepares the environment.</p>
 <li>
 <p>Answer the questions. Each template asks its own: project name, package
    name, minimum Python version, framework, license, and whether to include
-   tests, CI and shared editor settings.</p>
+   tests, coverage, CI and shared editor settings. The official templates also
+   let you choose the linting, formatting and type-checking tools.</p>
 </li>
 <li>
 <p>To also prepare the environment after rendering, add <code>--setup</code>:</p>
@@ -1495,6 +1564,54 @@ initializes git.</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>womm<span class="w"> </span>create<span class="w"> </span>official/javascript<span class="w"> </span>./web<span class="w"> </span>--defaults<span class="w"> </span><span class="se">\</span>
 </span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span>--data<span class="w"> </span><span class="nv">project_name</span><span class="o">=</span>web<span class="w"> </span>--data<span class="w"> </span><span class="nv">framework</span><span class="o">=</span>react<span class="w"> </span>--data<span class="w"> </span><span class="nv">typescript</span><span class="o">=</span><span class="nb">true</span>
 </span></code></pre></div>
+<h3 id="choose-development-tools">Choose development tools<a class="headerlink" href="#choose-development-tools" title="Anchor link to this section">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Template</th>
+<th style="text-align: left;">Answer</th>
+<th style="text-align: left;">Choices</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Python</td>
+<td style="text-align: left;"><code>tooling</code></td>
+<td style="text-align: left;"><code>ruff</code> (recommended), <code>black-isort</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Python</td>
+<td style="text-align: left;"><code>type_checker</code></td>
+<td style="text-align: left;"><code>ty</code> (recommended), <code>mypy</code>, <code>pyright</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">JavaScript/TypeScript</td>
+<td style="text-align: left;"><code>tooling</code></td>
+<td style="text-align: left;"><code>biome</code> (recommended for plain JS/TS and React), <code>eslint-prettier</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">JavaScript/TypeScript</td>
+<td style="text-align: left;"><code>with_knip</code></td>
+<td style="text-align: left;"><code>true</code> to check unused files, exports and dependencies; default <code>false</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Both</td>
+<td style="text-align: left;"><code>with_coverage</code></td>
+<td style="text-align: left;">Include coverage when tests are enabled; default <code>true</code> for Python, <code>false</code> for JS/TS</td>
+</tr>
+</tbody>
+</table>
+<p>Vue uses ESLint + Prettier; the template refuses Biome for this profile.
+The Python <code>black-isort</code> profile keeps Ruff for linting and delegates formatting
+and import sorting to Black and isort. The generated configurations, CI, hooks,
+editor recommendations and README all follow your choices.</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>womm<span class="w"> </span>create<span class="w"> </span>official/python<span class="w"> </span>./my-app<span class="w"> </span>--defaults<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span>--data<span class="w"> </span><span class="nv">project_name</span><span class="o">=</span>my-app<span class="w"> </span>--data<span class="w"> </span><span class="nv">tooling</span><span class="o">=</span>black-isort<span class="w"> </span>--data<span class="w"> </span><span class="nv">type_checker</span><span class="o">=</span>mypy
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>womm<span class="w"> </span>create<span class="w"> </span>official/javascript<span class="w"> </span>./web<span class="w"> </span>--defaults<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span>--data<span class="w"> </span><span class="nv">project_name</span><span class="o">=</span>web<span class="w"> </span>--data<span class="w"> </span><span class="nv">framework</span><span class="o">=</span>react<span class="w"> </span>--data<span class="w"> </span><span class="nv">typescript</span><span class="o">=</span><span class="nb">true</span><span class="w"> </span><span class="se">\</span>
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">  </span>--data<span class="w"> </span><span class="nv">tooling</span><span class="o">=</span>eslint-prettier<span class="w"> </span>--data<span class="w"> </span><span class="nv">with_knip</span><span class="o">=</span><span class="nb">true</span><span class="w"> </span>--data<span class="w"> </span><span class="nv">with_coverage</span><span class="o">=</span><span class="nb">true</span>
+</span></code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title"><code>--force</code> merges, it does not overwrite everything</p>
 <p><code>--force</code> allows rendering into a non-empty directory. Files the template
@@ -1504,9 +1621,29 @@ the same command with <code>--pretend</code> first if you are unsure what it tou
 <h2 id="result">✅ Result<a class="headerlink" href="#result" title="Anchor link to this section">&para;</a></h2>
 <p>The destination holds the rendered project. With <code>--setup</code>, the environment is
 ready and git is initialized.</p>
-<p>The official templates do not keep an answers file in the project, so a
-creation is not replayable: to change an answer, create again into another
-destination.</p>
+<p>The official templates record the WOMM version, template identifier and version,
+and original choices in <code>.womm-template.json</code>. This file describes how the
+project was generated; it is not an inventory of the current environment or a
+Copier update file. To change an answer, create again into another destination.</p>
+<h3 id="keep-tools-and-configurations-compatible">Keep tools and configurations compatible<a class="headerlink" href="#keep-tools-and-configurations-compatible" title="Anchor link to this section">&para;</a></h3>
+<p>Tools whose configurations are generated allow patches within the same minor,
+starting at the tested version. For example, Python's <code>ruff~=0.17.2</code> allows
+<code>&gt;=0.17.2,&lt;0.18.0</code>, and JavaScript's <code>~2.6.8</code> allows <code>&gt;=2.6.8,&lt;2.7.0</code>.
+Ruff's <code>required-version</code> enforces the same range. With coverage enabled,
+Vitest and its coverage provider keep matching exact versions.</p>
+<p>Biome uses the schema from its installed package. Yarn Plug'n'Play omits the
+<code>$schema</code> reference because there is no <code>node_modules</code> path; Biome still
+validates the configuration. Install the project's dependencies and run its
+local tools rather than global copies. Commit the lockfile and use it in CI:
+it records exact resolved versions, so frozen installs stay reproducible.</p>
+<p>Patch updates require an explicit lockfile update. Before moving to another
+minor, review the tool's release notes, update its dependency range and any
+matching schema or version guard, adapt the configuration, update the lockfile,
+then run the project's format, lint, type, test and build checks. The generated
+README gives commands for the chosen tools and package manager. Pip projects
+have no generated lockfile; their constraints alone do not lock dependencies.</p>
+<p>Upgrading WOMM changes the templates used for future projects. It does not
+migrate existing projects or update their configurations.</p>
 <p>If the command stops on a non-empty destination or on a missing runtime, see
 <a href="../../troubleshooting/#the-destination-is-not-empty">Troubleshooting</a>.</p>
 <h2 id="next-steps">➡️ Next steps<a class="headerlink" href="#next-steps" title="Anchor link to this section">&para;</a></h2>
@@ -1641,7 +1778,7 @@ destination.</p>
       <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.path", "navigation.top", "navigation.footer", "navigation.indexes", "search.suggest", "search.highlight", "search.share", "content.code.copy", "content.code.annotate", "content.tabs.link", "toc.follow"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../../assets/javascripts/bundle.c21346df.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

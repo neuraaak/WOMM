@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../../assets/favicon.ico">
-      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.8.0">
+      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.8.2">
     
     
       
@@ -729,6 +729,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#update-an-official-projects-tooling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Update an official project's tooling
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#next-steps" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1346,6 +1357,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#update-an-official-projects-tooling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Update an official project's tooling
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#next-steps" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1550,6 +1572,43 @@ environment: combine it with <code>--install-deps</code> so that <code>pre-commi
 <p>If detection picks the wrong language, name it explicitly with <code>womm setup
 python</code> or <code>womm setup javascript</code> — see
 <a href="../../troubleshooting/#womm-setup-detect-picks-the-wrong-language">Troubleshooting</a>.</p>
+<h2 id="update-an-official-projects-tooling">Update an official project's tooling<a class="headerlink" href="#update-an-official-projects-tooling" title="Anchor link to this section">&para;</a></h2>
+<p>For a project generated from an official template with a <code>.womm-template.json</code>
+file, upgrade WOMM, then preview the tools and configurations it can update:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>womm<span class="w"> </span>setup<span class="w"> </span>--update<span class="w"> </span>--path<span class="w"> </span>./my-project<span class="w"> </span>--dry-run
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>womm<span class="w"> </span>setup<span class="w"> </span>--update<span class="w"> </span>--path<span class="w"> </span>./my-project
+</span></code></pre></div>
+<p>WOMM reads the project's installed or locked versions, resolves the target
+versions in a temporary copy, applies its migration registry and validates the
+configuration with the target tools. The preview may download dependencies and
+use package-manager caches; it leaves the original project and environment
+unchanged. Applying shows the plan and asks for confirmation.</p>
+<p>Only development tools still declared in the project are managed. Removed tools
+are not added back. Application code, generation choices and the original
+<code>.womm-template.json</code> are preserved. Tool constraints follow the current WOMM
+template; the native lockfile records the resolved versions. Python supports uv
+and project-local pip environments; JavaScript supports npm, pnpm, modern Yarn
+and Bun. Yarn Classic requires manual review.
+Workspaces, conditional Python tooling requirements and URL requirements need
+manual review.</p>
+<p>By default, reviewed scalar key moves preserve their value. Moving a list or
+table, removing a key or changing a configuration value requires explicit consent:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>womm<span class="w"> </span>setup<span class="w"> </span>--update<span class="w"> </span>--dry-run<span class="w"> </span>--allow-destructive-actions
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>womm<span class="w"> </span>setup<span class="w"> </span>--update<span class="w"> </span>--allow-destructive-actions
+</span></code></pre></div>
+<p>The flag permits only known migrations. Conflicting destination values and
+unregistered version transitions still block the entire update. Same-minor
+patch updates are supported; crossing a minor boundary needs a reviewed registry
+entry. The initial registry includes Ruff's legacy lint settings and Biome's
+native v1-to-v2 migrator for the shipped target range. This is not a universal
+configuration migrator. Run your project's lint, tests and build after updating.</p>
+<p>Before applying, WOMM stores the previous files in
+<code>.womm-backups/update/&lt;id&gt;/</code>. Add <code>.womm-backups/</code> and <code>.womm-update.lock</code> to
+your project's <code>.gitignore</code>; backups can contain your local configuration.
+<code>.womm-update.json</code> records successful updates separately from generation
+provenance. If installation fails, WOMM restores the files and retains the
+backup. The environment may be partially updated: synchronize it using the
+restored manifest and lockfile. Pip has no persistent full dependency lock.</p>
 <h2 id="next-steps">➡️ Next steps<a class="headerlink" href="#next-steps" title="Anchor link to this section">&para;</a></h2>
 <ul>
 <li><a href="../check-dependencies/">Check what WOMM needs</a> — when a step fails for a
@@ -1681,7 +1740,7 @@ python</code> or <code>womm setup javascript</code> — see
       <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.path", "navigation.top", "navigation.footer", "navigation.indexes", "search.suggest", "search.highlight", "search.share", "content.code.copy", "content.code.annotate", "content.tabs.link", "toc.follow"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../../assets/javascripts/bundle.c21346df.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../../assets/favicon.ico">
-      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.8.0">
+      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.8.2">
     
     
       
@@ -1343,8 +1343,9 @@ both appear in <code>womm template list</code>.</p>
 <code>official/python</code> and <code>official/javascript</code> — and they are read-only: they are
 updated when you upgrade WOMM, never by you.</p>
 <p><strong>User templates</strong> are directories on your machine that you register under the
-<code>user/</code> namespace. WOMM stores the registration, not the template: the entry
-points at your directory, and your files stay where they are.</p>
+<code>user/</code> namespace. WOMM keeps its own copy of each one and renders from it, so
+your directory can move or be archived; <code>womm template update</code> refreshes the
+copy from it. Your files are never modified.</p>
 <p>Every template is a <a href="https://copier.readthedocs.io/">Copier</a> template: a
 <code>copier.yml</code> declaring the questions, and a <code>template/</code> directory whose files
 are rendered with your answers. <code>womm create</code> asks those questions and writes
@@ -1483,7 +1484,7 @@ more.</p>
       <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.path", "navigation.top", "navigation.footer", "navigation.indexes", "search.suggest", "search.highlight", "search.share", "content.code.copy", "content.code.annotate", "content.tabs.link", "toc.follow"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../../assets/javascripts/bundle.c21346df.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

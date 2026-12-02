@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../../assets/favicon.ico">
-      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.8.0">
+      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.8.2">
     
     
       
@@ -1108,10 +1108,32 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#project-update-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Project update files
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#environment-variables" class="md-nav__link">
     <span class="md-ellipsis">
       
         Environment variables
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#new-release-notice" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        New-release notice
       
     </span>
   </a>
@@ -1302,10 +1324,32 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#project-update-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Project update files
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#environment-variables" class="md-nav__link">
     <span class="md-ellipsis">
       
         Environment variables
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#new-release-notice" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        New-release notice
       
     </span>
   </a>
@@ -1438,11 +1482,47 @@
 <td style="text-align: left;">Context menu snapshots, named <code>context_menu_backup_&lt;YYYYMMDD_HHMMSS&gt;.json</code></td>
 <td style="text-align: left;">On backup</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>~/.womm/update-check.json</code></td>
+<td style="text-align: left;">Latest release seen on PyPI and when it was checked</td>
+<td style="text-align: left;">On first update check</td>
+</tr>
 </tbody>
 </table>
 <p>On Windows, <code>~</code> is <code>C:\Users\&lt;you&gt;</code>.</p>
-<p>WOMM never writes code into this directory, and never writes into a project
-after it has been created.</p>
+<p>WOMM never writes code into this directory. Explicit setup and tooling-update
+commands can write into a project after creation.</p>
+<h2 id="project-update-files">Project update files<a class="headerlink" href="#project-update-files" title="Anchor link to this section">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Path</th>
+<th style="text-align: left;">Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>.womm-template.json</code></td>
+<td style="text-align: left;">Original generation provenance; preserved by updates</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>.womm-update.json</code></td>
+<td style="text-align: left;">Successful tooling updates, versions and migrations</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>.womm-backups/update/&lt;id&gt;/</code></td>
+<td style="text-align: left;">Previous files and a manifest naming files originally absent</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>.womm-update.lock</code></td>
+<td style="text-align: left;">Exclusive apply lock; removed when the update finishes</td>
+</tr>
+</tbody>
+</table>
+<p>Ignore <code>.womm-backups/</code> and <code>.womm-update.lock</code> in Git. Backups are local to
+the project and can contain local configuration. A preview creates none of
+these files. See <a href="../../tasks/configure-an-existing-project/#update-an-official-projects-tooling">Update tooling</a>
+for migration boundaries and recovery after a failed installation.</p>
 <h2 id="environment-variables">Environment variables<a class="headerlink" href="#environment-variables" title="Anchor link to this section">&para;</a></h2>
 <table>
 <thead>
@@ -1458,8 +1538,24 @@ after it has been created.</p>
 <td style="text-align: left;">Absolute path used as the data directory instead of <code>~/.womm</code></td>
 <td style="text-align: left;"><code>~/.womm</code></td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>WOMM_NO_UPDATE_CHECK</code></td>
+<td style="text-align: left;">Any non-empty value turns off the new-release notice</td>
+<td style="text-align: left;">Unset</td>
+</tr>
 </tbody>
 </table>
+<h2 id="new-release-notice">New-release notice<a class="headerlink" href="#new-release-notice" title="Anchor link to this section">&para;</a></h2>
+<p>When a newer WOMM is published on PyPI, a command run in a terminal ends with a
+yellow line on stderr naming the new version and the command that upgrades your
+installation, such as <code>uv tool upgrade womm-cli</code>. Run alone, <code>womm</code> shows the
+same check under its welcome panel, and says so when WOMM is up to date. WOMM
+never upgrades itself.</p>
+<p>PyPI is asked at most once a day; the answer is kept in
+<code>~/.womm/update-check.json</code>. Without a network the check gives up after one
+second and is not retried before the next day. It never runs when the output is
+not a terminal, when the <code>CI</code> variable is set, or when <code>WOMM_NO_UPDATE_CHECK</code>
+is set.</p>
 <h2 id="settings-file">Settings file<a class="headerlink" href="#settings-file" title="Anchor link to this section">&para;</a></h2>
 <p>There is none. WOMM has no persistent configuration: every behaviour is decided
 by the command and its options.</p>
@@ -1593,7 +1689,7 @@ to be edited; <code>uv tool upgrade womm-cli</code> replaces them.</p>
       <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.path", "navigation.top", "navigation.footer", "navigation.indexes", "search.suggest", "search.highlight", "search.share", "content.code.copy", "content.code.annotate", "content.tabs.link", "toc.follow"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../../assets/javascripts/bundle.c21346df.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

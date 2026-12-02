@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../../assets/favicon.ico">
-      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.8.0">
+      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.8.2">
     
     
       
@@ -1337,7 +1337,7 @@
 
 
 <h1 id="your-womm-data">Your WOMM data<a class="headerlink" href="#your-womm-data" title="Anchor link to this section">&para;</a></h1>
-<p>Everything WOMM keeps for you lives in one directory: <code>~/.womm</code> — that is
+<p>WOMM's installation data lives in one directory: <code>~/.womm</code> — that is
 <code>C:\Users\&lt;you&gt;\.womm</code> on Windows. It holds data only, never code.</p>
 <table>
 <thead>
@@ -1353,7 +1353,7 @@
 </tr>
 <tr>
 <td style="text-align: left;"><code>templates/</code></td>
-<td style="text-align: left;">The catalog of the templates you registered</td>
+<td style="text-align: left;">The catalog of your templates, and WOMM's copies of them</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>backups/path/</code></td>
@@ -1362,6 +1362,10 @@
 <tr>
 <td style="text-align: left;"><code>backups/registry/</code></td>
 <td style="text-align: left;">Windows context menu snapshots</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>update-check.json</code></td>
+<td style="text-align: left;">The last WOMM release seen on PyPI</td>
 </tr>
 </tbody>
 </table>
@@ -1378,6 +1382,10 @@
 </ul>
 <p>There is no settings file: WOMM has no persistent configuration of its own.
 Behaviour is decided by the command and its options, every time.</p>
+<p>Explicit <code>womm setup --update</code> operations keep project-specific history in
+<code>.womm-update.json</code> and backups in <code>.womm-backups/update/</code> inside that project.
+These stay with the project and are separate from the installation data above.
+The original <code>.womm-template.json</code> remains the record of how it was generated.</p>
 <h2 id="next-steps">➡️ Next steps<a class="headerlink" href="#next-steps" title="Anchor link to this section">&para;</a></h2>
 <ul>
 <li><a href="../../reference/files-and-variables/">Files and variables</a> — the exact paths
@@ -1511,7 +1519,7 @@ Behaviour is decided by the command and its options, every time.</p>
       <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.path", "navigation.top", "navigation.footer", "navigation.indexes", "search.suggest", "search.highlight", "search.share", "content.code.copy", "content.code.annotate", "content.tabs.link", "toc.follow"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../../assets/javascripts/bundle.c21346df.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

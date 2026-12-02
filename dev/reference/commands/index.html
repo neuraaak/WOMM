@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../../assets/favicon.ico">
-      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.8.0">
+      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.8.2">
     
     
       
@@ -1564,6 +1564,10 @@
 <td style="text-align: left;"><code>womm setup javascript</code></td>
 <td style="text-align: left;">Configure an existing JavaScript project</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>womm setup --update</code></td>
+<td style="text-align: left;">Update official project tooling after confirmation</td>
+</tr>
 </tbody>
 </table>
 <h3 id="womm-create-options"><code>womm create</code> options<a class="headerlink" href="#womm-create-options" title="Anchor link to this section">&para;</a></h3>
@@ -1680,6 +1684,12 @@
 </tr>
 </tbody>
 </table>
+<p>The update mode takes <code>--path DIRECTORY</code>, <code>--dry-run</code> and
+<code>--allow-destructive-actions</code>. These options belong directly after <code>setup</code> and
+cannot be combined with its subcommands. <code>--dry-run</code> resolves dependencies in a
+temporary copy without applying the update. <code>--allow-destructive-actions</code>
+permits reviewed structural migrations, never ambiguous conflicts or unknown
+version transitions. See <a href="../../tasks/configure-an-existing-project/#update-an-official-projects-tooling">Update an official project's tooling</a>.</p>
 <h2 id="templates">Templates<a class="headerlink" href="#templates" title="Anchor link to this section">&para;</a></h2>
 <table>
 <thead>
@@ -1699,23 +1709,36 @@
 </tr>
 <tr>
 <td style="text-align: left;"><code>womm template add NAME SOURCE</code></td>
-<td style="text-align: left;">Register a local template under <code>user/</code></td>
+<td style="text-align: left;">Copy a local template and register it under <code>user/</code></td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>womm template init DESTINATION</code></td>
 <td style="text-align: left;">Scaffold a new Copier template skeleton</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>womm template update NAME SOURCE</code></td>
-<td style="text-align: left;">Point a user entry at another source</td>
+<td style="text-align: left;"><code>womm template update TARGET [SOURCE]</code></td>
+<td style="text-align: left;">Update a template from its project, then its copy</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>womm template rollback NAME [VERSION]</code></td>
+<td style="text-align: left;">Render a user entry from a kept version</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>womm template remove NAME</code></td>
-<td style="text-align: left;">Unregister a user entry</td>
+<td style="text-align: left;">Unregister a user entry and delete its copy</td>
 </tr>
 </tbody>
 </table>
-<p><code>womm template init</code> also takes <code>--data KEY=VALUE</code>, <code>--defaults</code> and <code>--force</code>.</p>
+<p><code>womm template init</code> also takes <code>--data KEY=VALUE</code>, <code>--defaults</code> and <code>--force</code>.
+<code>--from PROJECT</code> builds the template from a git project's tracked files, and
+<code>--exclude PATTERN</code> (repeatable) leaves files out of it.</p>
+<p><code>womm template update</code> takes a registered template or a template directory.
+On a template built with <code>--from</code>, it brings in the project's changes first;
+<code>--from PROJECT</code> points at another copy of the project. WOMM's copy is then
+refreshed, from <code>SOURCE</code> if given, and every version of it is kept.</p>
+<p><code>add</code>, <code>init</code>, <code>update</code> and <code>remove</code> take <code>-I</code> / <code>--interactive</code>: WOMM asks for
+the arguments you leave out, shows what it is about to write and asks you to
+confirm. <code>init -I</code> then offers to register the new skeleton.</p>
 <h2 id="dependencies">Dependencies<a class="headerlink" href="#dependencies" title="Anchor link to this section">&para;</a></h2>
 <table>
 <thead>
@@ -1898,7 +1921,11 @@
 <td style="text-align: left;">Refresh the environment variables (Windows only)</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>womm --version</code></td>
+<td style="text-align: left;"><code>womm docs</code></td>
+<td style="text-align: left;">Open the online documentation in your browser</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>womm --version</code>, <code>-v</code></td>
 <td style="text-align: left;">Print the version</td>
 </tr>
 </tbody>
@@ -2029,7 +2056,7 @@
       <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.path", "navigation.top", "navigation.footer", "navigation.indexes", "search.suggest", "search.highlight", "search.share", "content.code.copy", "content.code.annotate", "content.tabs.link", "toc.follow"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../../assets/javascripts/bundle.c21346df.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>
