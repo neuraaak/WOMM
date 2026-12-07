@@ -6,7 +6,18 @@
 
 ---
 
-## Priority 1 — test the services that write to the machine
+## Priority 1 — make the test suite fast
+
+- [ ] Rework and speed up the tests: the Windows `slow` CI job takes
+  20–23 min and a full local run does not finish in 25 min, which is not
+  sustainable on every merge or before a commit. Profile, fake the real
+  installs, share expensive fixtures, keep a fast default run under 2 min
+  and the end-to-end suite in CI only, add a per-test timeout
+  ([#45](https://github.com/neuraaak/WOMM/issues/45)).
+
+---
+
+## Priority 2 — test the services that write to the machine
 
 Coverage measured on 2026-11-25; the three files are unchanged since.
 
@@ -23,7 +34,7 @@ written, and a test of the failure path proving nothing is lost.
 
 ---
 
-## Priority 2 — fixes that change a behaviour
+## Priority 3 — fixes that change a behaviour
 
 - [ ] `ui/context/wizard.py` (lines 105 and 394, `FIXME`):
   `PathValidator.validate()` returns `None`, so the extension check on
@@ -36,7 +47,7 @@ written, and a test of the failure path proving nothing is lost.
 
 ---
 
-## Priority 3 — finish the ezplog 2.x migration
+## Priority 4 — finish the ezplog 2.x migration
 
 - [ ] Remove `WommPrinter.console` once ezplog exposes an equivalent public
   accessor. **Blocked upstream:** re-checked on ezplog 2.5.0 on 2026-12-07,
@@ -49,7 +60,7 @@ temporary adapter.
 
 ---
 
-## Priority 4 — texts and documentation
+## Priority 5 — texts and documentation
 
 - [ ] Update the description in `pyproject.toml`: "Automatic installation"
   no longer describes WOMM's scope
@@ -60,7 +71,7 @@ temporary adapter.
 
 ---
 
-## Priority 5 — CI and dependencies
+## Priority 6 — CI and dependencies
 
 - [ ] Test Python 3.14 in the CI matrix
   ([#25](https://github.com/neuraaak/WOMM/issues/25)).
@@ -115,8 +126,9 @@ temporary adapter.
 
 ## Recommended order
 
-1. `path_service` tests (#43) — the only data-loss risk.
-2. `context` registry tests (#44), then the decision on the wizard
+1. Speed up the test suite (#45) — every later step adds tests.
+2. `path_service` tests (#43) — the only data-loss risk.
+3. `context` registry tests (#44), then the decision on the wizard
    `FIXME` (#32).
-3. Remove `WommPrinter.console` as soon as ezplog exposes a public
+4. Remove `WommPrinter.console` as soon as ezplog exposes a public
    accessor (#34).
