@@ -1,157 +1,122 @@
-# Backlog consolidé — WOMM
+# Backlog — WOMM
 
-> État vérifié le **2026-11-25** sur `main` (`6cb0c80`, release 5.1.0).
-> Vue actionnable de la mémoire du projet :
-> `~/.agents/memory/projects/e-dev-python-womm/current-backlog.md`.
-> La numérotation des lots est conservée pour les références existantes ;
-> les sections et items terminés ont été retirés.
+> State checked on **2026-12-07** on `main` (`a19c8a7`, release 5.8.0).
+> Each item links to its GitHub issue, which holds the detailed scope.
+> Finished items are removed.
 
 ---
 
-## Branche en cours — outillage des templates officiels
+## Priority 1 — test the services that write to the machine
 
-### Dans le périmètre
+Coverage measured on 2026-11-25; the three files are unchanged since.
 
-- [x] Python : proposer Ruff (recommandé) ou Black + isort avec Ruff pour
-  le lint seulement ; proposer ty, mypy ou Pyright pour le typage.
-- [x] JavaScript/TypeScript : proposer Biome ou ESLint + Prettier selon
-  les profils compatibles ; proposer Knip en option.
-- [x] Rendre la couverture de tests optionnelle dans les deux templates.
-- [x] Aligner dépendances, configurations, CI, hooks éventuels, VS Code
-  et README sur les choix effectués, sans responsabilités en doublon.
-- [x] Centraliser les versions minimales des outils dont WOMM génère la
-  configuration ; autoriser les patchs dans une même mineure et synchroniser
-  les gardes et schémas. Le lockfile fixe les versions résolues ; Vitest et
-  son module de couverture restent couplés à une même version exacte.
-- [x] Enregistrer la provenance du projet : version WOMM, identifiant et
-  version du template, choix de génération. Les versions résolues restent
-  dans les lockfiles ; la provenance n'est pas un inventaire installé.
-- [x] Exécuter les contrôles réels des projets générés, en plus des tests
-  de rendu, pour valider les combinaisons proposées.
-- [x] Documenter la procédure de mise à jour explicite des outils et
-  configurations, avec validation et mise à jour du lockfile.
-- [x] Ajouter `setup --update` : résolution isolée, registre de migrations
-  versionnées, aperçu, confirmation, sauvegarde et historique distinct.
-  Refuser les blocs sans `--allow-destructive-actions`, les conflits et
-  les transitions inconnues même avec ce flag.
+- [ ] `services/system/path_service.py` — **20 %**. Writes the user PATH:
+  a defect here loses data. Top priority
+  ([#43](https://github.com/neuraaak/WOMM/issues/43)).
+- [ ] `services/context/registry_service.py` — **9 %**, and
+  `services/context/validation_service.py` — **10 %**. Write to the Windows
+  registry (context menu)
+  ([#44](https://github.com/neuraaak/WOMM/issues/44)).
 
-### Hors périmètre — à cadrer ultérieurement
-
-- [ ] Examiner le délai de 30 secondes du runner pour les installations de
-  `setup` : la matrice complète n'a pas été validée, contrairement aux 22
-  profils exécutés directement. Prévoir un délai adapté par opération sans
-  allonger les diagnostics rapides.
-- [ ] Étendre les transitions mineures du registre au fil des releases,
-  avec fixtures historiques et validation native pour chaque nouvel intervalle.
-  Cadrer l'adoption des projets sans provenance et les monorepos/workspaces.
-- [ ] Étudier l'usage de `copier update` : accès aux versions historiques
-  des templates embarqués, réponses persistées et stratégie de distribution.
-- [ ] Étudier une restauration automatique de l'environnement après échec
-  d'installation ; les fichiers sont restaurés, l'environnement peut rester
-  partiellement mis à jour. Ajouter un aperçu textuel du diff des fichiers.
-- [ ] Décider d'une éventuelle politique de support de plusieurs versions
-  mineures d'un même outil ; les patchs d'une même mineure sont autorisés,
-  aucune compatibilité universelle n'est promise.
-- [ ] Cadrer un éventuel verrouillage complet des projets pip : les
-  contraintes des outils ne verrouillent pas leurs dépendances transitives.
-- [ ] Étudier l'automatisation des mises à jour des versions centralisées :
-  proposition de changement, exécution des profils générés, validation avant
-  release ; aucune mise à jour silencieuse des projets utilisateurs.
+**Exit criterion:** each write (PATH, registry) has a test of what is
+written, and a test of the failure path proving nothing is lost.
 
 ---
 
-## Priorité 3 — finaliser la migration ezplog 2.x
+## Priority 2 — fixes that change a behaviour
 
-`EzplBridge` est supprimé, les API publiques d'ezplog 2.x sont adoptées et
-l'accès temporaire à la console Rich est isolé dans `WommPrinter.console`.
-Il ne reste que l'attente amont.
-
-- [ ] Supprimer `WommPrinter.console` lorsque ezplog exposera un accesseur
-  public équivalent. **Bloqué en amont** : revérifié sur ezplog 2.3.4 le
-  2026-11-23, aucun accesseur public de console n'existe encore, et
-  l'adaptateur a 19 appelants de production.
-
-**Critère de sortie du lot :** l'intégration ne duplique aucune capacité
-publique d'ezplog 2.x et n'accède à ses attributs privés qu'au travers du
-seul adaptateur temporaire documenté.
+- [ ] `ui/context/wizard.py` (lines 105 and 394, `FIXME`):
+  `PathValidator.validate()` returns `None`, so the extension check on
+  scripts and icons is never applied. Fixing it refuses files accepted
+  today: **user decision first**, then a test
+  ([#32](https://github.com/neuraaak/WOMM/issues/32)).
+- [ ] Try `womm setup python -I` once and test it: the VS Code question
+  added in 5.1.0 has no automated test
+  ([#33](https://github.com/neuraaak/WOMM/issues/33)).
 
 ---
 
-## Priorité 4 — distribution, release et documentation
+## Priority 3 — finish the ezplog 2.x migration
 
-> **Canal arrêté le 2026-10-29 : `uv tool install` ou pip, et rien d'autre.**
-> Le canal standalone (Inno Setup) et le dispatcher `install.ps1` sont
-> abandonnés : un script maison ne ferait que relayer `uv tool install`,
-> tout en créant une surface d'attaque et un jumeau à maintenir pour les
-> autres OS.
+- [ ] Remove `WommPrinter.console` once ezplog exposes an equivalent public
+  accessor. **Blocked upstream:** re-checked on ezplog 2.5.0 on 2026-12-07,
+  there is still no public console accessor
+  ([#34](https://github.com/neuraaak/WOMM/issues/34)).
 
-### 4.5 Publication PyPI
-
-> **Nommage arrêté le 2026-10-29 :** le projet reste `womm` partout — dépôt,
-> paquet importable, commande, données `~/.womm`. Seul le nom de
-> distribution est `womm-cli`, parce que `womm` est pris sur PyPI.
-
-`womm-cli` 5.1.0 est publié par le Trusted Publisher, sans jeton ; la doc
-versionnée (mike) est déployée à chaque release et la racine de `gh-pages`
-ne contient plus que ce que mike gère. `works-on-my-machine` 3.2.4 est
-publié avec le statut *Inactive*.
-
-- [ ] Archiver `works-on-my-machine` sur PyPI. **Manuel et irréversible** :
-  dernière étape, à faire depuis l'interface PyPI.
-
-**Critère de sortie du lot :** l'ancien nom est archivé et ne propose plus
-de mise à jour silencieuse.
-
-### 4.6 Cohérence des textes avec le périmètre actuel
-
-- [ ] Corriger `docs/reference/files-and-variables.md` : WOMM peut modifier
-  un projet existant via `setup`, contrairement à l'affirmation actuelle.
-- [ ] Actualiser la description dans `pyproject.toml` : « Automatic
-  installation » ne décrit plus clairement le périmètre actuel de WOMM.
+**Exit criterion:** WOMM duplicates no public capability of ezplog 2.x and
+reaches its private attributes only through this single, documented
+temporary adapter.
 
 ---
 
-## Priorité 5 — tester les services qui écrivent sur la machine
+## Priority 4 — texts and documentation
 
-Couverture mesurée le 2026-11-25 (globale : 71,33 %).
-
-- [ ] `services/system/path_service.py` — **20 %**. Écrit le PATH
-  utilisateur : un défaut y fait perdre des données. Priorité de ce lot.
-- [ ] `services/context/registry_service.py` — **9 %**. Écrit dans le
-  registre Windows (menu contextuel).
-- [ ] `services/context/validation_service.py` — **10 %**.
-
-**Critère de sortie du lot :** chaque écriture (PATH, registre) a un test
-qui vérifie ce qui est écrit, et un test du chemin d'échec qui vérifie
-que rien n'est perdu.
+- [ ] Update the description in `pyproject.toml`: "Automatic installation"
+  no longer describes WOMM's scope
+  ([#35](https://github.com/neuraaak/WOMM/issues/35)).
+- [ ] Migrate the documentation site from Material for MkDocs to Zensical
+  before 2027-05-05
+  ([#24](https://github.com/neuraaak/WOMM/issues/24)).
 
 ---
 
-## Priorité 6 — corrections qui changent un comportement
+## Priority 5 — CI and dependencies
 
-- [ ] `ui/context/wizard.py` (l. 105 et l. 394, `FIXME`) :
-  `PathValidator.validate()` renvoie `None`, donc le contrôle d'extension
-  des scripts et des icônes n'est jamais appliqué. Le réparer refuse des
-  fichiers aujourd'hui acceptés : **décision du user**, puis test.
-- [ ] Essayer une fois `womm setup python -I` : la question VS Code
-  ajoutée en 5.1.0 n'a pas de test automatique.
-
----
-
-## Décisions assumées, à ne pas rouvrir sans raison
-
-- `--setup` sur un projet pip qui demande un Python plus récent que celui de
-  WOMM : pip refuse l'installation avec un message clair, affiché en
-  avertissement. Non traité (2026-11-24) ; avec uv, le cas n'existe pas.
-- `setup python --setup-git-hooks` lance le `pre-commit` du `.venv` du
-  projet : même modèle de confiance que le `pip` du venv. Jugé non bloquant.
+- [ ] Test Python 3.14 in the CI matrix
+  ([#25](https://github.com/neuraaak/WOMM/issues/25)).
+- [ ] Track InquirerPy, unmaintained since 2022
+  ([#26](https://github.com/neuraaak/WOMM/issues/26)).
+- [ ] Fix the JavaScript toolchain when a parent directory holds a
+  `package.json` or `pnpm-workspace.yaml`
+  ([#27](https://github.com/neuraaak/WOMM/issues/27)).
 
 ---
 
-## Ordre de reprise recommandé
+## Template tooling and updates — to frame later
 
-1. Tests de `path_service` (priorité 5) — seul risque de perte de données.
-2. Tests du registre `context`, puis la décision sur le `FIXME` du wizard.
-3. Archiver `works-on-my-machine` sur PyPI.
-4. Reprendre la suppression de `WommPrinter.console` dès qu'ezplog expose un
-   accesseur public.
+- [ ] Validate the full profile matrix through `create --setup`: the 22
+  profiles were only installed directly
+  ([#36](https://github.com/neuraaak/WOMM/issues/36)).
+- [ ] Extend the minor transitions of the migration registry release after
+  release, with historical fixtures and native validation; frame the
+  adoption of projects without provenance and monorepos/workspaces
+  ([#37](https://github.com/neuraaak/WOMM/issues/37)).
+- [ ] Study `copier update` for official templates: historical versions of
+  the embedded templates, persisted answers, distribution
+  ([#38](https://github.com/neuraaak/WOMM/issues/38)).
+- [ ] Study an automatic restore of the environment after a failed install
+  (files are restored, the environment may stay partly updated); add a text
+  diff of the files to the preview
+  ([#39](https://github.com/neuraaak/WOMM/issues/39)).
+- [ ] Decide on a policy for supporting several minor versions of the same
+  tool; patches within a minor are allowed, no universal compatibility is
+  promised ([#40](https://github.com/neuraaak/WOMM/issues/40)).
+- [ ] Frame a possible full lock of pip projects: tool constraints do not
+  lock their transitive dependencies
+  ([#41](https://github.com/neuraaak/WOMM/issues/41)).
+- [ ] Study automated updates of the centralised versions: proposed change,
+  run of the generated profiles, validation before release; never a silent
+  update of user projects
+  ([#42](https://github.com/neuraaak/WOMM/issues/42)).
+
+---
+
+## Accepted decisions — do not reopen without a reason
+
+- `--setup` on a pip project that requires a newer Python than WOMM's: pip
+  refuses the install with a clear message, shown as a warning. Not handled
+  (2026-11-24); with uv, the case does not exist.
+- `setup python --setup-git-hooks` runs the `pre-commit` of the project's
+  `.venv`: same trust model as the venv's `pip`. Judged non-blocking.
+- Distribution: `uv tool install` or pip only (decided 2026-10-29); no
+  standalone installer.
+
+---
+
+## Recommended order
+
+1. `path_service` tests (#43) — the only data-loss risk.
+2. `context` registry tests (#44), then the decision on the wizard
+   `FIXME` (#32).
+3. Remove `WommPrinter.console` as soon as ezplog exposes a public
+   accessor (#34).
