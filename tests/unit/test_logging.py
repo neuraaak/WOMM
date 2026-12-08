@@ -16,7 +16,8 @@ from unittest.mock import MagicMock
 
 # Third-party imports
 import pytest
-from ezplog import RichWizard
+from ezplog import EzPrinter, RichWizard
+from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
 
@@ -29,9 +30,9 @@ from womm.ui.common.logging import WommPrinter, ezprinter, ezwizard
 
 
 @pytest.fixture
-def printer():
+def printer(monkeypatch):
     instance = WommPrinter()
-    instance._console = MagicMock()
+    monkeypatch.setattr(instance.console, "print", MagicMock())
     return instance
 
 
@@ -41,7 +42,9 @@ def printer():
 
 
 def test_console_exposes_rich_console(printer):
-    assert printer.console is printer._console
+    assert "console" not in WommPrinter.__dict__
+    assert WommPrinter.console is EzPrinter.console
+    assert isinstance(printer.console, Console)
 
 
 def test_logging_exports_public_rich_wizard():
@@ -57,7 +60,7 @@ def test_logging_exports_public_rich_wizard():
 def test_print_header_prints_separators_and_title(printer):
     printer.print_header("My Title")
 
-    assert printer._console.print.call_count == 4
+    assert printer.console.print.call_count == 4
 
 
 # ///////////////////////////////////////////////////////////////
