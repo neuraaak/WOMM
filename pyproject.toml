@@ -15,7 +15,7 @@ build-backend = "hatchling.build"
 [project]
 name = "womm-cli"
 version = "5.8.0"
-description = "Universal development tools for Python and JavaScript - Automatic installation, cross-platform configuration, global commands"
+description = "Create and configure Python and JavaScript projects from templates, manage the user PATH and Windows context menu"
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.13"
@@ -48,7 +48,7 @@ classifiers = [
 dependencies = [
     "typer>=0.29.3,<0.30",
     "rich>=14.0,<16",
-    "ezplog>=2.5.0,<3",
+    "ezplog>=2.6.0,<3",
     "InquirerPy>=0.3.4,<0.4",
     "copier>=9.17,<10",
     "packaging>=25",
