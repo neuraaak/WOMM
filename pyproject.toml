@@ -51,7 +51,7 @@ dependencies = [
     "ezplog>=2.6.0,<3",
     "InquirerPy>=0.3.4,<0.4",
     "copier>=9.17,<10",
-    "packaging>=25",
+    "packaging>=26.4",
     "tomlkit>=0.15,<0.16",
     "json-five~=1.1.2",
 ]
