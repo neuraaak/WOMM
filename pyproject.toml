@@ -47,7 +47,7 @@ classifiers = [
 
 dependencies = [
     "typer>=0.29.3,<0.30",
-    "rich>=14.0,<16",
+    "rich>=15.0.0,<16",
     "ezplog>=2.6.0,<3",
     "InquirerPy>=0.3.4,<0.4",
     "copier>=9.17,<10",
