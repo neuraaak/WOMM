@@ -511,16 +511,16 @@ wheels = [
 
 [[package]]
 name = "ezplog"
-version = "2.5.0"
+version = "2.6.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "loguru" },
     { name = "rich" },
     { name = "typer" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/66/de/148de66cfab74b25e83faa19cc698859f370651b92d012b7307e37564a71/ezplog-2.5.0.tar.gz", hash = "sha256:ce7d3c69d166bf22a86868eafba8376af926407ae29c7bcddbb17b1c885ba11a", size = 191780, upload-time = "2026-12-02T18:31:00.109Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/60/1e/beb6485b9cf8b737db8b953a86b1f572212ab544bc20998a6f26fa72237f/ezplog-2.6.0.tar.gz", hash = "sha256:b514232c3117b9a7f9df9023c26a591b883aee216e6df5c7ff10f0619b1d4a55", size = 192272, upload-time = "2026-12-08T18:23:26.537Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/5a/b3/9036ed75a4f14117afbaae41020803261efee3ad93a3aa3dabdfe17e5c67/ezplog-2.5.0-py3-none-any.whl", hash = "sha256:c53d3e6d6ecde3885a30c2fda2032712cbd698b6284d45eb947b94a713952e83", size = 84726, upload-time = "2026-12-02T18:30:59.179Z" },
+    { url = "https://files.pythonhosted.org/packages/be/8f/4e82181efc374a20009e5b366a8115e35de97848944a87177b72be137451/ezplog-2.6.0-py3-none-any.whl", hash = "sha256:d2802c10d6643ec8d6f97f63a5fcf8d967c1cc6419f07098ea46799c7f9a59fe", size = 84764, upload-time = "2026-12-08T18:23:25.629Z" },
 ]
 
 [[package]]
@@ -2313,7 +2313,7 @@ test = [
 [package.metadata]
 requires-dist = [
     { name = "copier", specifier = ">=9.17,<10" },
-    { name = "ezplog", specifier = ">=2.5.0,<3" },
+    { name = "ezplog", specifier = ">=2.6.0,<3" },
     { name = "inquirerpy", specifier = ">=0.3.4,<0.4" },
     { name = "json-five", specifier = "~=1.1.2" },
     { name = "packaging", specifier = ">=25" },
