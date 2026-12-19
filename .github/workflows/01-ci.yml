@@ -69,7 +69,7 @@ jobs:
       - run: uv run --no-sync poe security
 
   test:
-    name: Tests (${{ matrix.os }}, ${{ matrix.suite }}, Python 3.13)
+    name: Tests (${{ matrix.os }}, ${{ matrix.suite }}, Python ${{ matrix.python }})
     needs: [quality, type-check]
     runs-on: ${{ matrix.os }}
     timeout-minutes: ${{ matrix.timeout }}
@@ -83,17 +83,30 @@ jobs:
         # sequential and without the coverage gate (Ubuntu runs everything).
         include:
           - os: ubuntu-24.04
+            python: "3.13"
             suite: all
             timeout: 25
             command: poe test-ci
           - os: windows-latest
+            python: "3.13"
             suite: fast
             timeout: 15
             command: poe test-ci -m "not slow"
           - os: windows-latest
+            python: "3.13"
             suite: slow
             timeout: 40
             command: poe test -m slow --no-cov
+          - os: ubuntu-24.04
+            python: "3.14"
+            suite: fast
+            timeout: 25
+            command: poe test-ci -m "not slow"
+          - os: windows-latest
+            python: "3.14"
+            suite: fast
+            timeout: 15
+            command: poe test-ci -m "not slow"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # Generated JavaScript projects require Node 24. Do not inherit the
@@ -103,14 +116,14 @@ jobs:
           node-version: "24"
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          python-version: "3.13"
+          python-version: ${{ matrix.python }}
           enable-cache: true
       - run: uv sync --frozen --no-build --group dev
       - run: uv run --no-sync ${{ matrix.command }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: coverage-${{ matrix.os }}-${{ matrix.suite }}
+          name: coverage-${{ matrix.os }}-${{ matrix.suite }}-${{ matrix.python }}
           path: |
             coverage.xml
             htmlcov/

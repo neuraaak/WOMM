@@ -38,23 +38,18 @@ from ...shared.configs.logging_config import LoggingConfig
 class WommPrinter(EzPrinter):
     """EzPrinter extended with WOMM-specific Rich object builders."""
 
-    @property
-    def console(self) -> Console:
-        """Expose the Rich console until ezplog provides a public accessor."""
-        return self._console
-
     def print_header(self, title: str, **kwargs: Any) -> None:
         """Display a WOMM command header with separators."""
-        self._console.print(":" * 80, style="dim black", **kwargs)
-        self._console.print(
+        self.console.print(":" * 80, style="dim black", **kwargs)
+        self.console.print(
             f"** {title} **",
             style="bold black",
             justify="center",
             width=80,
             **kwargs,
         )
-        self._console.print(":" * 80, style="dim black", **kwargs)
-        self._console.print("")
+        self.console.print(":" * 80, style="dim black", **kwargs)
+        self.console.print("")
 
     def create_panel(
         self,
