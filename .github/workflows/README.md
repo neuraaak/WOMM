@@ -40,3 +40,41 @@ and `/ (root)` as the folder.
 uv sync --group dev --group test --group docs
 uv run --no-sync poe docs-build
 ```
+
+## Test execution policy (#45)
+
+Fast tests run on every Linux/Windows × Python 3.13/3.14 pair, with the
+60% coverage gate. Native slow tests run separately on both Linux and Windows,
+using only the minimum supported Python (3.13).
+
+On pull requests, each native job runs three smoke cases: a generated Python
+Ruff/Ty project, a generated JavaScript/TypeScript Biome project, and a real
+pip tooling update. Both native jobs run the complete slow suite daily at
+03:17 UTC, on manual runs by default, and through `02-tag-sync.yml` with
+`full-native: true`. Tagging and publishing wait for full native validation
+on both OSes on the same commit. A manual run can set `full-native: false`
+to reproduce PR validation. Nightly runs validate only; they do not tag,
+publish, or deploy.
+
+| OS | Python | Suite |
+| --- | --- | --- |
+| Ubuntu 24.04 | 3.13 | fast |
+| Ubuntu 24.04 | 3.14 | fast |
+| Windows | 3.13 | fast |
+| Windows | 3.14 | fast |
+| Ubuntu 24.04 | 3.13 | slow (smoke on PRs, full nightly/before release) |
+| Windows | 3.13 | slow (smoke on PRs, full nightly/before release) |
+
+Native jobs explicitly install the additional package managers used by the
+full suite and fail if required executables are missing. Every test cell
+uploads a JUnit report and prints all test durations. Coverage remains gated
+at 60%; native slow cells run without coverage. The former Ubuntu `all` check is
+replaced by separate `fast` and `slow` checks; update branch protection if it
+requires the old name. The other test check names remain unchanged. `slow`
+describes the test category, not whether the full or smoke selection ran.
+
+Compare several PR runs against the original Windows slow baseline of
+20m23s (run 47714560976). The initial target is under five minutes for PR CI;
+it is a target to measure, not a guaranteed duration. Explicit E2E markers,
+fast-suite refactoring, per-test timeouts, and download-cache tuning follow
+in separate changes under #45.
