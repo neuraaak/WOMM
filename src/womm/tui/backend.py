@@ -19,7 +19,7 @@ from __future__ import annotations
 # ///////////////////////////////////////////////////////////////
 # Standard library imports
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -27,9 +27,10 @@ from typing import Any
 # Imported here, not in the workers: two threads importing the interfaces
 # package for the first time at once deadlock on its circular imports.
 from .._version import __version__
-from ..interfaces import DepsInterface, DoctorInterface
+from ..interfaces import DepsInterface, DoctorInterface, ProjectDetectionInterface
 from ..shared.results.dependency_results import DependencyCheckResult
 from ..shared.results.doctor_results import DoctorResult
+from ..shared.results.project_results import ProjectDetectionResult
 
 # ///////////////////////////////////////////////////////////////
 # CONSTANTS
@@ -50,6 +51,10 @@ def _diagnose() -> DoctorResult:
 
 def _check_dependencies(detect_versions: bool) -> DependencyCheckResult:
     return DepsInterface().check_all(detect_versions=detect_versions)
+
+
+def _detect_project(path: Path) -> ProjectDetectionResult:
+    return ProjectDetectionInterface().detect_project_type(path)
 
 
 def load_template_questions(language: str) -> dict[str, Any]:
@@ -80,6 +85,8 @@ class Backend:
     diagnose: Callable[[], DoctorResult] = _diagnose
     check_dependencies: Callable[[bool], DependencyCheckResult] = _check_dependencies
     template_questions: Callable[[str], dict[str, Any]] = load_template_questions
+    detect_project: Callable[[Path], ProjectDetectionResult] = _detect_project
+    cwd: Path = field(default_factory=Path.cwd)
     # Seconds the demo steps last; 0 in tests.
     demo_speed: float = 1.0
 

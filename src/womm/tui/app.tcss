@@ -1,63 +1,80 @@
-/* WOMM Textual prototype: layout and look shared by every view. */
+/* WOMM 6 interface: dense layout for a 120×36 console. */
+
+#statusline {
+    height: 1;
+    background: $surface;
+}
+#brand { background: $primary; color: $background; text-style: bold; }
+#crumb { color: $text-muted; padding: 0 1; width: 1fr; }
+#cwd { color: $text-muted; padding: 0 1; }
+#alerts { color: $success; padding: 0 1; }
+#alerts.-warn { color: $warning; }
+
+#body { height: 1fr; }
 
 #sidebar {
-    width: 24;
+    width: 18;
     height: 1fr;
     border: none;
-    border-right: tall $primary 30%;
-    background: $panel;
-    padding: 1 0;
+    border-right: vkey $primary 25%;
+    background: $surface;
+    padding: 0;
 }
+
 
 #main { height: 1fr; }
+.view { padding: 0 1; }
 
-.view { padding: 1 2; }
-
-.view-title {
-    text-style: bold;
-    color: $primary;
-}
-
-.view-description {
-    color: $text-muted;
-    margin-bottom: 1;
-}
-
-.field-label {
-    color: $text-muted;
-    margin-top: 1;
-}
-
-.inline { height: auto; }
-.view Checkbox { border: none; padding: 0; background: transparent; }
-.inline > Vertical { height: auto; width: 1fr; margin-right: 2; }
-
-.split { height: auto; }
-.form { width: 34; height: auto; margin-right: 2; }
-.form.wide { width: 1fr; }
-.form > Button { margin-top: 1; width: 100%; }
-.split > OperationPanel { width: 1fr; }
-#questions { height: 20; border: round $primary 30%; padding: 0 1; }
-
-DataTable { height: auto; max-height: 20; }
-LoadingIndicator { height: 3; }
-
-#logo {
-    color: $primary;
-    text-style: bold;
-    margin-bottom: 1;
-}
-
-#cards {
-    grid-size: 3;
-    grid-gutter: 1 2;
-    height: auto;
-}
+.view-title { text-style: bold; color: $primary; height: 1; }
+.view-description { color: $text-muted; height: 1; }
+.title-row { height: 1; margin-bottom: 1; }
+.title-row > .view-description { padding-left: 1; }
 
 .card {
     height: auto;
-    min-height: 9;
-    border: round $primary 40%;
+    border: round $primary 35%;
     border-title-color: $primary;
-    padding: 1 2;
+    border-title-style: bold;
+    padding: 0 1;
 }
+.card.-muted { border: round $panel-lighten-2; }
+
+.row { height: auto; }
+.row > Label { padding: 0 1 0 0; height: 1; }
+.spacer { width: 1fr; }
+
+Input, Select { height: 1; }
+Input.-textual-compact, Select.-textual-compact { height: 1; }
+.view Checkbox { border: none; padding: 0 1 0 0; background: transparent; height: 1; }
+Button { min-width: 10; height: 1; border: none; }
+Button.-primary { background: $primary; color: $background; text-style: bold; }
+
+DataTable { height: auto; max-height: 20; }
+LoadingIndicator { height: 1; }
+
+#cards { grid-size: 2; grid-gutter: 0 1; height: auto; }
+.hint { margin-top: 1; }
+
+.toolbar > Input { width: 1fr; margin-left: 1; }
+.toolbar > Label { padding: 0 1; }
+.toolbar > Select { width: 16; margin-left: 1; }
+.toolbar > Button { margin-left: 1; }
+.options { margin-bottom: 1; }
+
+.split { height: 1fr; }
+.form { width: 1fr; height: 1fr; margin-right: 1; }
+.split > OperationPanel { width: 46; height: 1fr; }
+.head-fields {
+    layout: grid;
+    grid-size: 2;
+    grid-columns: 16 1fr;
+    grid-gutter: 0 1;
+    height: auto;
+}
+.head-fields > Label { color: $text-muted; text-wrap: nowrap; text-overflow: ellipsis; }
+RichLog { scrollbar-size-vertical: 1; }
+#questions { height: 1fr; margin-top: 1; }
+.actions { margin-top: 1; }
+.actions > Checkbox { margin-left: 2; }
+#setup > OperationPanel { height: 1fr; }
+.alert { color: $warning; padding-right: 1; }

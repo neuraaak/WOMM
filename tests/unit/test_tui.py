@@ -10,14 +10,9 @@ from __future__ import annotations
 
 # Standard library imports
 import asyncio
-import sys
 from collections.abc import Awaitable, Callable
 
-import pytest
-
 # Third-party imports
-pytest.importorskip("textual")
-
 from textual.pilot import Pilot
 from textual.widgets import Checkbox, DataTable, Input, Label
 
@@ -58,15 +53,36 @@ async def settle(app: WommApp, pilot: Pilot[None]) -> None:
 # ///////////////////////////////////////////////////////////////
 
 
-def test_main_explains_the_missing_extra(monkeypatch, capsys) -> None:
-    monkeypatch.setitem(sys.modules, "textual", None)
-    monkeypatch.delitem(sys.modules, "womm.tui.app", raising=False)
+def test_womm_alone_opens_the_interface_only_at_a_terminal(monkeypatch) -> None:
+    from womm import cli
 
-    with pytest.raises(SystemExit) as raised:
-        tui.main()
+    monkeypatch.delenv("CI", raising=False)
+    monkeypatch.delenv(cli.NO_INTERFACE_ENV, raising=False)
+    monkeypatch.setattr(cli.sys.stdin, "isatty", lambda: True, raising=False)
+    monkeypatch.setattr(cli.sys.stdout, "isatty", lambda: True, raising=False)
+    assert cli._interface_enabled()
 
-    assert raised.value.code == 1
-    assert "womm-cli[tui]" in capsys.readouterr().err
+    monkeypatch.setenv(cli.NO_INTERFACE_ENV, "1")
+    assert not cli._interface_enabled()
+
+    monkeypatch.delenv(cli.NO_INTERFACE_ENV)
+    monkeypatch.setattr(cli.sys.stdout, "isatty", lambda: False, raising=False)
+    assert not cli._interface_enabled()
+
+
+def test_womm_alone_runs_the_interface(monkeypatch) -> None:
+    from typer.testing import CliRunner
+
+    from womm import cli
+
+    started: list[bool] = []
+    monkeypatch.setattr(cli, "_interface_enabled", lambda: True)
+    monkeypatch.setattr(tui, "main", lambda: started.append(True))
+
+    result = CliRunner().invoke(cli.womm, [])
+
+    assert result.exit_code == 0
+    assert started == [True]
 
 
 # ///////////////////////////////////////////////////////////////
@@ -100,6 +116,17 @@ def test_every_destination_has_a_view_and_a_palette_command() -> None:
     run_app(scenario)
 
 
+def test_number_keys_open_the_sidebar_entries() -> None:
+    async def scenario(app: WommApp, pilot: Pilot[None]) -> None:
+        await pilot.press("5")
+        await pilot.pause()
+        assert app.current_view.id == "doctor"
+        assert str(app.query_one("#crumb", Label).render()) == "System › Doctor"
+        assert str(app.query_one("#alerts", Label).render()) == "▲ 1"
+
+    run_app(scenario)
+
+
 def test_doctor_and_deps_render_the_interface_results() -> None:
     async def scenario(app: WommApp, _pilot: Pilot[None]) -> None:
         doctor = app.query_one("#doctor DataTable", DataTable)
@@ -110,7 +137,7 @@ def test_doctor_and_deps_render_the_interface_results() -> None:
         missing = [
             str(deps.get_row_at(i)[1])
             for i in range(deps.row_count)
-            if "missing" in str(deps.get_row_at(i)[2])
+            if str(deps.get_row_at(i)[0]) == "✘"
         ]
         assert missing == ["pnpm"]
 

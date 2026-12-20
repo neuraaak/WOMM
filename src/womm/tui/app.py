@@ -5,11 +5,12 @@
 # ///////////////////////////////////////////////////////////////
 
 """
-The WOMM Textual application.
+The WOMM Textual application, laid out for a 120×36 console.
 
-A sidebar lists every command group; the main area shows the view of the
-selected one. Every view is also reachable from the command palette
-(ctrl+p), so the keyboard alone gets anywhere.
+One status line on top (version, where you are, the directory, alerts), a
+narrow sidebar whose entries are also the keys 1 to 8, the view of the
+selected entry, and the key bindings at the bottom. Every view is also in
+the command palette (ctrl+p).
 """
 
 from __future__ import annotations
@@ -32,7 +33,7 @@ from textual.containers import Horizontal
 from textual.css.query import NoMatches
 from textual.screen import Screen
 from textual.theme import Theme
-from textual.widgets import ContentSwitcher, Footer, Header, OptionList
+from textual.widgets import ContentSwitcher, Footer, Label, OptionList
 from textual.widgets.option_list import Option
 
 # Local imports
@@ -53,33 +54,31 @@ WOMM_THEME = Theme(
     success="#51cf66",
     warning="#fcc419",
     error="#ff6b6b",
+    foreground="#e6edf3",
     background="#0f1419",
     surface="#151c23",
     panel="#1b242d",
     dark=True,
 )
 
-_PATH_PLAN = """
-`womm path` edits the user PATH: a defect here loses data.
+_PATH_PLAN = """\
+User PATH **before / after**, side by side, before anything is written.
 
-- **Before/after diff** of the PATH entries, side by side, before writing.
-- **Backups** in a table (`DataTable`), restore with a confirm dialog.
-- Entries that do not exist on disk flagged in yellow.
+- Backups in a table, restore behind a confirmation.
+- Entries missing on disk flagged.
 """
 
-_CONTEXT_PLAN = """
-`womm context` writes the Windows registry (Explorer context menu).
+_CONTEXT_PLAN = """\
+Explorer entries as a **tree** (directory, background).
 
-- **Tree** of the entries by context (directory, background).
-- Register form: script picker, icon, label, live preview of the menu.
-- Backup/restore as for PATH. Hidden on platforms without the registry.
+- Register form with a live preview of the menu.
+- Backup and restore as for PATH. Windows only.
 """
 
-_TEMPLATES_PLAN = """
-`womm template` manages the template store.
+_TEMPLATES_PLAN = """\
+Template store: source (official, user), version, update status.
 
-- Store list with source (official, user), version and update status.
-- **Diff preview** of `setup --update` before applying it.
+- `setup --update`: text diff of every file before applying.
 """
 
 # ///////////////////////////////////////////////////////////////
@@ -100,42 +99,63 @@ class _RecordKeeper(logging.Handler):
 
 @dataclass(frozen=True)
 class Destination:
-    """A sidebar entry and the view it opens."""
+    """A sidebar entry, its key and the view it opens."""
 
     id: str
     label: str
     group: str
     help: str
 
+    @property
+    def crumb(self) -> str:
+        """Where the person is, as shown in the status line."""
+        return f"{self.group.title()} › {self.label}" if self.group else self.label
+
 
 DESTINATIONS = (
-    Destination("home", "Overview", "", "Status of this machine and the shortcuts"),
-    Destination("create", "Create", "Project", "Render a template into a new project"),
-    Destination("setup", "Setup", "Project", "Prepare an existing project"),
-    Destination("templates", "Templates", "Project", "Template store (planned)"),
-    Destination("doctor", "Doctor", "System", "Runtime diagnostic"),
-    Destination("deps", "Dependencies", "System", "Runtimes and package managers"),
-    Destination("path", "PATH", "System", "User PATH (planned)"),
-    Destination("context", "Context menu", "System", "Windows context menu (planned)"),
+    Destination("home", "Overview", "", "Status of this machine and directory"),
+    Destination("create", "Create", "PROJECT", "Render a template into a new project"),
+    Destination("setup", "Setup", "PROJECT", "Prepare an existing project"),
+    Destination("templates", "Templates", "PROJECT", "Template store (planned)"),
+    Destination("doctor", "Doctor", "SYSTEM", "Runtime diagnostic"),
+    Destination("deps", "Dependencies", "SYSTEM", "Runtimes and package managers"),
+    Destination("path", "PATH", "SYSTEM", "User PATH (planned)"),
+    Destination("context", "Context menu", "SYSTEM", "Windows context menu (planned)"),
 )
 
 
+def _go_bindings() -> list[Binding]:
+    """Keys 1 to 8 open the sidebar entries; the footer shows one hint."""
+    bindings = []
+    for index, destination in enumerate(DESTINATIONS, start=1):
+        bindings.append(
+            Binding(
+                str(index),
+                f"show('{destination.id}')",
+                "go to",
+                show=index == 1,
+                key_display="1-8",
+            )
+        )
+    return bindings
+
+
 class WommApp(App[None]):
-    """Sidebar navigation over one view per WOMM command group."""
+    """Status line, sidebar navigation, one view per command group."""
 
     TITLE = "WOMM"
     CSS_PATH = "app.tcss"
     BINDINGS = [
-        Binding("q", "quit", "Quit"),
-        Binding("ctrl+b", "toggle_sidebar", "Sidebar"),
-        Binding("ctrl+r", "run_view", "Run"),
-        Binding("r", "refresh_view", "Re-run"),
+        Binding("q", "quit", "quit"),
+        *_go_bindings(),
+        Binding("ctrl+r", "run_view", "run"),
+        Binding("r", "refresh_view", "re-run"),
+        Binding("ctrl+b", "toggle_sidebar", "sidebar", show=False),
     ]
 
     def __init__(self, backend: Backend | None = None) -> None:
         super().__init__()
         self.backend = backend or Backend()
-        self.sub_title = f"Works On My Machine {self.backend.version}"
         # The interfaces log through `logging`, from worker threads where
         # Textual's own handler falls back to stderr and garbles the screen.
         # Keep the records instead (an activity panel can show them later).
@@ -150,12 +170,17 @@ class WommApp(App[None]):
     # ------------------------------------------------
 
     def compose(self) -> ComposeResult:
-        yield Header()
-        with Horizontal():
+        major = self.backend.version.split(".", 1)[0]
+        with Horizontal(id="statusline"):
+            yield Label(f" WOMM {major} ", id="brand")
+            yield Label(DESTINATIONS[0].crumb, id="crumb")
+            yield Label(str(self.backend.cwd), id="cwd")
+            yield Label("", id="alerts")
+        with Horizontal(id="body"):
             yield OptionList(*self._sidebar_options(), id="sidebar")
             with ContentSwitcher(initial="home", id="main"):
                 yield from self._views()
-        yield Footer()
+        yield Footer(compact=True)
 
     def on_mount(self) -> None:
         self.register_theme(WOMM_THEME)
@@ -166,37 +191,16 @@ class WommApp(App[None]):
         """Add every view to the command palette."""
         yield from super().get_system_commands(screen)
         for destination in DESTINATIONS:
-            title = (
-                f"{destination.group}: {destination.label}"
-                if destination.group
-                else destination.label
-            )
             yield SystemCommand(
-                title, destination.help, partial(self.show, destination.id)
+                destination.crumb, destination.help, partial(self.show, destination.id)
             )
-
-    # ------------------------------------------------
-    # PUBLIC API
-    # ------------------------------------------------
-
-    def show(self, view_id: str) -> None:
-        """Open the view ``view_id`` and select it in the sidebar."""
-        self.query_one("#main", ContentSwitcher).current = view_id
-        sidebar = self.query_one("#sidebar", OptionList)
-        sidebar.highlighted = sidebar.get_option_index(view_id)
-
-    @property
-    def current_view(self) -> View:
-        """The view shown in the main area."""
-        switcher = self.query_one("#main", ContentSwitcher)
-        return self.query_one(f"#{switcher.current}", View)
 
     def check_action(
         self,
         action: str,
         parameters: tuple[object, ...],  # noqa: ARG002 - Textual's signature
     ) -> bool | None:
-        """Show Run and Re-run only on the views that have them."""
+        """Show run and re-run only on the views that have them."""
         method = {"run_view": "action_run", "refresh_view": "action_refresh"}.get(
             action
         )
@@ -206,6 +210,32 @@ class WommApp(App[None]):
             return hasattr(self.current_view, method)
         except NoMatches:  # views not composed yet
             return False
+
+    # ------------------------------------------------
+    # PUBLIC API
+    # ------------------------------------------------
+
+    @property
+    def current_view(self) -> View:
+        """The view shown in the main area."""
+        switcher = self.query_one("#main", ContentSwitcher)
+        return self.query_one(f"#{switcher.current}", View)
+
+    def show(self, view_id: str) -> None:
+        """Open the view ``view_id`` and select it in the sidebar."""
+        self._open(view_id)
+        sidebar = self.query_one("#sidebar", OptionList)
+        sidebar.highlighted = sidebar.get_option_index(view_id)
+
+    def action_show(self, view_id: str) -> None:
+        """Key binding form of :meth:`show`."""
+        self.show(view_id)
+
+    def set_alerts(self, count: int) -> None:
+        """Show how many checks need attention in the status line."""
+        alerts = self.query_one("#alerts", Label)
+        alerts.update(f"▲ {count}" if count else "✔")
+        alerts.set_class(bool(count), "-warn")
 
     def action_run_view(self) -> None:
         """Run the operation of the current view."""
@@ -227,19 +257,26 @@ class WommApp(App[None]):
     @on(OptionList.OptionHighlighted, "#sidebar")
     def _destination_highlighted(self, event: OptionList.OptionHighlighted) -> None:
         if event.option.id is not None:
-            self.query_one("#main", ContentSwitcher).current = event.option.id
-            self.refresh_bindings()
+            self._open(event.option.id)
+
+    def _open(self, view_id: str) -> None:
+        self.query_one("#main", ContentSwitcher).current = view_id
+        crumb = next(d.crumb for d in DESTINATIONS if d.id == view_id)
+        self.query_one("#crumb", Label).update(crumb)
+        self.refresh_bindings()
 
     @staticmethod
     def _sidebar_options() -> list[Option | None]:
         options: list[Option | None] = []
         group = None
-        for destination in DESTINATIONS:
+        for index, destination in enumerate(DESTINATIONS, start=1):
             if destination.group != group:
                 group = destination.group
-                options.append(None)
-                options.append(Option(f"[b dim]{group.upper()}[/]", disabled=True))
-            options.append(Option(f"  {destination.label}", id=destination.id))
+                if group:
+                    options.append(Option(f"[dim b]{group}[/]", disabled=True))
+            options.append(
+                Option(f"[dim]{index}[/] {destination.label}", id=destination.id)
+            )
         return options
 
     def _views(self) -> list[View]:

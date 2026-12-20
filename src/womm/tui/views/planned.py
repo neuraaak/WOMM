@@ -1,8 +1,9 @@
-"""Placeholder of a view the prototype does not build yet."""
+"""Placeholder of a view not built yet."""
 
 from __future__ import annotations
 
 from textual.app import ComposeResult
+from textual.containers import Horizontal
 from textual.widgets import Label, Markdown
 
 from ..backend import Backend
@@ -16,17 +17,16 @@ class PlannedView(View):
         self,
         backend: Backend,
         *,
-        id: str,
+        id: str,  # noqa: A002 - Textual's own parameter name
         title: str,
-        plan: str,  # noqa: A002
+        plan: str,
     ) -> None:
         super().__init__(backend, id=id)
         self._title = title
         self._plan = plan
 
     def compose(self) -> ComposeResult:
-        yield Label(self._title, classes="view-title")
-        yield Label(
-            "Planned: not part of the prototype yet.", classes="view-description"
-        )
-        yield Markdown(self._plan)
+        with Horizontal(classes="title-row"):
+            yield Label(self._title, classes="view-title")
+            yield Label("planned view", classes="view-description")
+        yield Markdown(self._plan, classes="card -muted")

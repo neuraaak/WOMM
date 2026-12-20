@@ -43,20 +43,25 @@ class OperationPanel(Vertical):
     """Run a plan and show its progress."""
 
     DEFAULT_CSS = """
-    OperationPanel {
+    OperationPanel { height: auto; }
+    OperationPanel > #plan {
         height: auto;
-        border: round $primary 50%;
+        border: round $primary 35%;
         border-title-color: $primary;
+        border-title-style: bold;
         padding: 0 1;
     }
-    OperationPanel > ProgressBar { margin: 1 0 0 1; }
+    OperationPanel ProgressBar { height: 1; }
+    OperationPanel ProgressBar > Bar { width: 1fr; }
+    OperationPanel .summary { height: auto; }
     OperationPanel > RichLog {
-        height: 10;
-        margin-top: 1;
-        border-top: dashed $primary 30%;
+        height: 1fr;
+        min-height: 6;
+        border: round $panel-lighten-2;
+        border-title-color: $text-muted;
         background: $surface;
+        padding: 0 1;
     }
-    OperationPanel > .summary { margin: 1 0 0 1; }
     """
 
     class Finished(Message):
@@ -66,15 +71,15 @@ class OperationPanel(Vertical):
             super().__init__()
             self.failed = failed
 
-    def __init__(self, *, id: str | None = None) -> None:  # noqa: A002
-        super().__init__(id=id)
-        self.border_title = "Progress"
-
     def compose(self) -> ComposeResult:
-        yield ProgressBar(total=1, show_eta=False)
-        yield StepList()
-        yield Label("", classes="summary")
-        yield RichLog(markup=False, highlight=False, wrap=True)
+        with Vertical(id="plan"):
+            yield ProgressBar(total=1, show_eta=False)
+            yield StepList()
+            yield Label("", classes="summary")
+        log = RichLog(markup=False, highlight=False, wrap=True)
+        log.border_title = "Log"
+        log.border_subtitle = "kept after the run"
+        yield log
 
     # ------------------------------------------------
     # PUBLIC API
@@ -82,11 +87,13 @@ class OperationPanel(Vertical):
 
     def load(self, plan: DemoPlan) -> None:
         """Show the plan with every step pending."""
-        self.border_title = plan.title
+        self.query_one("#plan").border_title = plan.title
         self.query_one(StepList).reset(plan.rows)
         self.query_one(ProgressBar).update(total=len(plan.steps), progress=0)
         self.query_one(".summary", Label).update("")
-        self.query_one(RichLog).clear()
+        log = self.query_one(RichLog)
+        log.clear()
+        log.write(Text("Nothing run yet. ctrl+r runs the plan above.", style="dim"))
 
     @work(thread=True, exclusive=True, group="operation")
     def run(self, plan: DemoPlan, speed: float = 1.0) -> None:
@@ -94,6 +101,7 @@ class OperationPanel(Vertical):
         worker = get_current_worker()
         call = self.app.call_from_thread
         call(self.load, plan)
+        call(self.query_one(RichLog).clear)
         failed = False
         for step in plan.steps:
             if worker.is_cancelled:

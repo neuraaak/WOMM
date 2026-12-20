@@ -11,9 +11,13 @@ from __future__ import annotations
 # ///////////////////////////////////////////////////////////////
 # IMPORTS
 # ///////////////////////////////////////////////////////////////
+# Standard library imports
+from pathlib import Path
+
 # Local imports
 from ..shared.results.dependency_results import DependencyCheckResult, DependencyProbe
 from ..shared.results.doctor_results import DoctorResult
+from ..shared.results.project_results import ProjectDetectionResult
 from .backend import Backend
 
 # ///////////////////////////////////////////////////////////////
@@ -63,12 +67,26 @@ def sample_dependencies(detect_versions: bool) -> DependencyCheckResult:
     )
 
 
+def sample_detection(path: Path) -> ProjectDetectionResult:
+    """A Python project wherever it looks."""
+    del path
+    return ProjectDetectionResult(
+        success=True,
+        message="Project detected",
+        project_type="python",
+        confidence=100.0,
+        detected_files=["pyproject.toml", "uv.lock", ".venv", ".womm-template.json"],
+    )
+
+
 def sample_backend(demo_speed: float = 0.0) -> Backend:
     """The fixed backend; demo steps are instant unless ``demo_speed`` > 0."""
     return Backend(
         version="5.11.0",
         diagnose=sample_doctor,
         check_dependencies=sample_dependencies,
+        detect_project=sample_detection,
+        cwd=Path(r"E:\dev\acme-api"),
         demo_speed=demo_speed,
     )
 
@@ -77,4 +95,9 @@ def sample_backend(demo_speed: float = 0.0) -> Backend:
 # PUBLIC API
 # ///////////////////////////////////////////////////////////////
 
-__all__ = ["sample_backend", "sample_dependencies", "sample_doctor"]
+__all__ = [
+    "sample_backend",
+    "sample_dependencies",
+    "sample_detection",
+    "sample_doctor",
+]

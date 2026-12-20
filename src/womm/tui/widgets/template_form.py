@@ -68,6 +68,22 @@ def _choices(spec: dict[str, Any]) -> list[tuple[str, str]]:
     return [(str(value), str(value)) for value in choices]
 
 
+def _short_label(key: str, spec: dict[str, Any]) -> str:
+    """The question's help without its parenthesised example."""
+    text = str(spec.get("help", key))
+    return text.split(" (")[0]
+
+
+def _flag_label(key: str, spec: dict[str, Any]) -> str:
+    """A yes/no question in a few words: "Include a pytest setup" -> "pytest setup"."""
+    text = _short_label(key, spec)
+    for prefix in ("Include shared ", "Include a ", "Include ", "Use a ", "Use "):
+        if text.startswith(prefix):
+            text = text[len(prefix) :]
+            break
+    return re.split(r",| for ", text)[0]
+
+
 def _is_computed(value: Any) -> bool:
     return isinstance(value, str) and "{{" in value
 
@@ -78,12 +94,35 @@ def _is_computed(value: Any) -> bool:
 
 
 class TemplateForm(Vertical):
-    """All the questions of one template, answered on one screen."""
+    """All the questions of one template, answered on one screen.
+
+    Text and choice questions form a two-column grid (label, field); the
+    yes/no questions follow as one block of checkboxes.
+    """
 
     DEFAULT_CSS = """
     TemplateForm { height: auto; }
-    TemplateForm > .field { height: auto; margin-bottom: 1; }
-    TemplateForm > .field > Label { color: $text-muted; }
+    TemplateForm > #fields {
+        layout: grid;
+        grid-size: 2;
+        grid-columns: 16 1fr;
+        grid-gutter: 0 1;
+        height: auto;
+    }
+    TemplateForm > #fields > Label {
+        color: $text-muted;
+        height: 1;
+        text-wrap: nowrap;
+        text-overflow: ellipsis;
+    }
+    TemplateForm > #flags {
+        layout: grid;
+        grid-size: 2;
+        grid-columns: 1fr 1fr;
+        grid-rows: 1;
+        height: auto;
+        margin-top: 1;
+    }
     """
 
     def __init__(self, questions: dict[str, Any], *, id: str | None = None) -> None:  # noqa: A002
@@ -91,21 +130,27 @@ class TemplateForm(Vertical):
         self.questions = visible_questions(questions)
 
     def compose(self) -> ComposeResult:
-        for key, spec in self.questions.items():
-            yield self._field(key, spec)
+        with Vertical(id="fields"):
+            for key, spec in self.questions.items():
+                if spec.get("type") != "bool":
+                    yield Label(_short_label(key, spec), classes=f"field-{key}")
+                    yield self._field(key, spec)
+        with Vertical(id="flags"):
+            for key, spec in self.questions.items():
+                if spec.get("type") == "bool":
+                    yield self._field(key, spec)
 
     # ------------------------------------------------
     # PUBLIC API
     # ------------------------------------------------
 
     def answers(self) -> dict[str, Any]:
-        """The answers given, computed questions left out."""
+        """The answers given, hidden and computed questions left out."""
         answers: dict[str, Any] = {}
         for key in self.questions:
-            field = self.query_one(f"#field-{key}")
-            if not field.display:
-                continue
             widget = self.query_one(f"#q-{key}")
+            if not widget.display:
+                continue
             if isinstance(widget, Checkbox):
                 answers[key] = widget.value
             elif isinstance(widget, Select):
@@ -141,32 +186,36 @@ class TemplateForm(Vertical):
     # ------------------------------------------------
 
     def _field(self, key: str, spec: dict[str, Any]) -> Widget:
-        label = Label(str(spec.get("help", key)))
         default = spec.get("default")
+        classes = f"field-{key}"
         if spec.get("type") == "bool":
             value = default if isinstance(default, bool) else True
-            return Vertical(
-                Checkbox(str(spec.get("help", key)), value=value, id=f"q-{key}"),
-                id=f"field-{key}",
-                classes="field",
+            return Checkbox(
+                _flag_label(key, spec), value=value, id=f"q-{key}", classes=classes
             )
         if "choices" in spec:
             options = _choices(spec)
             values = [value for _, value in options]
             initial = str(default) if str(default) in values else Select.NULL
-            widget: Widget = Select(
-                options, value=initial, allow_blank=False, id=f"q-{key}", compact=True
-            )
-        else:
-            computed = _is_computed(default)
-            widget = Input(
-                value="" if computed or default is None else str(default),
-                placeholder="computed from the other answers" if computed else key,
-                validators=[_VALIDATORS[key]] if key in _VALIDATORS else None,
+            return Select(
+                options,
+                value=initial,
+                allow_blank=False,
                 id=f"q-{key}",
+                classes=classes,
                 compact=True,
             )
-        return Vertical(label, widget, id=f"field-{key}", classes="field")
+        computed = _is_computed(default)
+        return Input(
+            value="" if computed or default is None else str(default),
+            placeholder="computed from the other answers"
+            if computed
+            else str(spec.get("help", key)),
+            validators=[_VALIDATORS[key]] if key in _VALIDATORS else None,
+            id=f"q-{key}",
+            classes=classes,
+            compact=True,
+        )
 
     def _apply_conditions(self) -> None:
         for key, spec in self.questions.items():
@@ -175,7 +224,8 @@ class TemplateForm(Vertical):
                 continue
             flag = self.query_one(f"#q-{match.group(1)}")
             if isinstance(flag, Checkbox):
-                self.query_one(f"#field-{key}").display = flag.value
+                for widget in self.query(f".field-{key}"):
+                    widget.display = flag.value
 
 
 __all__ = ["TemplateForm", "visible_questions"]

@@ -5,25 +5,30 @@ from __future__ import annotations
 from rich.text import Text
 from textual import on, work
 from textual.app import ComposeResult
+from textual.containers import Horizontal
 from textual.widgets import Checkbox, DataTable, Label, LoadingIndicator
 
 from ...shared.results.dependency_results import DependencyCheckResult
 from .base import View
+from .marks import mark
 
 
 class DepsView(View):
     """List every runtime and package manager WOMM relies on."""
 
     TITLE = "Dependencies"
-    DESCRIPTION = "Runtimes and package managers found on this machine."
+    DESCRIPTION = "runtimes and package managers on this machine"
 
     def compose(self) -> ComposeResult:
-        yield Label(self.TITLE, classes="view-title")
-        yield Label(self.DESCRIPTION, classes="view-description")
-        yield Checkbox("Detect versions (slower: runs each tool)", id="versions")
+        with Horizontal(classes="title-row"):
+            yield Label(self.TITLE, classes="view-title")
+            yield Label(self.DESCRIPTION, classes="view-description")
+            yield Label("", classes="spacer")
+            yield Checkbox("versions (runs each tool)", value=True, id="versions")
         yield LoadingIndicator()
         table: DataTable[str | Text] = DataTable(cursor_type="row", zebra_stripes=True)
-        table.add_columns("Kind", "Tool", "Status", "Version", "Path")
+        table.add_column("", width=1)
+        table.add_columns("Tool", "Version", "Kind", "Path")
         yield table
 
     def on_mount(self) -> None:
@@ -34,7 +39,7 @@ class DepsView(View):
         self.action_refresh()
 
     def action_refresh(self) -> None:
-        """Probe again, with versions when the switch is on."""
+        """Probe again, with versions when the box is checked."""
         self.query_one(LoadingIndicator).display = True
         self._probe(self.query_one("#versions", Checkbox).value)
 
@@ -48,15 +53,14 @@ class DepsView(View):
         table.clear()
         for kind, entries in (
             ("runtime", result.runtime),
-            ("package manager", result.package_managers),
+            ("manager", result.package_managers),
         ):
             for entry in entries:
-                status = (
-                    Text("✔ found", style="bold green")
-                    if entry.available
-                    else Text("✘ missing", style="bold red")
-                )
                 table.add_row(
-                    kind, entry.name, status, entry.version or "–", entry.path or "–"
+                    mark("ok" if entry.available else "failed"),
+                    entry.name,
+                    entry.version or ("–" if entry.available else "missing"),
+                    kind,
+                    entry.path or "–",
                 )
         self.query_one(LoadingIndicator).display = False
