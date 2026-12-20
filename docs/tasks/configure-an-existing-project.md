@@ -114,6 +114,25 @@ and Bun. Yarn Classic requires manual review.
 Workspaces, conditional Python tooling requirements and URL requirements need
 manual review.
 
+### Supported tool versions
+
+Each WOMM release maintains **one target minor version per managed tool** in
+its official templates. For example, a target of Ruff `0.17.x` accepts supported
+patch updates within `0.17`, not arbitrary `0.16.x` or `0.18.x` configurations.
+Coupled tools can require exact matching versions, as declared by the template.
+
+WOMM does not maintain parallel configuration variants for several minors of
+the same tool. Testing and migration rules target the versions shipped with the
+installed WOMM release. This keeps generated configurations and their validation
+matrix aligned.
+
+Existing projects keep their own constraints until you explicitly request an
+update. An older minor can move to the current target only through a reviewed
+registry transition; `--allow-destructive-actions` does not bypass a missing
+transition. Keep an older version under your own validation if you cannot yet
+migrate it, or review the configuration manually. This policy concerns WOMM's
+automatic tooling updates; it does not prevent running your existing project.
+
 By default, reviewed scalar key moves preserve their value. Moving a list or
 table, removing a key or changing a configuration value requires explicit consent:
 
