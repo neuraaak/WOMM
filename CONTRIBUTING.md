@@ -80,6 +80,20 @@ When a release moves a tool across a minor boundary, add its transition to
 migration guide, a historical fixture project and a native test that updates
 it. Patch moves within the same minor need no transition.
 
+`python .scripts/dev/check_tool_versions.py` compares every centralised version
+with PyPI and npm. It lists the newest patch of each current minor and any
+newer minor or major; `--write` applies the patches only, in the `copier.yml`
+files. Newer minors stay a manual change, with their transition. Open the
+result as a pull request, then run the full native CI (`01 · CI` with
+`full-native`) before releasing it. User projects never move on their own:
+they change only through an explicit `womm setup --update`.
+
+This runs by hand on purpose. Dependabot does not read `copier.yml`, and a
+pull request that a workflow opens with its own `GITHUB_TOKEN` does not start
+the CI that should validate it. A scheduled proposal would need a Renovate
+custom regex manager or a dedicated GitHub App token: revisit when one of them
+is set up for the repository.
+
 ## Open a pull request
 
 Use English and [Conventional Commits](https://www.conventionalcommits.org/)
