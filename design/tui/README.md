@@ -2,7 +2,8 @@
 
 > **Status:** in progress for WOMM 6.0.0, not released. `womm` alone opens
 > the interface (`src/womm/tui/`) in a terminal; the commands are unchanged.
-> Setup runs the real interfaces after confirmation; create is still simulated.
+> Setup and create run the real interfaces after confirmation. Create can
+> hand the rendered project and its answers to setup.
 >
 > **Mockup:** https://claude.ai/artifact/42rWUJVMTZxohMqY72pGvN (the target
 > layout, 120×36). **Captures:** `design/tui/screens/`, rendered from the
@@ -70,7 +71,7 @@ not a rewrite of the rendering, but an application shell around it.
 | # | Screen | State |
 | --- | --- | --- |
 | 1 | Overview: logo, runtime and dependency cards, shortcuts | built, real data |
-| 2 | Create: template, destination, form generated from `copier.yml` | form built, creation simulated |
+| 2 | Create: template, destination, form generated from `copier.yml` | real Copier render, guarded destination, optional setup |
 | 3 | Create: confirmation with the answers | built |
 | 4 | Setup: options and a live plan | built, real run after confirmation |
 | 5 | Setup running: spinner, durations, command journal | real progress and output; filter by step, `l` expands |
@@ -154,8 +155,12 @@ not a rewrite of the rendering, but an application shell around it.
 
 ## 6. Replacing the layered progress: one progress protocol
 
-Create is still simulated (`src/womm/tui/demo.py`). Setup uses the real
-`ProjectSetupInterface` through the backend. Its read-only `plan_setup`
+Create uses `ProjectCreateInterface` and Copier through the backend, with
+real destination validation, template resolution and render steps. Copier
+keeps its destination guard, disabled tasks and non-interactive defaults.
+The frozen confirmation carries the selected answers into an optional real
+setup; a render failure releases the reserved setup view without starting it.
+Setup uses `ProjectSetupInterface` through the backend. Its read-only `plan_setup`
 preview shares the execution plan builder; confirmation freezes the path
 and options, and controls stay disabled until the worker finishes.
 The progress protocol serves both the CLI and the TUI:
@@ -204,15 +209,18 @@ table and its summary remain in the scrollback.
 ## 8. Suggested plan
 
 1. **Done:** interface shell, compact layout, overview, doctor, deps,
-   create form with path completion, setup plan and log (simulated runs).
-2. Progress protocol: **done for setup** (CLI inline + `--plain`); create
-   flow still to move. `womm doctor` and `womm deps check|status|list`
+   create form with path completion, setup plan and log. Both operations
+   now run their real interfaces; captures use a fixed sample backend.
+2. Progress protocol: **done for setup** (CLI inline + `--plain`) and
+   real creation in the TUI. The direct create command retains its Copier
+   questionnaire and existing result rendering. `womm doctor` and `womm deps check|status|list`
    print one marked line per finding and a footer
    (`womm.ui.system.compact_display`, shared with the TUI doctor view),
    plain words with `--plain`, in a pipe or in CI.
-3. **Done for setup:** real execution, confirmation, progress, failure and
-   warning results. Create still needs real execution; its automatic setup
-   is disabled until then. **Done:** command output tagged by step, a kept
+3. **Done for setup and create:** real execution, confirmation, progress,
+   failure and warning results. Creation hands the confirmed answers to setup
+   only after a successful render. Setup is reserved during creation, and
+   another setup cannot run concurrently in that view. **Done:** command output tagged by step, a kept
    journal with filtering and expansion, and CLI inline/plain logs. The
    activity panel for general application records remains.
 4. Templates view with the `setup --update` diff preview.
@@ -226,9 +234,10 @@ table and its summary remain in the scrollback.
 
 ## 9. Current limits
 
-- Setup **changes the selected project after confirmation**. Create remains
-  simulated and cannot trigger a real setup. Captures use a fixed sample
-  backend and never change a project.
+- Setup and create **change the selected destination after confirmation**.
+  Captures use a fixed sample backend and never change a project.
+- Create offers the two official templates and refuses occupied destinations;
+  overwrite remains an explicit CLI option.
 - Setup keeps the existing service policy: some step failures become
   warnings and later steps may still run. The TUI marks failed steps and
   shows returned warnings; it does not change this policy.
@@ -238,8 +247,8 @@ table and its summary remain in the scrollback.
   existing interface; it does not restore shell rc files.
 - Context registration in the TUI offers directory/background scopes; the
   additional existing registration flags remain CLI-only.
-- The JavaScript template form is generated but not reviewed screen by
-  screen.
+- JavaScript computed tooling choices and scoped package names are covered
+  by real rendering tests. Full native Windows validation remains.
 - The Copier validators are mirrored for `project_name` only.
 - Terminal sizes below 100 × 30 are not laid out yet.
 

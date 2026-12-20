@@ -1,7 +1,6 @@
 """Reusable Textual widgets of the WOMM interface.
 
-``operation`` is imported from its module: it depends on ``demo``, which
-itself needs ``steps``.
+``operation`` is imported from its module to keep widget imports lightweight.
 """
 
 from __future__ import annotations

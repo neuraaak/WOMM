@@ -365,7 +365,7 @@ def test_setup_invalid_destination_cannot_be_confirmed() -> None:
     run_app(scenario, replace(sample_backend(), plan_setup=invalid))
 
 
-def test_simulated_create_never_calls_real_setup() -> None:
+def test_checked_create_runs_setup_with_the_confirmed_answers() -> None:
     calls: list[SetupRequest] = []
 
     def execute(request: SetupRequest, _progress: ProgressSink) -> ProjectSetupResult:
@@ -376,13 +376,15 @@ def test_simulated_create_never_calls_real_setup() -> None:
         app.show("create")
         await pilot.pause()
         app.query_one("#q-project_name", Input).value = "acme-api"
-        assert app.query_one("#then-setup", Checkbox).disabled
+        assert not app.query_one("#then-setup", Checkbox).disabled
         await pilot.press("ctrl+r")
-        await pilot.pause()
+        await settle(app, pilot)
         await pilot.press("y")
         await settle(app, pilot)
-        assert calls == []
-        assert app.current_view.id == "create"
+        await settle(app, pilot)
+        assert len(calls) == 1
+        assert dict(calls[0].template_answers)["project_name"] == "acme-api"
+        assert app.current_view.id == "setup"
 
     run_app(scenario, replace(sample_backend(), setup_project=execute))
 

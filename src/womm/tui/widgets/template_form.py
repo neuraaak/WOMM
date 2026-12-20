@@ -22,11 +22,14 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from jinja2.nativetypes import NativeEnvironment
+from jinja2.sandbox import SandboxedEnvironment
+
 # Third-party imports
 from textual import on
 from textual.app import ComposeResult
 from textual.containers import Vertical
-from textual.validation import Regex
+from textual.validation import Length, Regex, Validator
 from textual.widget import Widget
 from textual.widgets import Checkbox, Input, Label, Select
 
@@ -61,8 +64,20 @@ def visible_questions(questions: dict[str, Any]) -> dict[str, dict[str, Any]]:
     return kept
 
 
-def _choices(spec: dict[str, Any]) -> list[tuple[str, str]]:
-    choices = spec["choices"]
+class _FormEnvironment(SandboxedEnvironment, NativeEnvironment):
+    """Evaluate official-template choices without executing template tasks."""
+
+
+def _render(value: Any, context: dict[str, Any]) -> Any:
+    return (
+        _FormEnvironment().from_string(value).render(context)
+        if _is_computed(value)
+        else value
+    )
+
+
+def _choices(spec: dict[str, Any], context: dict[str, Any]) -> list[tuple[str, str]]:
+    choices = _render(spec["choices"], context)
     if isinstance(choices, dict):
         return [(str(label), str(value)) for label, value in choices.items()]
     return [(str(value), str(value)) for value in choices]
@@ -125,9 +140,27 @@ class TemplateForm(Vertical):
     }
     """
 
-    def __init__(self, questions: dict[str, Any], *, id: str | None = None) -> None:  # noqa: A002
+    def __init__(
+        self,
+        questions: dict[str, Any],
+        *,
+        language: str = "python",
+        id: str | None = None,
+    ) -> None:  # noqa: A002
         super().__init__(id=id)
         self.questions = visible_questions(questions)
+        self._options: dict[str, list[tuple[str, str]]] = {}
+        self.validators: dict[str, list[Validator]] = {
+            key: [validator] for key, validator in _VALIDATORS.items()
+        }
+        if language == "javascript":
+            self.validators["project_name"] = [
+                Regex(
+                    r"^(@[a-z0-9~-][a-z0-9._~-]*/)?[a-z0-9~-][a-z0-9._~-]*$",
+                    failure_description="Use an npm package name, e.g. my-app or @scope/name",
+                ),
+                Length(maximum=214),
+            ]
 
     def compose(self) -> ComposeResult:
         with Vertical(id="fields"):
@@ -154,8 +187,11 @@ class TemplateForm(Vertical):
             if isinstance(widget, Checkbox):
                 answers[key] = widget.value
             elif isinstance(widget, Select):
-                answers[key] = None if widget.is_blank() else widget.value
-            elif isinstance(widget, Input) and widget.value:
+                if not widget.is_blank():
+                    answers[key] = widget.value
+            elif isinstance(widget, Input) and (
+                widget.value or not _is_computed(self.questions[key].get("default"))
+            ):
                 answers[key] = widget.value
         return answers
 
@@ -164,7 +200,11 @@ class TemplateForm(Vertical):
         refused = []
         for key in self.questions:
             widget = self.query_one(f"#q-{key}")
-            if isinstance(widget, Input) and key in _VALIDATORS:
+            if not widget.display:
+                continue
+            if isinstance(widget, Select) and widget.is_blank():
+                refused.append(key)
+            if isinstance(widget, Input) and key in self.validators:
                 result = widget.validate(widget.value)
                 if result is not None and not result.is_valid:
                     refused.append(key)
@@ -180,13 +220,23 @@ class TemplateForm(Vertical):
     @on(Checkbox.Changed)
     def _checkbox_changed(self) -> None:
         self._apply_conditions()
+        self._refresh_choices()
+
+    @on(Select.Changed)
+    def _select_changed(self) -> None:
+        self._refresh_choices()
 
     # ------------------------------------------------
     # PRIVATE METHODS
     # ------------------------------------------------
 
     def _field(self, key: str, spec: dict[str, Any]) -> Widget:
-        default = spec.get("default")
+        context = {name: item.get("default") for name, item in self.questions.items()}
+        default = (
+            _render(spec.get("default"), context)
+            if spec.get("type") == "bool" or "choices" in spec
+            else spec.get("default")
+        )
         classes = f"field-{key}"
         if spec.get("type") == "bool":
             value = default if isinstance(default, bool) else True
@@ -194,7 +244,8 @@ class TemplateForm(Vertical):
                 _flag_label(key, spec), value=value, id=f"q-{key}", classes=classes
             )
         if "choices" in spec:
-            options = _choices(spec)
+            options = _choices(spec, context)
+            self._options[key] = options
             values = [value for _, value in options]
             initial = str(default) if str(default) in values else Select.NULL
             return Select(
@@ -211,11 +262,34 @@ class TemplateForm(Vertical):
             placeholder="computed from the other answers"
             if computed
             else str(spec.get("help", key)),
-            validators=[_VALIDATORS[key]] if key in _VALIDATORS else None,
+            validators=self.validators.get(key),
             id=f"q-{key}",
             classes=classes,
             compact=True,
         )
+
+    def _refresh_choices(self) -> None:
+        context = {name: item.get("default") for name, item in self.questions.items()}
+        context.update(self.answers())
+        for key, spec in self.questions.items():
+            if not _is_computed(spec.get("choices")):
+                continue
+            options = _choices(spec, context)
+            if options == self._options.get(key):
+                continue
+            self._options[key] = options
+            select = self.query_one(f"#q-{key}", Select)
+            previous = select.value
+            select.set_options(options)
+            values = [value for _, value in options]
+            default = str(_render(spec.get("default"), context))
+            select.value = (
+                previous
+                if previous in values
+                else default
+                if default in values
+                else Select.NULL
+            )
 
     def _apply_conditions(self) -> None:
         for key, spec in self.questions.items():

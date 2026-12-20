@@ -28,7 +28,9 @@ from ...services.project.copier_project_creation_service import (
     CopierProjectCreationService,
     ProjectCreationRequest,
 )
+from ...services.project.destination_guard import check_destination
 from ...services.project.template_store_service import TemplateStoreService
+from ...shared.progress import NULL_PROGRESS, ProgressSink
 from ...shared.results import ProjectCreationResult
 
 # ///////////////////////////////////////////////////////////////
@@ -36,6 +38,12 @@ from ...shared.results import ProjectCreationResult
 # ///////////////////////////////////////////////////////////////
 
 logger = logging.getLogger(__name__)
+
+CREATION_STEPS = (
+    ("validate", "Check destination"),
+    ("resolve", "Resolve template"),
+    ("render", "Render with Copier"),
+)
 
 # ///////////////////////////////////////////////////////////////
 # MAIN CLASS
@@ -59,11 +67,12 @@ class ProjectCreateInterface:
         template: str,
         destination: Path,
         *,
-        answers: Mapping[str, str],
+        answers: Mapping[str, object],
         force: bool = False,
         pretend: bool = False,
         defaults: bool = False,
         setup: bool = False,
+        progress: ProgressSink | None = None,
     ) -> ProjectCreationResult:
         """Create a project from a catalog template.
 
@@ -76,12 +85,27 @@ class ProjectCreateInterface:
             pretend: Simulate without writing.
             defaults: Use template defaults instead of prompting.
             setup: Run the setup vertical after a successful render.
+            progress: Optional sink for destination checks and Copier rendering.
 
         Returns:
             ProjectCreationResult: Typed outcome, never raises.
         """
+        progress = progress or NULL_PROGRESS
+        progress.plan(CREATION_STEPS)
+        current_step = "validate"
         try:
+            progress.start(current_step)
+            if not pretend:
+                check_destination(destination, force=force)
+            progress.finish(current_step)
+            current_step = "resolve"
+            progress.start(current_step)
             entry = self._store.resolve_version(template)
+            progress.log(current_step, f"Template: {entry.qualified_id}")
+            progress.finish(current_step, detail=entry.qualified_id)
+            current_step = "render"
+            progress.start(current_step)
+            progress.log(current_step, f"Destination: {destination}")
             warnings = self._creator.create(
                 ProjectCreationRequest(
                     template_source=entry.source,
@@ -92,7 +116,13 @@ class ProjectCreateInterface:
                     defaults=defaults,
                 )
             )
-        except ProjectServiceError as exc:
+            progress.finish(
+                current_step,
+                "warning" if warnings else "ok",
+                "Simulated" if pretend else "Project files rendered",
+            )
+        except (ProjectServiceError, OSError, ValueError) as exc:
+            progress.finish(current_step, "failed", str(exc))
             return ProjectCreationResult(
                 success=False,
                 error=str(exc),

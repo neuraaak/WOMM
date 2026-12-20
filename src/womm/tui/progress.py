@@ -1,4 +1,4 @@
-"""Forward setup progress from a worker to the Textual event loop."""
+"""Forward operation progress from a worker to the Textual event loop."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ if TYPE_CHECKING:
     from .widgets.operation import OperationPanel
 
 
-class SetupProgress:
+class OperationProgress:
     """The same progress sink the CLI consumes, rendered in a panel."""
 
     def __init__(self, panel: OperationPanel) -> None:

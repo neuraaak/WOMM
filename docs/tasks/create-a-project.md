@@ -3,6 +3,26 @@
 Start a new project from a template in the catalog. WOMM asks the template's
 questions, writes the files, and optionally prepares the environment.
 
+## Terminal interface
+
+Run `womm`, then open **Create** (key `2`). Choose the official Python or
+JavaScript template, fill in its questions, and choose a new or empty
+destination. Computed defaults are left to Copier; JavaScript tooling choices
+follow the selected framework.
+
+**Create** (`ctrl+r`) checks the destination, then shows the answers and
+requested operations for confirmation. Escape cancels without writing.
+The interface does not offer overwrite: if the destination becomes occupied
+while confirmation is open, creation is refused.
+
+With **then run setup** checked, successful rendering opens **Setup** and
+prepares the environment, dependencies, Git and declared hooks, plus VS Code
+when selected. The setup reuses the confirmed template answers and displays
+its real steps and command journal. A failed render never starts setup; a
+failed setup leaves the created project in place so you can retry in **Setup**.
+The creation journal remains available in **Create**; `l` expands either view's
+journal.
+
 ## 🔧 Prerequisites
 
 - WOMM installed — see [Get started](../get-started.md).

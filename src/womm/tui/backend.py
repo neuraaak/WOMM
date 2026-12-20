@@ -30,14 +30,21 @@ from .._version import __version__
 from ..interfaces import (
     DepsInterface,
     DoctorInterface,
+    ProjectCreateInterface,
     ProjectDetectionInterface,
     ProjectSetupInterface,
 )
+from ..interfaces.project.create_interface import CREATION_STEPS
+from ..services.project.destination_guard import check_destination
 from ..shared.models.machine import MachineActions
 from ..shared.progress import ProgressSink
 from ..shared.results.dependency_results import DependencyCheckResult
 from ..shared.results.doctor_results import DoctorResult
-from ..shared.results.project_results import ProjectDetectionResult, ProjectSetupResult
+from ..shared.results.project_results import (
+    ProjectCreationResult,
+    ProjectDetectionResult,
+    ProjectSetupResult,
+)
 from .context_backend import ContextActions
 from .path_backend import PathActions
 
@@ -87,6 +94,33 @@ def load_template_questions(language: str) -> dict[str, Any]:
 
 
 @dataclass(frozen=True)
+class CreateRequest:
+    """The destination and scalar form answers frozen for confirmation."""
+
+    template: str
+    destination: Path
+    answers: tuple[tuple[str, object], ...] = ()
+    setup: bool = False
+
+
+def _validate_creation(request: CreateRequest) -> None:
+    check_destination(request.destination, force=False)
+
+
+def _create_project(
+    request: CreateRequest, progress: ProgressSink
+) -> ProjectCreationResult:
+    return ProjectCreateInterface().create_project(
+        request.template,
+        request.destination,
+        answers=dict(request.answers),
+        defaults=True,
+        setup=False,
+        progress=progress,
+    )
+
+
+@dataclass(frozen=True)
 class SetupRequest:
     """The exact destination and options confirmed before a setup."""
 
@@ -96,6 +130,7 @@ class SetupRequest:
     install_deps: bool = False
     setup_git_hooks: bool = False
     setup_vscode: bool = False
+    template_answers: tuple[tuple[str, object], ...] = ()
 
     @property
     def options(self) -> dict[str, bool]:
@@ -123,6 +158,7 @@ def _setup_project(request: SetupRequest, progress: ProgressSink) -> ProjectSetu
         install_deps=request.install_deps,
         setup_git_hooks=request.setup_git_hooks,
         setup_vscode=request.setup_vscode,
+        template_answers=dict(request.template_answers) or None,
     )
 
 
@@ -139,11 +175,13 @@ class Backend:
     setup_project: Callable[[SetupRequest, ProgressSink], ProjectSetupResult] = (
         _setup_project
     )
+    validate_creation: Callable[[CreateRequest], None] = _validate_creation
+    create_project: Callable[[CreateRequest, ProgressSink], ProjectCreationResult] = (
+        _create_project
+    )
     path_actions: MachineActions = field(default_factory=PathActions)
     context_actions: MachineActions = field(default_factory=ContextActions)
     cwd: Path = field(default_factory=Path.cwd)
-    # Seconds the demo steps last; 0 in tests.
-    demo_speed: float = 1.0
 
 
 # ///////////////////////////////////////////////////////////////
@@ -153,6 +191,8 @@ class Backend:
 __all__ = [
     "OFFICIAL_TEMPLATES_DIR",
     "Backend",
+    "CreateRequest",
+    "CREATION_STEPS",
     "SetupRequest",
     "load_template_questions",
 ]

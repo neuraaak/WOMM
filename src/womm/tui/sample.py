@@ -21,8 +21,12 @@ from ..shared.progress import LogStream, ProgressSink
 # Local imports
 from ..shared.results.dependency_results import DependencyCheckResult, DependencyProbe
 from ..shared.results.doctor_results import DoctorResult
-from ..shared.results.project_results import ProjectDetectionResult, ProjectSetupResult
-from .backend import Backend, SetupRequest
+from ..shared.results.project_results import (
+    ProjectCreationResult,
+    ProjectDetectionResult,
+    ProjectSetupResult,
+)
+from .backend import CREATION_STEPS, Backend, CreateRequest, SetupRequest
 from .sample_machine import SampleMachine
 
 # ///////////////////////////////////////////////////////////////
@@ -127,17 +131,30 @@ def sample_backend(demo_speed: float = 0.0) -> Backend:
             progress.finish(key)
         return ProjectSetupResult(success=True)
 
+    def create(request: CreateRequest, progress: ProgressSink) -> ProjectCreationResult:
+        progress.plan(CREATION_STEPS)
+        for key, _ in CREATION_STEPS:
+            progress.start(key)
+            time.sleep(demo_speed)
+            progress.finish(key)
+        return ProjectCreationResult(
+            success=True,
+            project_path=request.destination,
+            project_type=f"official/{request.template}",
+        )
+
     return Backend(
         version="5.11.0",
         diagnose=sample_doctor,
         check_dependencies=sample_dependencies,
         detect_project=sample_detection,
+        validate_creation=lambda _request: None,
+        create_project=create,
         plan_setup=sample_setup_plan,
         setup_project=setup,
         path_actions=SampleMachine(),
         context_actions=SampleMachine(context=True),
         cwd=Path(r"E:\dev\acme-api"),
-        demo_speed=demo_speed,
     )
 
 

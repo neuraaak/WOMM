@@ -44,6 +44,10 @@ class SetupView(View):
     def __init__(self, *args, **kwargs) -> None:
         super().__init__(*args, **kwargs)
         self._busy = False
+        self._creation_reserved = False
+        self._answers_path: Path | None = None
+        self._source_type = ""
+        self._template_answers: tuple[tuple[str, object], ...] = ()
         self._preview_revision = 0
         self._detect_revision = 0
         self._preview_request: SetupRequest | None = None
@@ -166,6 +170,69 @@ class SetupView(View):
         if error:
             panel.query_one(".summary", Label).update(Text(error, style="red"))
 
+    def reserve_for_creation(self) -> bool:
+        """Keep another setup from starting while a create awaits its result."""
+        if self._busy:
+            return False
+        self._creation_reserved = True
+        self._preview_revision += 1
+        self._detect_revision += 1
+        self._set_busy(True)
+        return True
+
+    def release_creation(self) -> None:
+        """Release a cancelled or unsuccessful creation's reservation."""
+        if self._creation_reserved:
+            self._creation_reserved = False
+            self._set_busy(False)
+
+    def start_created(self, request: SetupRequest) -> None:
+        """Run the setup already approved by the creation confirmation."""
+        if not self._creation_reserved:
+            return
+        self._creation_reserved = False
+        self._answers_path = request.path
+        self._source_type = request.project_type
+        self._template_answers = request.template_answers
+        with self.prevent(Input.Changed, Select.Changed, Checkbox.Changed):
+            self.query_one("#project-path", Input).value = str(request.path)
+            self.query_one("#language", Select).value = request.project_type.rsplit(
+                "/", 1
+            )[-1]
+            for key, value in (
+                ("virtual_env", request.virtual_env),
+                ("install_deps", request.install_deps),
+                ("git_hooks", request.setup_git_hooks),
+                ("vscode", request.setup_vscode),
+            ):
+                self.query_one(f"#{key}", Checkbox).value = value
+        self._prepare_created(request)
+
+    @work(thread=True, group="created-setup")
+    def _prepare_created(self, request: SetupRequest) -> None:
+        try:
+            steps = self.backend.plan_setup(request)
+        except Exception as error:
+            self.app.call_from_thread(self._created_plan_failed, str(error))
+            return
+        self.app.call_from_thread(self._run_created, request, steps)
+
+    def _created_plan_failed(self, error: str) -> None:
+        self._set_busy(False)
+        self.query_one(OperationPanel).query_one(".summary", Label).update(
+            Text(error, style="red")
+        )
+        self.notify(
+            error, severity="error", title="Project created; setup could not start"
+        )
+
+    def _run_created(self, request: SetupRequest, steps: list[tuple[str, str]]) -> None:
+        self._preview_request = request
+        self._preview_steps = steps
+        panel = self.query_one(OperationPanel)
+        panel.prepare_setup(steps)
+        panel.run_setup(request, self.backend.setup_project)
+
     def set_path(self, path: str) -> None:
         """Point the view at another project, as after a create."""
         if self._busy:
@@ -201,11 +268,19 @@ class SetupView(View):
 
     def _request(self) -> SetupRequest:
         language = str(self.query_one("#language", Select).value)
-        return SetupRequest(
-            path=Path(self.query_one("#project-path", Input).value or ".")
+        path = (
+            Path(self.query_one("#project-path", Input).value or ".")
             .expanduser()
-            .resolve(),
-            project_type=language,
+            .resolve()
+        )
+        original = (
+            path == self._answers_path
+            and language == self._source_type.rsplit("/", 1)[-1]
+        )
+        return SetupRequest(
+            path=path,
+            project_type=self._source_type if original else language,
+            template_answers=self._template_answers if original else (),
             virtual_env=language == "python"
             and self.query_one("#virtual_env", Checkbox).value,
             install_deps=self.query_one("#install_deps", Checkbox).value,
