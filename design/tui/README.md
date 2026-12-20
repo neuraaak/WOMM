@@ -1,11 +1,12 @@
 # WOMM interface in Textual + Rich — design
 
-> **Status:** prototype, not released. The code lives in `src/womm/tui/`,
-> behind the optional `tui` extra and a separate `womm-tui` entry point. The
-> Typer CLI is unchanged.
+> **Status:** in progress for WOMM 6.0.0, not released. `womm` alone opens
+> the interface (`src/womm/tui/`) in a terminal; the commands are unchanged.
+> Setup and create runs are still simulated.
 >
-> **Captures:** `design/tui/screens/`, rendered from the running prototype
-> by `design/tui/capture.py` with a fixed sample backend.
+> **Mockup:** https://claude.ai/artifact/42rWUJVMTZxohMqY72pGvN (the target
+> layout, 120×36). **Captures:** `design/tui/screens/`, rendered from the
+> running app by `design/tui/capture.py` with a fixed sample backend.
 
 ---
 
@@ -41,8 +42,8 @@ not a rewrite of the rendering, but an application shell around it.
 
 ```text
             ┌──────────┐         ┌──────────┐
-            │   cli    │         │   tui    │   two entry points, siblings
-            │ (Typer)  │         │(Textual) │   (import-linter: "cli | tui")
+            │   cli    │ ──────▶ │   tui    │   `womm` alone opens the tui
+            │ (Typer)  │         │(Textual) │   (import-linter: cli > tui)
             └────┬─────┘         └────┬─────┘
                  │ commands           │ Backend (replaceable seam)
                  ▼                    ▼
@@ -53,9 +54,11 @@ not a rewrite of the rendering, but an application shell around it.
                        services ...
 ```
 
-- `womm` stays the scriptable CLI: CI, pipes, no TTY. Nothing changes there.
-- `womm-tui` is a second entry point over the **same interfaces**. It never
-  imports `cli` or `commands`.
+- `womm <command>` stays the scriptable CLI: CI, pipes, no TTY.
+- `womm` alone opens the interface when stdin and stdout are a terminal and
+  neither `CI` nor `WOMM_NO_TUI` is set; otherwise it prints the welcome
+  screen as before. The interface works over the **same interfaces** and
+  never imports `commands`.
 - The views reach WOMM only through `Backend` (`src/womm/tui/backend.py`):
   the default calls the real interfaces, `sample_backend()` answers the same
   on every machine for tests and captures.
@@ -156,33 +159,35 @@ CLI as much as the TUI:
 ezplog keeps the file logging; the console rendering moves to the shared
 Rich renderables.
 
-## 7. Decisions for you
+## 7. Decisions (2026-12-20)
 
-1. **Entry point.** Keep `womm-tui`, or make `womm` alone open the interface
-   when it runs in a terminal (and keep today's banner otherwise)?
-2. **Dependency.** Textual as an optional extra (prototype choice: no cost
-   for CLI-only users) or a core dependency once the interface ships?
-   Measured here: importing the app takes about 0.3 s against 0.15 s for
-   `womm -h`.
-3. **InquirerPy.** Replace the `-I` prompts of the CLI by the Textual forms
-   (closes the dependency on an unmaintained library), or keep both?
-4. **Order of the next views.** PATH and context menu write to the machine
-   and carry the data-loss risk (#43, #44): build them after their service
-   tests, with a before/after diff and the modal confirmation.
+1. **Entry point.** `womm` alone opens the interface in the terminal. A
+   browser mode (`textual serve` or another way) is to be decided.
+2. **Dependency.** Textual and textual-autocomplete are core dependencies;
+   the CLI migration ships as **6.0.0**.
+3. **InquirerPy** is replaced by native Textual forms, with completion from
+   textual-autocomplete.
+4. **Order of the views** as planned: PATH and context menu after the tests
+   of their services.
+5. **Compact layout** for a native 120×36 console: one status line, a narrow
+   sidebar with keys 1-8, dense cards, the footer for key hints. Direct
+   commands render inline in the shell (Textual inline mode), `--plain` for
+   pipes and CI.
 
 ## 8. Suggested plan
 
-1. **Now:** prototype (this branch). Collect feedback on the captures.
+1. **Done:** interface shell, compact layout, overview, doctor, deps,
+   create form with path completion, setup plan and log (simulated runs).
 2. Progress protocol in `SetupInterface` and the create flow; the CLI moves
    to the shared `StepList` renderable.
 3. Real setup and create in the TUI; activity panel showing the kept log
    records.
 4. Templates view with the `setup --update` diff preview.
 5. PATH and context-menu views (Windows), after #43 and #44.
-6. Decide the entry point and the dependency, then document the interface
-   in the user docs.
+6. Inline rendering of the direct commands and `--plain`; drop InquirerPy.
+7. Bump to 6.0.0 and document the interface in the user docs.
 
-## 9. Limits of the prototype
+## 9. Current limits
 
 - Setup and create are **simulated**: no project is touched.
 - The JavaScript template form is generated but not reviewed screen by
@@ -193,7 +198,7 @@ Rich renderables.
 ## Running it
 
 ```bash
-uv sync --extra tui
-uv run womm-tui                              # the interface, real data
-uv run --extra tui python design/tui/capture.py   # refresh the captures
+uv sync
+uv run womm                              # the interface, real data
+uv run python design/tui/capture.py      # refresh the captures
 ```

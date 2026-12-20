@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Render the screens of the Textual prototype to SVG for the design page.
+"""Render the screens of the interface to SVG for the design page.
 
-Run from the repository root, with the ``tui`` extra installed:
+Run from the repository root:
 
-    uv run --extra tui python design/tui/capture.py
+    uv run python design/tui/capture.py
 
 The captures use the sample backend, so they look the same on every
 machine; only spinner frames and timings can differ between two runs.
@@ -28,6 +28,8 @@ SIZE = (120, 36)
 async def capture() -> None:
     """Drive the application and save one SVG per screen."""
     SCREENS.mkdir(exist_ok=True)
+    for old in SCREENS.glob("*.svg"):
+        old.unlink()
     app = WommApp(sample_backend())
 
     def save(name: str) -> None:
@@ -35,13 +37,16 @@ async def capture() -> None:
         print(f"design/tui/screens/{name}.svg")
 
     async with app.run_test(size=SIZE) as pilot:
-        await pilot.pause(0.5)
+        await app.workers.wait_for_complete()
+        await pilot.pause(0.3)
         save("01-home")
 
-        app.show("create")
+        await pilot.press("2")
         await pilot.pause(0.3)
         app.query_one("#q-project_name", Input).value = "acme-api"
         app.query_one("#q-author_name", Input).value = "Florian"
+        destination = app.query_one("#destination", Input)
+        destination.value = "E:\\dev\\acme-api"
         await pilot.pause(0.2)
         save("02-create")
         app.action_run_view()
@@ -49,21 +54,24 @@ async def capture() -> None:
         save("03-create-confirm")
         await pilot.press("escape")
 
-        app.show("setup")
+        await pilot.press("3")
+        await app.workers.wait_for_complete()
         await pilot.pause(0.3)
         save("04-setup")
 
         # Mid-run state, set by hand so the capture is stable.
         panel = app.query_one("#setup OperationPanel", OperationPanel)
         steps = panel.query_one(StepList)
-        timings = {"detect": 0.6, "venv": 1.2}
+        timings = {"detect": 0.4, "venv": 1.1}
+        log = panel.query_one("RichLog")
+        log.clear()  # type: ignore[attr-defined]
         for key, detail in (
             ("detect", "python project"),
             ("venv", ".venv (CPython 3.13)"),
         ):
             steps.start(key)
             steps.finish(key, StepState.DONE, detail)
-            steps.steps[[s.key for s in steps.steps].index(key)].elapsed = timings[key]
+            next(s for s in steps.steps if s.key == key).elapsed = timings[key]
         steps.start("deps", "uv sync --all-groups")
         for line in (
             "$ inspect .",
@@ -80,30 +88,33 @@ async def capture() -> None:
         save("05-setup-running")
 
         app.action_run_view()
-        await pilot.pause(1.0)
+        await app.workers.wait_for_complete()
+        await pilot.pause(0.3)
         for step, seconds in zip(
-            steps.steps, (0.6, 1.2, 2.4, 1.0, 0.5, 0.7), strict=False
+            steps.steps, (0.4, 1.1, 2.6, 0.9, 0.5, 0.9), strict=False
         ):
             step.elapsed = seconds if step.state is not StepState.SKIPPED else None
         steps.refresh()
         await pilot.pause(0.2)
         save("06-setup-done")
 
-        app.show("doctor")
-        await pilot.pause(0.5)
+        await pilot.press("5")
+        await app.workers.wait_for_complete()
+        await pilot.pause(0.3)
         save("07-doctor")
 
-        app.show("deps")
-        await pilot.pause(0.5)
+        await pilot.press("6")
+        await app.workers.wait_for_complete()
+        await pilot.pause(0.3)
         save("08-deps")
 
-        app.show("path")
+        await pilot.press("7")
         await pilot.pause(0.3)
         save("09-planned-path")
 
         await pilot.press("ctrl+p")
         await pilot.pause(0.3)
-        await pilot.press(*"setup")
+        await pilot.press(*"set")
         await pilot.pause(0.5)
         save("10-command-palette")
 
