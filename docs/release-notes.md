@@ -3,6 +3,28 @@
 What changed for you, newest version first. The full technical history, commit
 by commit, is in the [changelog](changelog.md).
 
+## 5.10.0 — 2026-12-20
+
+### Added
+
+- Tooling-update previews show unified text diffs before confirmation, including
+  configuration, lockfile and history changes (#39).
+
+### Changed
+
+- Failed tooling updates report the backup location and the package-manager
+  command to reinstall from restored files, including projects without an
+  original lockfile (#39).
+- Document one supported target minor per managed tool and the requirement for
+  reviewed migrations between minors (#40).
+- Clarify pip's lack of a persistent full dependency lock and recommend uv for
+  repeatable dependency versions (#41).
+
+### Tests
+
+- Cover the interactive VS Code setup question for both answers and both prompt
+  backends; verify resulting files through the actual CLI (#33).
+
 ## 5.9.0 — 2026-12-20
 
 ### Fixed
