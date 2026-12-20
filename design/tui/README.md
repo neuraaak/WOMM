@@ -159,6 +159,18 @@ CLI as much as the TUI:
 ezplog keeps the file logging; the console rendering moves to the shared
 Rich renderables.
 
+**State.** `womm.shared.progress.ProgressSink` has `plan`, `start` and
+`finish(key, outcome, detail)` with outcomes `ok`, `warning`, `failed`,
+`skipped`. `ProjectSetupInterface.setup_project(progress=...)` reports every
+step. The rows are `womm.ui.common.steps.StepBoard`, a plain Rich
+renderable that both the TUI `StepList` widget and the CLI draw.
+`womm setup python|javascript` draws it inline with Rich Live
+(`womm.ui.common.inline_progress`), the final rows stay in the scrollback,
+then one summary line. `--plain`, a pipe, a dumb terminal or `CI` give
+numbered plain lines, no colour. Textual's own inline mode is not used: it
+does not run on Windows (`App.run(inline=True)` falls back to full screen
+there). `StepLog` (command output under a step) is not emitted yet.
+
 ## 7. Decisions (2026-12-20)
 
 1. **Entry point.** `womm` alone opens the interface in the terminal. A
@@ -171,20 +183,20 @@ Rich renderables.
    of their services.
 5. **Compact layout** for a native 120×36 console: one status line, a narrow
    sidebar with keys 1-8, dense cards, the footer for key hints. Direct
-   commands render inline in the shell (Textual inline mode), `--plain` for
-   pipes and CI.
+   commands render inline in the shell (Rich Live, since Textual inline
+   does not run on Windows), `--plain` for pipes and CI.
 
 ## 8. Suggested plan
 
 1. **Done:** interface shell, compact layout, overview, doctor, deps,
    create form with path completion, setup plan and log (simulated runs).
-2. Progress protocol in `SetupInterface` and the create flow; the CLI moves
-   to the shared `StepList` renderable.
+2. Progress protocol: **done for setup** (CLI inline + `--plain`); create
+   flow, doctor and deps still to move.
 3. Real setup and create in the TUI; activity panel showing the kept log
    records.
 4. Templates view with the `setup --update` diff preview.
 5. PATH and context-menu views (Windows), after #43 and #44.
-6. Inline rendering of the direct commands and `--plain`; drop InquirerPy.
+6. Inline rendering of the other direct commands; drop InquirerPy.
 7. Bump to 6.0.0 and document the interface in the user docs.
 
 ## 9. Current limits

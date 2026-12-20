@@ -28,6 +28,15 @@ import typer
 if TYPE_CHECKING:
     from ...interfaces import ProjectManagerInterface
 
+# Steps are drawn inline in a terminal; --plain prints one line per step.
+PlainOption = Annotated[
+    bool,
+    typer.Option(
+        "--plain",
+        help="Print one plain line per step (automatic in a pipe or in CI)",
+    ),
+]
+
 # ///////////////////////////////////////////////////////////////
 # COMMAND GROUPS
 # ///////////////////////////////////////////////////////////////
@@ -264,6 +273,7 @@ def setup_python(
             help="Write the VS Code settings and recommended extensions",
         ),
     ] = False,
+    plain: PlainOption = False,
     verbose: Annotated[
         bool,
         typer.Option("-v", "--verbose", help="Enable verbose output (DEBUG level)"),
@@ -289,7 +299,9 @@ def setup_python(
     try:
         # Interactive mode
         if interactive:
-            success = _run_interactive_setup(project_manager, "python", project_path)
+            success = _run_interactive_setup(
+                project_manager, "python", project_path, plain=plain
+            )
             if not success:
                 sys.exit(1)
             return
@@ -301,7 +313,9 @@ def setup_python(
             "setup_git_hooks": setup_git_hooks,
             "setup_vscode": setup_vscode,
         }
-        success = _run_direct_setup(project_manager, "python", project_path, options)
+        success = _run_direct_setup(
+            project_manager, "python", project_path, options, plain=plain
+        )
         if not success:
             sys.exit(1)
         return
@@ -359,6 +373,7 @@ def setup_javascript(
             help="Write the VS Code settings and recommended extensions",
         ),
     ] = False,
+    plain: PlainOption = False,
     verbose: Annotated[
         bool,
         typer.Option("-v", "--verbose", help="Enable verbose output (DEBUG level)"),
@@ -405,7 +420,7 @@ def setup_javascript(
         # Interactive mode
         if interactive:
             success = _run_interactive_setup(
-                project_manager, project_type_value, project_path
+                project_manager, project_type_value, project_path, plain=plain
             )
             if not success:
                 sys.exit(1)
@@ -418,7 +433,7 @@ def setup_javascript(
             "setup_vscode": setup_vscode,
         }
         success = _run_direct_setup(
-            project_manager, project_type_value, project_path, options
+            project_manager, project_type_value, project_path, options, plain=plain
         )
         if not success:
             sys.exit(1)
@@ -435,7 +450,11 @@ def setup_javascript(
 
 
 def _run_interactive_setup(
-    project_manager: ProjectManagerInterface, project_type: str, project_path: Path
+    project_manager: ProjectManagerInterface,
+    project_type: str,
+    project_path: Path,
+    *,
+    plain: bool = False,
 ) -> bool:
     """Run interactive project setup."""
     from ...ui.common import ezprinter
@@ -455,7 +474,9 @@ def _run_interactive_setup(
         ezprinter.error("Invalid options returned by wizard")
         return False
 
-    return _setup_and_report(project_manager, project_type, project_path, options)
+    return _setup_and_report(
+        project_manager, project_type, project_path, options, plain=plain
+    )
 
 
 # ///////////////////////////////////////////////////////////////
@@ -468,9 +489,13 @@ def _run_direct_setup(
     project_type: str,
     project_path: Path,
     options: dict[str, Any] | None = None,
+    *,
+    plain: bool = False,
 ) -> bool:
     """Run direct project setup."""
-    return _setup_and_report(project_manager, project_type, project_path, options or {})
+    return _setup_and_report(
+        project_manager, project_type, project_path, options or {}, plain=plain
+    )
 
 
 def _setup_and_report(
@@ -478,11 +503,18 @@ def _setup_and_report(
     project_type: str,
     project_path: Path,
     options: dict[str, Any],
+    *,
+    plain: bool = False,
 ) -> bool:
-    """Run the requested setup steps, or point to their flags when none is."""
+    """Run the requested setup steps, or point to their flags when none is.
+
+    The steps are drawn inline while they run (plain lines with ``plain``,
+    in a pipe or in CI), then one line says how the setup ended.
+    """
     from ...services.project.setup_profile_resolver import resolve_setup_profile
-    from ...ui.common import ezprinter
-    from ...ui.project import print_project_setup_result, print_setup_steps_hint
+    from ...ui.common import ezconsole, ezprinter
+    from ...ui.common.inline_progress import open_progress
+    from ...ui.project import print_setup_steps_hint
 
     def _coerce_bool(value: object) -> bool:
         if isinstance(value, str):
@@ -494,17 +526,37 @@ def _setup_and_report(
         for name in ("virtual_env", "install_deps", "setup_git_hooks", "setup_vscode")
     }
 
-    # With no step, setup_project only checks the project: nothing is written.
-    result = project_manager.setup_project(
-        project_type=project_type, project_path=project_path, **steps
-    )
+    if not any(steps.values()):
+        # With no step, setup_project only checks the project: nothing is written.
+        result = project_manager.setup_project(
+            project_type=project_type, project_path=project_path, **steps
+        )
+    else:
+        progress = open_progress(
+            f"Setup {project_type} project",
+            str(project_path.resolve()),
+            plain=plain,
+            console=ezconsole,
+        )
+        with progress:
+            result = project_manager.setup_project(
+                project_type=project_type,
+                project_path=project_path,
+                progress=progress,
+                **steps,
+            )
+        if result.success:
+            message = f"{project_type} project set up"
+            if result.warnings:
+                message = f"{project_type} project set up with problems"
+            progress.done(message)
+            for warning in result.warnings or []:
+                ezprinter.warning(warning)
 
     if not result.success:
         ezprinter.error(f"Failed to configure {project_type} project: {result.error}")
         return False
-    if any(steps.values()):
-        print_project_setup_result(result)
-    else:
+    if not any(steps.values()):
         profile = resolve_setup_profile(project_type)
         language = profile.language if profile else "javascript"
         print_setup_steps_hint(language, project_path)

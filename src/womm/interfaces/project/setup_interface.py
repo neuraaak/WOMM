@@ -44,6 +44,7 @@ from ...services.project.setup_profile_resolver import (
     SetupProfile,
     resolve_setup_profile,
 )
+from ...shared.progress import NULL_PROGRESS, ProgressSink
 from ...shared.results import ProjectSetupResult
 from ...utils.project import (
     copy_asset_file,
@@ -89,6 +90,7 @@ class ProjectSetupInterface:
         setup_git_hooks: bool = False,
         setup_vscode: bool = False,
         template_answers: Mapping[str, object] | None = None,
+        progress: ProgressSink | None = None,
         **kwargs,  # noqa: ARG002
     ) -> ProjectSetupResult:
         """Set up an existing project with development tools and configuration.
@@ -102,11 +104,13 @@ class ProjectSetupInterface:
             setup_vscode: Whether to write the VS Code configuration
             template_answers: Answers from a preceding Copier render, used only
                 to preserve its variant in generated editor configuration.
+            progress: Optional sink told of every step as it starts and ends.
             **kwargs: Additional project-specific options
 
         Returns:
             ProjectSetupResult: Result containing setup information
         """
+        progress = progress or NULL_PROGRESS
         try:
             # Validate project path
             validate_project_path(project_path, must_exist=True, require_empty=False)
@@ -151,8 +155,27 @@ class ProjectSetupInterface:
                     ),
                 )
 
+            use_uv = profile.language == "python" and uses_uv(project_path)
+            progress.plan(
+                self._setup_plan(
+                    project_path,
+                    profile,
+                    use_uv=use_uv,
+                    virtual_env=virtual_env,
+                    install_deps=install_deps,
+                    setup_git_hooks=setup_git_hooks,
+                    setup_vscode=setup_vscode,
+                )
+            )
+
             # Check dependencies
+            progress.start("check")
             deps_error = self._check_dependencies(profile)
+            progress.finish(
+                "check",
+                "failed" if deps_error else "ok",
+                deps_error or project_type,
+            )
             if deps_error:
                 return ProjectSetupResult(
                     success=False,
@@ -167,6 +190,7 @@ class ProjectSetupInterface:
 
             # Copy VSCode configuration
             if setup_vscode:
+                progress.start("vscode")
                 try:
                     self._copy_vscode_config(
                         project_path,
@@ -174,9 +198,11 @@ class ProjectSetupInterface:
                         template_answers=template_answers,
                     )
                     tools_configured.append("vscode")
+                    progress.finish("vscode", "ok", ".vscode/")
                 except Exception as e:
                     logger.warning(f"Failed to copy VSCode config: {e}")
                     warnings.append(f"VSCode configuration skipped: {e}")
+                    progress.finish("vscode", "failed", str(e))
 
             # Set up project based on language family
             if profile.language == "python":
@@ -185,7 +211,8 @@ class ProjectSetupInterface:
                     virtual_env=virtual_env,
                     install_deps=install_deps,
                     setup_git_hooks=setup_git_hooks,
-                    use_uv=uses_uv(project_path),
+                    use_uv=use_uv,
+                    progress=progress,
                 )
             else:
                 result = self._setup_javascript_project(
@@ -193,6 +220,7 @@ class ProjectSetupInterface:
                     profile.language,
                     install_deps=install_deps,
                     setup_git_hooks=setup_git_hooks,
+                    progress=progress,
                 )
             files_modified.extend(result.get("files_modified", []))
             tools_configured.extend(result.get("tools_configured", []))
@@ -241,6 +269,7 @@ class ProjectSetupInterface:
         install_deps: bool = False,
         setup_git_hooks: bool = False,
         use_uv: bool = False,
+        progress: ProgressSink = NULL_PROGRESS,
     ) -> dict[str, list[str]]:
         """Set up Python project.
 
@@ -250,6 +279,7 @@ class ProjectSetupInterface:
             install_deps: Whether to install dependencies, dev ones included
             setup_git_hooks: Whether to initialize Git and install pre-commit hooks
             use_uv: Whether uv manages the project's environment instead of pip
+            progress: Sink told of every step as it starts and ends
 
         Returns:
             dict: Metadata about setup with 'files_modified', 'tools_configured', 'warnings'
@@ -261,6 +291,7 @@ class ProjectSetupInterface:
         # uv creates the environment and installs it in one run, so it
         # replaces both pip steps below.
         if use_uv and (virtual_env or install_deps):
+            progress.start("env", "uv sync" if install_deps else "uv venv")
             try:
                 uv_result = self._python_service.setup_uv_environment(
                     project_path, install_deps
@@ -269,62 +300,81 @@ class ProjectSetupInterface:
                     tools_configured.append("venv")
                     if install_deps:
                         tools_configured.append("dependencies")
+                    progress.finish("env")
                 else:
                     warnings.append("uv environment setup failed")
+                    progress.finish("env", "failed", "uv environment setup failed")
             except Exception as e:
                 logger.warning(f"Failed to set up the uv environment: {e}")
                 warnings.append(f"uv environment setup skipped: {e}")
+                progress.finish("env", "failed", str(e))
             virtual_env = install_deps = False
 
         # Setup virtual environment
         if virtual_env:
+            progress.start("venv")
             try:
                 venv_result = self._python_service.setup_virtual_environment(
                     project_path
                 )
                 if venv_result.success:
                     tools_configured.append("venv")
+                    progress.finish("venv")
                 else:
                     warnings.append("Virtual environment setup failed")
+                    progress.finish("venv", "failed", "setup failed")
             except Exception as e:
                 logger.warning(f"Failed to setup venv: {e}")
                 warnings.append(f"Virtual environment setup skipped: {e}")
+                progress.finish("venv", "failed", str(e))
 
         if install_deps:
+            progress.start("deps")
             try:
                 deps_result = self._python_service.install_dev_dependencies(
                     project_path
                 )
                 if deps_result.success:
                     tools_configured.append("dependencies")
+                    progress.finish("deps")
                 else:
                     warnings.append("Dependency installation failed")
+                    progress.finish("deps", "failed", "installation failed")
             except Exception as e:
                 logger.warning(f"Failed to install dependencies: {e}")
                 warnings.append(f"Dependency installation skipped: {e}")
+                progress.finish("deps", "failed", str(e))
 
         # Initialize Git, then install the pre-commit hooks the project declares
         if setup_git_hooks:
+            progress.start("git")
             try:
                 git_result = self._python_service.setup_git_repository(project_path)
                 if git_result.success:
                     tools_configured.append("git")
+                    progress.finish("git")
                 else:
                     warnings.append("Git repository setup failed")
+                    progress.finish("git", "failed", "setup failed")
             except Exception as e:
                 logger.warning(f"Failed to setup git repository: {e}")
                 warnings.append(f"Git repository setup skipped: {e}")
+                progress.finish("git", "failed", str(e))
 
             if (project_path / ".pre-commit-config.yaml").is_file():
+                progress.start("hooks")
                 try:
                     hooks_result = self._python_service.install_git_hooks(project_path)
                     if hooks_result.success:
                         tools_configured.append("git_hooks")
+                        progress.finish("hooks")
                     else:
                         warnings.append(f"{hooks_result.message}: {hooks_result.error}")
+                        progress.finish("hooks", "failed", str(hooks_result.message))
                 except Exception as e:
                     logger.warning(f"Failed to install git hooks: {e}")
                     warnings.append(f"Git hooks setup skipped: {e}")
+                    progress.finish("hooks", "failed", str(e))
 
         return {
             "files_modified": files_modified,
@@ -338,6 +388,7 @@ class ProjectSetupInterface:
         project_type: str,
         install_deps: bool = False,
         setup_git_hooks: bool = False,
+        progress: ProgressSink = NULL_PROGRESS,
     ) -> dict[str, list[str]]:
         """Set up JavaScript project.
 
@@ -346,6 +397,7 @@ class ProjectSetupInterface:
             project_type: Type of JavaScript project (node, react, vue)
             install_deps: Whether to install dependencies, devDependencies included
             setup_git_hooks: Whether to initialize the Git repository
+            progress: Sink told of every step as it starts and ends
 
         Returns:
             dict: Metadata about setup with 'files_modified', 'tools_configured', 'warnings'
@@ -356,35 +408,75 @@ class ProjectSetupInterface:
 
         # Install dependencies
         if install_deps:
+            progress.start("deps")
             try:
                 deps_result = self._javascript_service.install_dependencies(
                     project_path, project_type
                 )
                 if deps_result.success:
                     tools_configured.append("dependencies")
+                    progress.finish("deps")
                 else:
                     warnings.append("Dependency installation failed")
+                    progress.finish("deps", "failed", "installation failed")
             except Exception as e:
                 logger.warning(f"Failed to install dependencies: {e}")
                 warnings.append(f"Dependency installation skipped: {e}")
+                progress.finish("deps", "failed", str(e))
 
         # Same contract as Python: the flag initializes the Git repository.
         if setup_git_hooks:
+            progress.start("git")
             try:
                 git_result = self._javascript_service.setup_git_repository(project_path)
                 if git_result.success:
                     tools_configured.append("git")
+                    progress.finish("git")
                 else:
                     warnings.append("Git repository setup failed")
+                    progress.finish("git", "failed", "setup failed")
             except Exception as e:
                 logger.warning(f"Failed to setup git repository: {e}")
                 warnings.append(f"Git repository setup skipped: {e}")
+                progress.finish("git", "failed", str(e))
 
         return {
             "files_modified": files_modified,
             "tools_configured": tools_configured,
             "warnings": warnings,
         }
+
+    @staticmethod
+    def _setup_plan(
+        project_path: Path,
+        profile: SetupProfile,
+        *,
+        use_uv: bool,
+        virtual_env: bool,
+        install_deps: bool,
+        setup_git_hooks: bool,
+        setup_vscode: bool,
+    ) -> list[tuple[str, str]]:
+        """List the ``(key, label)`` steps a setup will run, in order."""
+        runtime = "Python" if profile.language == "python" else "Node.js"
+        steps = [("check", f"Check {runtime}")]
+        if setup_vscode:
+            steps.append(("vscode", "VS Code settings"))
+        if use_uv and (virtual_env or install_deps):
+            steps.append(("env", "uv environment"))
+        else:
+            if virtual_env and profile.language == "python":
+                steps.append(("venv", "Virtual environment"))
+            if install_deps:
+                steps.append(("deps", "Dependencies"))
+        if setup_git_hooks:
+            steps.append(("git", "Git repository"))
+            if (
+                profile.language == "python"
+                and (project_path / ".pre-commit-config.yaml").is_file()
+            ):
+                steps.append(("hooks", "Pre-commit hooks"))
+        return steps
 
     def _copy_vscode_config(
         self,

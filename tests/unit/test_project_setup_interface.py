@@ -559,3 +559,56 @@ def test_vscode_config_survives_a_folder_name_the_template_refuses(
     ProjectSetupInterface()._copy_vscode_config(project, profile)
 
     assert (project / ".vscode" / "settings.json").is_file()
+
+
+class _RecordingProgress:
+    """Progress sink that keeps every call, in order."""
+
+    def __init__(self) -> None:
+        self.calls: list[tuple[object, ...]] = []
+
+    def plan(self, steps) -> None:
+        self.calls.append(("plan", [key for key, _label in steps]))
+
+    def start(self, key: str, detail: str = "") -> None:
+        self.calls.append(("start", key))
+
+    def finish(self, key: str, outcome: str = "ok", detail: str = "") -> None:
+        self.calls.append(("finish", key, outcome))
+
+
+def test_setup_project_reports_every_step_to_the_progress_sink(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    interface = ProjectSetupInterface()
+    monkeypatch.setattr(interface, "_check_dependencies", lambda _type: "")
+    monkeypatch.setattr(
+        interface._python_service,
+        "setup_virtual_environment",
+        lambda _path: SimpleNamespace(success=True),
+    )
+    monkeypatch.setattr(
+        interface._python_service,
+        "setup_git_repository",
+        lambda _path: SimpleNamespace(success=False),
+    )
+    progress = _RecordingProgress()
+
+    result = interface.setup_project(
+        tmp_path,
+        project_type="python",
+        virtual_env=True,
+        setup_git_hooks=True,
+        progress=progress,
+    )
+
+    assert result.success
+    assert progress.calls == [
+        ("plan", ["check", "venv", "git"]),
+        ("start", "check"),
+        ("finish", "check", "ok"),
+        ("start", "venv"),
+        ("finish", "venv", "ok"),
+        ("start", "git"),
+        ("finish", "git", "failed"),
+    ]

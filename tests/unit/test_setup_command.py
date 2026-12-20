@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from typer.core import TyperCommand, TyperGroup, TyperOption
@@ -18,7 +19,14 @@ from womm.ui.project.setup import setup_completion_summaries
 from womm.ui.project.setup.setup_completion_summaries import SETUP_STEP_FLAGS
 
 # Options that select no setup step.
-NON_STEP_OPTIONS = {"project_path", "interactive", "verbose", "help", "project_type"}
+NON_STEP_OPTIONS = {
+    "project_path",
+    "interactive",
+    "verbose",
+    "help",
+    "project_type",
+    "plain",
+}
 
 
 def _python_project(path: Path) -> Path:
@@ -73,9 +81,7 @@ def test_setup_without_flags_writes_nothing_and_shows_the_flags(
         assert flag in hint
 
 
-def test_setup_vscode_flag_writes_the_vscode_configuration(
-    tmp_path: Path, printed: list[str]
-) -> None:
+def test_setup_vscode_flag_writes_the_vscode_configuration(tmp_path: Path) -> None:
     project = _python_project(tmp_path)
 
     result = CliRunner().invoke(
@@ -84,7 +90,30 @@ def test_setup_vscode_flag_writes_the_vscode_configuration(
 
     assert result.exit_code == 0, result.output
     assert (project / ".vscode" / "settings.json").is_file()
-    assert "VS Code configuration written" in "\n".join(printed)
+    # Outside a terminal, every step is one plain line.
+    assert re.search(r"\[2/2\] VS Code settings \.+ ok", result.output)
+    assert "ok: python project set up" in result.output
+
+
+def test_setup_plain_lines_report_a_failed_step(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from womm.services import PythonEnvironmentService
+
+    project = _python_project(tmp_path)
+    monkeypatch.setattr(
+        PythonEnvironmentService,
+        "setup_git_repository",
+        lambda _self, _path: SimpleNamespace(success=False),
+    )
+
+    result = CliRunner().invoke(
+        womm, ["setup", "python", "-p", str(project), "--setup-git-hooks", "--plain"]
+    )
+
+    assert result.exit_code == 0, result.output
+    assert re.search(r"\[2/2\] Git repository \.+ failed  setup failed", result.output)
+    assert "failed: python project set up with problems" in result.output
 
 
 def test_every_command_accepts_short_help() -> None:
