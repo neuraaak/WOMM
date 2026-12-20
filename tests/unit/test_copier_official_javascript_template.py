@@ -399,7 +399,7 @@ def test_biome_is_used_for_non_vue_frameworks(tmp_path: Path, framework: str):
     assert manifest["scripts"]["format"] == "biome format --write ."
 
 
-@pytest.mark.slow
+@pytest.mark.e2e
 @pytest.mark.skipif(shutil.which("npx") is None, reason="npx is not installed")
 @pytest.mark.parametrize("typescript", [False, True])
 @pytest.mark.parametrize("framework", ["none", "react"])
@@ -432,7 +432,7 @@ def test_biome_accepts_the_rendered_project(
     assert result.returncode == 0, result.stdout + result.stderr
 
 
-@pytest.mark.slow
+@pytest.mark.e2e
 @pytest.mark.skipif(shutil.which("npx") is None, reason="npx is not installed")
 @pytest.mark.parametrize("typescript", [False, True])
 def test_prettier_accepts_the_rendered_vue_project(tmp_path: Path, typescript: bool):

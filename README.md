@@ -1,15 +1,15 @@
 # 🛠️ Works On My Machine (WOMM)
 
-[![PyPI version](https://img.shields.io/pypi/v/womm-cli?style=flat&logo=pypi&logoColor=white)](https://pypi.org/project/womm-cli/)
-[![Python versions](https://img.shields.io/pypi/pyversions/womm-cli?style=flat&logo=python&logoColor=white)](https://pypi.org/project/womm-cli/)
-[![PyPI status](https://img.shields.io/pypi/status/womm-cli?style=flat&logo=pypi&logoColor=white)](https://pypi.org/project/womm-cli/)
-[![CI](https://img.shields.io/github/actions/workflow/status/neuraaak/WOMM/01-ci.yml?style=flat&label=ci&logo=githubactions&logoColor=white)](https://github.com/neuraaak/WOMM/actions/workflows/01-ci.yml)
-[![Docs](https://img.shields.io/badge/docs-GitHub%20Pages-blue?style=flat&logo=materialformkdocs&logoColor=white)](https://neuraaak.github.io/WOMM/)
-[![License](https://img.shields.io/badge/license-MIT-green?style=flat&logo=github&logoColor=white)](https://github.com/neuraaak/WOMM/blob/main/LICENSE)
-[![packaging](https://img.shields.io/badge/packaging-uv-DE5FE9?style=flat&logo=uv&logoColor=white)](https://docs.astral.sh/uv/)
-[![lint](https://img.shields.io/badge/lint-ruff-D7FF64?style=flat&logo=ruff&logoColor=white)](https://docs.astral.sh/ruff/)
-[![types](https://img.shields.io/badge/types-ty-261230?style=flat&logo=astral&logoColor=white)](https://github.com/astral-sh/ty)
-[![tests](https://img.shields.io/badge/tests-pytest-0A9EDC?style=flat&logo=pytest&logoColor=white)](https://docs.pytest.org/)
+[![PyPI version](https://img.shields.io/pypi/v/womm-cli?style=flat&logo=pypi&logoColor=white&cacheSeconds=900)](https://pypi.org/project/womm-cli/)
+[![Python versions](https://img.shields.io/pypi/pyversions/womm-cli?style=flat&logo=python&logoColor=white&cacheSeconds=900)](https://pypi.org/project/womm-cli/)
+[![PyPI status](https://img.shields.io/pypi/status/womm-cli?style=flat&logo=pypi&logoColor=white&cacheSeconds=900)](https://pypi.org/project/womm-cli/)
+[![CI](https://img.shields.io/github/actions/workflow/status/neuraaak/WOMM/01-ci.yml?style=flat&label=ci&logo=githubactions&logoColor=white&cacheSeconds=900)](https://github.com/neuraaak/WOMM/actions/workflows/01-ci.yml)
+[![Docs](https://img.shields.io/badge/docs-GitHub%20Pages-blue?style=flat&logo=materialformkdocs&logoColor=white&cacheSeconds=900)](https://neuraaak.github.io/WOMM/)
+[![License](https://img.shields.io/badge/license-MIT-green?style=flat&logo=github&logoColor=white&cacheSeconds=900)](https://github.com/neuraaak/WOMM/blob/main/LICENSE)
+[![packaging](https://img.shields.io/badge/packaging-uv-DE5FE9?style=flat&logo=uv&logoColor=white&cacheSeconds=900)](https://docs.astral.sh/uv/)
+[![lint](https://img.shields.io/badge/lint-ruff-D7FF64?style=flat&logo=ruff&logoColor=white&cacheSeconds=900)](https://docs.astral.sh/ruff/)
+[![types](https://img.shields.io/badge/types-ty-261230?style=flat&logo=astral&logoColor=white&cacheSeconds=900)](https://github.com/astral-sh/ty)
+[![tests](https://img.shields.io/badge/tests-pytest-0A9EDC?style=flat&logo=pytest&logoColor=white&cacheSeconds=900)](https://docs.pytest.org/)
 
 ![Logo](https://raw.githubusercontent.com/neuraaak/WOMM/main/docs/assets/logo-min.png)
 
@@ -118,8 +118,9 @@ Complete documentation is available at
 ## 🧪 Testing
 
 ```bash
-uv run pytest                 # unit tests with coverage
-uv run pytest tests/unit -q   # quick run
+uv run pytest                 # fast tests with coverage; no native installs
+uv run poe test-e2e           # native E2E tests with real tools
+uv run poe test-all           # fast + E2E tests
 ```
 
 ---
