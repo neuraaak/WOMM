@@ -179,6 +179,32 @@ script side effects. If restoration of a file fails, restore the listed files
 from the reported backup directory before reinstalling. Pip has no persistent
 full dependency lock and cannot guarantee the previous dependency tree.
 
+### Reproducibility with pip and uv
+
+WOMM keeps pip projects lightweight: it does **not** generate a complete lock
+with `pip-compile` or `pip lock`, and does not add either workflow to setup.
+The supported pip path installs from the project's declarations and development
+dependency group. Tool version bounds constrain direct tools; they do not pin
+all transitive dependencies. Even an exact tool version can resolve a different
+dependency tree on another day or machine.
+
+This also limits recovery after a failed `setup --update`: restoring the pip
+manifest and reinstalling its development group cannot guarantee the exact
+previous environment. The temporary constraints used during an update are not
+a persistent, complete lockfile for future installations.
+
+For a project that needs repeatable dependency versions, choose the official
+Python template's `use_uv: true` option, commit the generated `uv.lock`, and use
+`uv sync --locked --group dev` in CI. A full uv lock records resolved transitive
+dependencies as well as direct tools. WOMM uses uv when it finds `uv.lock` or a
+`[tool.uv]` table; adding a pip lockfile does not switch the pip setup path.
+
+Existing pip projects remain supported. You can maintain a separate locking
+workflow yourself, but WOMM does not automatically regenerate or enforce that
+lock during `setup` or `setup --update`. Installing an extra locking tool and
+maintaining another resolver/lock format would broaden the setup and recovery
+matrix; uv is the supported route for a complete lock.
+
 ## ➡️ Next steps
 
 - [Check what WOMM needs](check-dependencies.md) — when a step fails for a
