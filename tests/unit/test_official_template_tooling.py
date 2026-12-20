@@ -239,11 +239,20 @@ def run(command: list[str], project: Path) -> None:
 
 
 @pytest.mark.e2e
-@pytest.mark.parametrize("manager", ["npm", "yarn"])
+@pytest.mark.parametrize("manager", ["npm", "yarn", "pnpm"])
 def test_biome_patch_range_executes_with_its_package_layout(
     tmp_path: Path, manager: str
 ):
-    executable = shutil.which("corepack" if manager == "yarn" else "npm")
+    # An enclosing project must not claim this standalone generated project.
+    (tmp_path / "package.json").write_text(
+        '{"name":"parent","private":true,"packageManager":"yarn@4.6.0"}',
+        encoding="utf-8",
+    )
+    (tmp_path / "yarn.lock").touch()
+    (tmp_path / "pnpm-workspace.yaml").write_text(
+        'packages:\n  - "unrelated/*"\n', encoding="utf-8"
+    )
+    executable = shutil.which("corepack" if manager == "yarn" else manager)
     if executable is None:
         pytest.skip(f"{'Corepack' if manager == 'yarn' else 'npm'} is not installed")
     prefix = [executable, "yarn"] if manager == "yarn" else [executable]

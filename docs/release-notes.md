@@ -3,6 +3,17 @@
 What changed for you, newest version first. The full technical history, commit
 by commit, is in the [changelog](changelog.md).
 
+## 5.9.0 — 2026-12-20
+
+### Fixed
+
+- Standalone JavaScript projects generated with Yarn or pnpm keep their own
+  project root when an ancestor contains a `package.json` or
+  `pnpm-workspace.yaml` (#27).
+- The context-menu wizard validates script and icon extensions in both the
+  file browser and manual input. Unsupported files, missing files and
+  directories are rejected; automatic icon selection remains available (#32).
+
 ## 5.8.0 — 2026-12-02
 
 ### Changed

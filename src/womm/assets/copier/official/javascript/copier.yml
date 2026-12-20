@@ -1,6 +1,6 @@
 _womm:
   description: "JavaScript or TypeScript project (optional React or Vue)"
-  version: &template_version "3.0.0"
+  version: &template_version "3.0.1"
   setup:
     language: javascript
 
@@ -137,6 +137,8 @@ _exclude:
   - ".DS_Store"
   - ".svn"
   - "{% if package_manager == 'bun' %}.nvmrc{% endif %}"
+  - "{% if package_manager != 'yarn' %}yarn.lock{% endif %}"
+  - "{% if package_manager != 'pnpm' %}pnpm-workspace.yaml{% endif %}"
   - "{% if not typescript %}tsconfig.json{% endif %}"
   - "{% if framework == 'none' %}index.html{% endif %}"
   - "{% if framework == 'none' %}vite.config.mjs{% endif %}"
