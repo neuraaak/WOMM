@@ -21,6 +21,7 @@ from __future__ import annotations
 import logging
 import os
 import platform
+import shutil
 from pathlib import Path
 from threading import Lock
 from typing import ClassVar
@@ -39,6 +40,14 @@ from ..common.command_runner_service import CommandRunnerService
 
 logger = logging.getLogger(__name__)
 _command_runner = CommandRunnerService()
+
+# Marker written above the export line that ``setup_unix_path`` appends.
+_UNIX_PATH_COMMENT = "# Added by Works On My Machine (womm path add)"
+
+
+def _unix_export_line(entry_path: str) -> str:
+    """Return the shell line ``setup_unix_path`` writes for ``entry_path``."""
+    return f'export PATH="{entry_path}:$PATH"'
 
 
 # ///////////////////////////////////////////////////////////////
@@ -336,8 +345,8 @@ class SystemPathService:
                 Path.home() / ".bashrc"
             )
 
-            womm_export_line = f'export PATH="{entry_path}:$PATH"'
-            womm_path_comment = "# Added by Works On My Machine (womm path add)"
+            womm_export_line = _unix_export_line(entry_path)
+            womm_path_comment = _UNIX_PATH_COMMENT
 
             # Business logic: path already present - return success result
             if target_rc.exists():
@@ -434,20 +443,11 @@ class SystemPathService:
                         details=f"path={rc_file} | Error: {e}",
                     ) from e
 
-                updated_lines: list[str] = []
-                removed_lines: list[str] = []
+                updated_lines = self._without_womm_export(lines, entry_path)
 
-                for line in lines:
-                    if "export PATH=" in line and entry_path in line:
-                        removed_lines.append(line.strip())
-                        continue
-
-                    updated_lines.append(line)
-
-                if removed_lines:
+                if len(updated_lines) != len(lines):
                     try:
-                        with open(rc_file, "w", encoding="utf-8") as f:
-                            f.writelines(updated_lines)
+                        self._replace_file_lines(rc_file, updated_lines)
                     except (PermissionError, OSError) as e:
                         # Critical file system error - raise exception
                         raise SystemServiceError(
@@ -603,6 +603,46 @@ class SystemPathService:
                     f"Stderr: {stderr_str}"
                 ),
             )
+
+    @staticmethod
+    def _without_womm_export(lines: list[str], entry_path: str) -> list[str]:
+        """Drop the lines ``setup_unix_path`` wrote for ``entry_path``.
+
+        Only the exact export line WOMM writes, and the comment directly above
+        it, are removed. Any other ``export PATH=`` line belongs to the user:
+        it can mention the same directory next to other entries, or a longer
+        directory sharing the same prefix, and must be kept untouched.
+        """
+        export_line = _unix_export_line(entry_path)
+        kept: list[str] = []
+        for line in lines:
+            if line.strip() != export_line:
+                kept.append(line)
+                continue
+            if kept and kept[-1].strip() == _UNIX_PATH_COMMENT:
+                kept.pop()
+        return kept
+
+    @staticmethod
+    def _replace_file_lines(target: Path, lines: list[str]) -> None:
+        """Replace ``target`` atomically: an interrupted write keeps the file.
+
+        The new content goes to a sibling temporary file that only replaces
+        the original once fully written. Writing in place would truncate the
+        shell configuration first and lose it if the write then failed.
+        A symlinked rc file (dotfiles repository) is written through: the
+        link is kept and its target receives the new content.
+        """
+        target = target.resolve()
+        temporary = target.with_name(f".{target.name}.womm-tmp")
+        try:
+            with open(temporary, "w", encoding="utf-8") as f:
+                f.writelines(lines)
+            if target.exists():
+                shutil.copymode(target, temporary)
+            os.replace(temporary, target)
+        finally:
+            temporary.unlink(missing_ok=True)
 
     @staticmethod
     def _normalize_list(path_str: str) -> list[str]:
