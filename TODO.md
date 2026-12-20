@@ -6,6 +6,37 @@
 
 ---
 
+## Temporary session checklist — PR #64
+
+> Temporary tracking for this session while
+> [PR #64](https://github.com/neuraaak/WOMM/pull/64) is in progress.
+> Based on the original TUI / inline roadmap. Remove this section when the
+> PR is finalized; move any deferred work to GitHub issues first.
+
+- [ ] **Create inline:** connect CLI creation and chained setup to the shared
+  step progress renderer. Real creation and setup handoff already work in the TUI.
+- [ ] **Inline journal:** implement the `l` shortcut to inspect command output.
+  Command capture and the TUI step journal are already connected.
+- [ ] **Interactive prompts:** migrate the remaining CLI questionnaires to
+  native Textual forms, then remove InquirerPy (related to #26 below).
+- [ ] **Templates:** implement list, show, add, remove, rollback, update with
+  a diff preview, and init in the new TUI / inline flow.
+- [ ] **Context menu:** expose the remaining CLI registration scopes in the
+  TUI form; directory/background actions and backup workflows are connected.
+- [ ] **System:** add the TUI view for detect and refresh-env, and harmonize
+  their inline output.
+- [ ] **Small terminals:** adapt layouts below 100 × 30.
+- [ ] **Windows Terminal:** manually validate mouse input, colors, glyphs,
+  and real PATH / context-menu operations on Windows.
+- [ ] **Browser mode:** decide whether to support `textual serve` or another
+  approach, then implement it if retained.
+- [ ] **Release 6.0.0:** bump the version, write release notes, finish user
+  documentation and captures, and finalize PR #64.
+- [ ] **Existing verbose-mode bug:** reproduce and fix the `-v` warning
+  "Ezpl configuration is locked".
+
+---
+
 ## Documentation
 
 - [ ] Migrate the documentation site from Material for MkDocs to Zensical
