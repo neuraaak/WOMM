@@ -920,6 +920,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#updating-a-project-created-from-an-official-template" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Updating a project created from an official template
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#next-steps" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1258,6 +1269,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#updating-a-project-created-from-an-official-template" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Updating a project created from an official template
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#next-steps" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1352,6 +1374,30 @@ are rendered with your answers. <code>womm create</code> asks those questions an
 the result; it adds the catalog and the environment setup around Copier, nothing
 more.</p>
 <p>A template source must be a local directory. A git URL is not supported yet.</p>
+<h2 id="updating-a-project-created-from-an-official-template">Updating a project created from an official template<a class="headerlink" href="#updating-a-project-created-from-an-official-template" title="Anchor link to this section">&para;</a></h2>
+<p>A project created from an official template is updated with
+<a href="../../tasks/configure-an-existing-project/#update-an-official-projects-tooling"><code>womm setup --update</code></a>,
+which moves its development tools and their configuration, and nothing else.
+WOMM does not use <code>copier update</code> for these projects, and keeps it that way
+for now:</p>
+<ul>
+<li><code>copier update</code> regenerates the project at the template version used at
+  creation, then replays the differences onto the new version. It needs that
+  old version from a git-tracked template, at a version tag. Official
+  templates ship as plain files inside the WOMM package, so only the version
+  of the installed WOMM is present on your machine.</li>
+<li>It needs a Copier answers file recording the template source and commit.
+  Official projects record their choices in <code>.womm-template.json</code> instead,
+  without a source Copier could fetch.</li>
+<li>It re-renders every file of the template, application code and README
+  included. <code>setup --update</code> is limited on purpose to tool versions and the
+  configuration keys of its reviewed migration registry, validated with the
+  target tools before anything is written.</li>
+</ul>
+<p>This could change if the official templates move to their own git repository
+with a version tag per template release: Copier could then fetch any past
+version. User templates are not concerned: <code>womm template update</code> refreshes
+the template itself, not the projects created from it.</p>
 <h2 id="next-steps">➡️ Next steps<a class="headerlink" href="#next-steps" title="Anchor link to this section">&para;</a></h2>
 <ul>
 <li><a href="../../tasks/manage-templates/">Manage templates</a> — register, scaffold, update

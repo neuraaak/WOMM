@@ -737,6 +737,45 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Update an official project&#39;s tooling">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#projects-womm-does-not-update" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Projects WOMM does not update
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#supported-tool-versions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Supported tool versions
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#reproducibility-with-pip-and-uv" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reproducibility with pip and uv
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1365,6 +1404,45 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Update an official project&#39;s tooling">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#projects-womm-does-not-update" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Projects WOMM does not update
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#supported-tool-versions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Supported tool versions
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#reproducibility-with-pip-and-uv" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reproducibility with pip and uv
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1561,6 +1639,12 @@ step it ran and what it skipped.</p>
 <p>A JavaScript project is installed with the package manager it declares: the
 <code>packageManager</code> field of <code>package.json</code>, then its lockfile, and npm otherwise.
 WOMM adds no linter, formatter or git hook of its own.</p>
+<p>For a standalone project nested inside another JavaScript project, keep a local
+<code>yarn.lock</code> (initially empty before the first Yarn install), or a local
+<code>pnpm-workspace.yaml</code> with <code>packages: ["."]</code>, so the package manager does not use
+the parent project. Official templates include the marker for the selected
+manager. Existing projects that intentionally belong to a workspace should keep
+their workspace configuration.</p>
 <p>A Python project with a <code>uv.lock</code> or a <code>[tool.uv]</code> table in its <code>pyproject.toml</code>
 is set up with uv: <code>uv sync --group dev</code>, or <code>uv venv</code> with <code>--virtual-env</code>
 alone. uv picks the Python version the project asks for and writes <code>uv.lock</code>;
@@ -1582,7 +1666,10 @@ file, upgrade WOMM, then preview the tools and configurations it can update:</p>
 versions in a temporary copy, applies its migration registry and validates the
 configuration with the target tools. The preview may download dependencies and
 use package-manager caches; it leaves the original project and environment
-unchanged. Applying shows the plan and asks for confirmation.</p>
+unchanged. Both preview and confirmation show a unified text diff for each
+changed file, including lockfiles and update history. Applying asks for
+confirmation after displaying the diffs. Diffs include local configuration
+values; review terminal output before sharing it.</p>
 <p>Only development tools still declared in the project are managed. Removed tools
 are not added back. Application code, generation choices and the original
 <code>.womm-template.json</code> are preserved. Tool constraints follow the current WOMM
@@ -1591,6 +1678,39 @@ and project-local pip environments; JavaScript supports npm, pnpm, modern Yarn
 and Bun. Yarn Classic requires manual review.
 Workspaces, conditional Python tooling requirements and URL requirements need
 manual review.</p>
+<h3 id="projects-womm-does-not-update">Projects WOMM does not update<a class="headerlink" href="#projects-womm-does-not-update" title="Anchor link to this section">&para;</a></h3>
+<p><code>setup --update</code> refuses two kinds of project, and changes nothing in them:</p>
+<ul>
+<li><strong>No <code>.womm-template.json</code>.</strong> A project created before WOMM recorded its
+  provenance, or written by hand, is not adopted, even with confirmation.
+  The template choices (type checker, formatter, layout, framework) decide
+  which files and keys WOMM manages, and they cannot be read back reliably
+  from the files: a wrong guess would rewrite configuration you own. To bring
+  such a project to the current tooling, create a reference project with
+  <code>womm create</code> and the same choices, then port the tool versions and
+  configuration you want, and run your checks.</li>
+<li><strong>Workspace roots.</strong> A <code>package.json</code> with <code>workspaces</code>, a
+  <code>pnpm-workspace.yaml</code> listing other packages, or a <code>[tool.uv.workspace]</code>
+  table share one lockfile and environment between several packages, while
+  WOMM validates a single generated project. Update the members' tools with
+  your package manager. The <code>pnpm-workspace.yaml</code> that setup writes to
+  isolate a standalone project (<code>packages: ["."]</code>) is not a workspace.</li>
+</ul>
+<h3 id="supported-tool-versions">Supported tool versions<a class="headerlink" href="#supported-tool-versions" title="Anchor link to this section">&para;</a></h3>
+<p>Each WOMM release maintains <strong>one target minor version per managed tool</strong> in
+its official templates. For example, a target of Ruff <code>0.17.x</code> accepts supported
+patch updates within <code>0.17</code>, not arbitrary <code>0.16.x</code> or <code>0.18.x</code> configurations.
+Coupled tools can require exact matching versions, as declared by the template.</p>
+<p>WOMM does not maintain parallel configuration variants for several minors of
+the same tool. Testing and migration rules target the versions shipped with the
+installed WOMM release. This keeps generated configurations and their validation
+matrix aligned.</p>
+<p>Existing projects keep their own constraints until you explicitly request an
+update. An older minor can move to the current target only through a reviewed
+registry transition; <code>--allow-destructive-actions</code> does not bypass a missing
+transition. Keep an older version under your own validation if you cannot yet
+migrate it, or review the configuration manually. This policy concerns WOMM's
+automatic tooling updates; it does not prevent running your existing project.</p>
 <p>By default, reviewed scalar key moves preserve their value. Moving a list or
 table, removing a key or changing a configuration value requires explicit consent:</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>womm<span class="w"> </span>setup<span class="w"> </span>--update<span class="w"> </span>--dry-run<span class="w"> </span>--allow-destructive-actions
@@ -1607,8 +1727,75 @@ configuration migrator. Run your project's lint, tests and build after updating.
 your project's <code>.gitignore</code>; backups can contain your local configuration.
 <code>.womm-update.json</code> records successful updates separately from generation
 provenance. If installation fails, WOMM restores the files and retains the
-backup. The environment may be partially updated: synchronize it using the
-restored manifest and lockfile. Pip has no persistent full dependency lock.</p>
+backup. The environment may be partially updated. WOMM does not attempt another
+installation automatically: that may fail for the same reason or run project
+scripts again. Fix the installation error, then run the command shown in the
+error message from the project directory, using the restored files. With a
+restored lockfile, WOMM recommends:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Manager</th>
+<th style="text-align: left;">Recovery command</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">uv</td>
+<td style="text-align: left;"><code>uv sync --locked --group dev</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">pip</td>
+<td style="text-align: left;"><code>.venv/bin/python -m pip install --group dev</code> (Windows: <code>.venv/Scripts/python.exe -m pip install --group dev</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;">npm</td>
+<td style="text-align: left;"><code>npm ci</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">pnpm</td>
+<td style="text-align: left;"><code>pnpm install --frozen-lockfile</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Yarn</td>
+<td style="text-align: left;"><code>yarn install --immutable</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Bun</td>
+<td style="text-align: left;"><code>bun install --frozen-lockfile</code></td>
+</tr>
+</tbody>
+</table>
+<p>If no lockfile existed before the update, WOMM removes the newly generated one
+when restoring the project and recommends a resolving install instead:
+<code>uv sync --group dev</code>, <code>npm install</code>, <code>pnpm install --no-frozen-lockfile</code>,
+<code>yarn install --no-immutable</code> or <code>bun install</code>. Versions may differ from the
+previous installation in this case.</p>
+<p>These commands synchronize dependencies; they do not reverse arbitrary install
+script side effects. If restoration of a file fails, restore the listed files
+from the reported backup directory before reinstalling. Pip has no persistent
+full dependency lock and cannot guarantee the previous dependency tree.</p>
+<h3 id="reproducibility-with-pip-and-uv">Reproducibility with pip and uv<a class="headerlink" href="#reproducibility-with-pip-and-uv" title="Anchor link to this section">&para;</a></h3>
+<p>WOMM keeps pip projects lightweight: it does <strong>not</strong> generate a complete lock
+with <code>pip-compile</code> or <code>pip lock</code>, and does not add either workflow to setup.
+The supported pip path installs from the project's declarations and development
+dependency group. Tool version bounds constrain direct tools; they do not pin
+all transitive dependencies. Even an exact tool version can resolve a different
+dependency tree on another day or machine.</p>
+<p>This also limits recovery after a failed <code>setup --update</code>: restoring the pip
+manifest and reinstalling its development group cannot guarantee the exact
+previous environment. The temporary constraints used during an update are not
+a persistent, complete lockfile for future installations.</p>
+<p>For a project that needs repeatable dependency versions, choose the official
+Python template's <code>use_uv: true</code> option, commit the generated <code>uv.lock</code>, and use
+<code>uv sync --locked --group dev</code> in CI. A full uv lock records resolved transitive
+dependencies as well as direct tools. WOMM uses uv when it finds <code>uv.lock</code> or a
+<code>[tool.uv]</code> table; adding a pip lockfile does not switch the pip setup path.</p>
+<p>Existing pip projects remain supported. You can maintain a separate locking
+workflow yourself, but WOMM does not automatically regenerate or enforce that
+lock during <code>setup</code> or <code>setup --update</code>. Installing an extra locking tool and
+maintaining another resolver/lock format would broaden the setup and recovery
+matrix; uv is the supported route for a complete lock.</p>
 <h2 id="next-steps">➡️ Next steps<a class="headerlink" href="#next-steps" title="Anchor link to this section">&para;</a></h2>
 <ul>
 <li><a href="../check-dependencies/">Check what WOMM needs</a> — when a step fails for a

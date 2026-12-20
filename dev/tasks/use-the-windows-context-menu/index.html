@@ -1580,7 +1580,11 @@ command group exists but has nothing to act on.</p>
 </tbody>
 </table>
 <p><code>--icon</code> takes a path or <code>auto</code> (the default) to pick the icon from the target.
-<code>-I, --interactive</code> walks you through the same choices.</p>
+<code>-I, --interactive</code> walks you through the same choices. The wizard accepts
+existing script files ending in <code>.py</code>, <code>.ps1</code>, <code>.bat</code>, <code>.cmd</code>, <code>.exe</code> or <code>.msi</code>,
+and icon files ending in <code>.ico</code>, <code>.exe</code>, <code>.dll</code>, <code>.png</code>, <code>.jpg</code>, <code>.jpeg</code> or <code>.bmp</code>.
+Extensions are case-insensitive; directories and unsupported files are refused.
+Leave a custom icon path empty to use automatic detection.</p>
 <h3 id="see-what-is-registered">See what is registered<a class="headerlink" href="#see-what-is-registered" title="Anchor link to this section">&para;</a></h3>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>womm<span class="w"> </span>context<span class="w"> </span>list
 </span></code></pre></div>
