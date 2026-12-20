@@ -150,6 +150,7 @@ class WommApp(App[None]):
         *_go_bindings(),
         Binding("ctrl+r", "run_view", "run"),
         Binding("r", "refresh_view", "re-run"),
+        Binding("l", "toggle_log", "log"),
         Binding("ctrl+b", "toggle_sidebar", "sidebar", show=False),
     ]
 
@@ -201,9 +202,11 @@ class WommApp(App[None]):
         parameters: tuple[object, ...],  # noqa: ARG002 - Textual's signature
     ) -> bool | None:
         """Show run and re-run only on the views that have them."""
-        method = {"run_view": "action_run", "refresh_view": "action_refresh"}.get(
-            action
-        )
+        method = {
+            "run_view": "action_run",
+            "refresh_view": "action_refresh",
+            "toggle_log": "action_toggle_log",
+        }.get(action)
         if method is None:
             return True
         try:
@@ -244,6 +247,10 @@ class WommApp(App[None]):
     def action_refresh_view(self) -> None:
         """Run the check of the current view again."""
         getattr(self.current_view, "action_refresh", lambda: None)()
+
+    def action_toggle_log(self) -> None:
+        """Expand or restore the active view's journal."""
+        getattr(self.current_view, "action_toggle_log", lambda: None)()
 
     def action_toggle_sidebar(self) -> None:
         """Show or hide the sidebar."""

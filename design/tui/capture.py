@@ -73,16 +73,15 @@ async def capture() -> None:
             steps.finish(key, StepState.DONE, detail)
             next(s for s in steps.steps if s.key == key).elapsed = timings[key]
         steps.start("deps", "uv sync --all-groups")
-        for line in (
-            "$ inspect .",
-            "python project, pyproject.toml found",
-            "$ uv venv .venv",
-            "Using CPython 3.13.11",
-            "Creating virtual environment at: .venv",
-            "$ uv sync --all-groups",
-            "Resolved 42 packages in 312ms",
+        for key, line in (
+            ("check", "$ python --version"),
+            ("check", "Python 3.13.11"),
+            ("venv", "$ uv venv .venv"),
+            ("venv", "Creating virtual environment at: .venv"),
+            ("deps", "$ uv sync --group dev"),
+            ("deps", "Resolved 42 packages in 312ms"),
         ):
-            panel._log(line)  # noqa: SLF001 - capture script
+            panel.log_step(key, line, "command" if line.startswith("$") else "stdout")
         panel.query_one(ProgressBar).update(progress=2)
         await pilot.pause(0.3)
         save("05-setup-running")

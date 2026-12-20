@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
-from ..shared.progress import StepOutcome
+from ..shared.progress import LogStream, StepOutcome
 from ..ui.common.steps import OUTCOME_STATES
 
 if TYPE_CHECKING:
@@ -31,3 +31,7 @@ class SetupProgress:
         self.panel.app.call_from_thread(
             self.panel.finish_step, key, OUTCOME_STATES[outcome], detail
         )
+
+    def log(self, key: str, line: str, stream: LogStream = "stdout") -> None:
+        """Append one line to its step's retained journal."""
+        self.panel.app.call_from_thread(self.panel.log_step, key, line, stream)

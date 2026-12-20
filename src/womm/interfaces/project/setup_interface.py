@@ -44,7 +44,7 @@ from ...services.project.setup_profile_resolver import (
     SetupProfile,
     resolve_setup_profile,
 )
-from ...shared.progress import NULL_PROGRESS, ProgressSink
+from ...shared.progress import NULL_PROGRESS, ProgressSink, step_output
 from ...shared.results import ProjectSetupResult
 from ...utils.project import (
     copy_asset_file,
@@ -196,7 +196,8 @@ class ProjectSetupInterface:
 
             # Check dependencies
             progress.start("check")
-            deps_error = self._check_dependencies(profile)
+            with step_output(progress, "check"):
+                deps_error = self._check_dependencies(profile)
             progress.finish(
                 "check",
                 "failed" if deps_error else "ok",
@@ -218,11 +219,12 @@ class ProjectSetupInterface:
             if setup_vscode:
                 progress.start("vscode")
                 try:
-                    self._copy_vscode_config(
-                        project_path,
-                        profile,
-                        template_answers=template_answers,
-                    )
+                    with step_output(progress, "vscode"):
+                        self._copy_vscode_config(
+                            project_path,
+                            profile,
+                            template_answers=template_answers,
+                        )
                     tools_configured.append("vscode")
                     progress.finish("vscode", "ok", ".vscode/")
                 except Exception as e:
@@ -319,9 +321,10 @@ class ProjectSetupInterface:
         if use_uv and (virtual_env or install_deps):
             progress.start("env", "uv sync" if install_deps else "uv venv")
             try:
-                uv_result = self._python_service.setup_uv_environment(
-                    project_path, install_deps
-                )
+                with step_output(progress, "env"):
+                    uv_result = self._python_service.setup_uv_environment(
+                        project_path, install_deps
+                    )
                 if uv_result.success:
                     tools_configured.append("venv")
                     if install_deps:
@@ -340,9 +343,10 @@ class ProjectSetupInterface:
         if virtual_env:
             progress.start("venv")
             try:
-                venv_result = self._python_service.setup_virtual_environment(
-                    project_path
-                )
+                with step_output(progress, "venv"):
+                    venv_result = self._python_service.setup_virtual_environment(
+                        project_path
+                    )
                 if venv_result.success:
                     tools_configured.append("venv")
                     progress.finish("venv")
@@ -357,9 +361,10 @@ class ProjectSetupInterface:
         if install_deps:
             progress.start("deps")
             try:
-                deps_result = self._python_service.install_dev_dependencies(
-                    project_path
-                )
+                with step_output(progress, "deps"):
+                    deps_result = self._python_service.install_dev_dependencies(
+                        project_path
+                    )
                 if deps_result.success:
                     tools_configured.append("dependencies")
                     progress.finish("deps")
@@ -375,7 +380,8 @@ class ProjectSetupInterface:
         if setup_git_hooks:
             progress.start("git")
             try:
-                git_result = self._python_service.setup_git_repository(project_path)
+                with step_output(progress, "git"):
+                    git_result = self._python_service.setup_git_repository(project_path)
                 if git_result.success:
                     tools_configured.append("git")
                     progress.finish("git")
@@ -390,7 +396,10 @@ class ProjectSetupInterface:
             if (project_path / ".pre-commit-config.yaml").is_file():
                 progress.start("hooks")
                 try:
-                    hooks_result = self._python_service.install_git_hooks(project_path)
+                    with step_output(progress, "hooks"):
+                        hooks_result = self._python_service.install_git_hooks(
+                            project_path
+                        )
                     if hooks_result.success:
                         tools_configured.append("git_hooks")
                         progress.finish("hooks")
@@ -436,9 +445,10 @@ class ProjectSetupInterface:
         if install_deps:
             progress.start("deps")
             try:
-                deps_result = self._javascript_service.install_dependencies(
-                    project_path, project_type
-                )
+                with step_output(progress, "deps"):
+                    deps_result = self._javascript_service.install_dependencies(
+                        project_path, project_type
+                    )
                 if deps_result.success:
                     tools_configured.append("dependencies")
                     progress.finish("deps")
@@ -454,7 +464,10 @@ class ProjectSetupInterface:
         if setup_git_hooks:
             progress.start("git")
             try:
-                git_result = self._javascript_service.setup_git_repository(project_path)
+                with step_output(progress, "git"):
+                    git_result = self._javascript_service.setup_git_repository(
+                        project_path
+                    )
                 if git_result.success:
                     tools_configured.append("git")
                     progress.finish("git")

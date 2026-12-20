@@ -16,7 +16,7 @@ import time
 # Standard library imports
 from pathlib import Path
 
-from ..shared.progress import ProgressSink
+from ..shared.progress import LogStream, ProgressSink
 
 # Local imports
 from ..shared.results.dependency_results import DependencyCheckResult, DependencyProbe
@@ -105,6 +105,23 @@ def sample_backend(demo_speed: float = 0.0) -> Backend:
         progress.plan(steps)
         for key, _ in steps:
             progress.start(key)
+            logs: dict[str, list[tuple[str, LogStream]]] = {
+                "check": [
+                    ("$ python --version", "command"),
+                    ("Python 3.13.11", "stdout"),
+                ],
+                "venv": [("$ uv venv .venv", "command"), ("Created .venv", "stderr")],
+                "deps": [
+                    ("$ uv sync --group dev", "command"),
+                    ("Installed 42 packages", "stderr"),
+                ],
+                "git": [
+                    ("$ git init", "command"),
+                    ("Initialized Git repository", "stdout"),
+                ],
+            }
+            for line, stream in logs.get(key, []):
+                progress.log(key, line, stream)
             time.sleep(demo_speed)
             progress.finish(key)
         return ProjectSetupResult(success=True)

@@ -20,7 +20,10 @@ from __future__ import annotations
 # IMPORTS
 # ///////////////////////////////////////////////////////////////
 # Standard library imports
-from collections.abc import Sequence
+from collections.abc import Callable, Generator, Sequence
+from contextlib import contextmanager
+from contextvars import ContextVar
+from dataclasses import dataclass
 from typing import Literal, Protocol
 
 # ///////////////////////////////////////////////////////////////
@@ -29,6 +32,21 @@ from typing import Literal, Protocol
 
 # How a step ended. "warning" means it ran but needs attention.
 StepOutcome = Literal["ok", "warning", "failed", "skipped"]
+LogStream = Literal["command", "stdout", "stderr"]
+OutputCallback = Callable[[str, LogStream], None]
+COMMAND_OUTPUT: ContextVar[OutputCallback | None] = ContextVar(
+    "command_output", default=None
+)
+
+
+@dataclass(frozen=True)
+class StepLog:
+    """One command or output line, attached to its setup step."""
+
+    key: str
+    line: str
+    stream: LogStream = "stdout"
+
 
 # ///////////////////////////////////////////////////////////////
 # CLASSES
@@ -43,6 +61,9 @@ class ProgressSink(Protocol):
 
     def start(self, key: str, detail: str = "") -> None:
         """Mark the step ``key`` as running."""
+
+    def log(self, key: str, line: str, stream: LogStream = "stdout") -> None:
+        """Receive a command or output line for the step."""
 
     def finish(self, key: str, outcome: StepOutcome = "ok", detail: str = "") -> None:
         """End the step ``key`` with ``outcome`` and a one-line detail."""
@@ -60,6 +81,9 @@ class _NullProgress:
     def finish(self, key: str, outcome: StepOutcome = "ok", detail: str = "") -> None:
         """Ignore the end."""
 
+    def log(self, key: str, line: str, stream: LogStream = "stdout") -> None:
+        """Ignore command output."""
+
 
 NULL_PROGRESS: ProgressSink = _NullProgress()
 
@@ -67,4 +91,28 @@ NULL_PROGRESS: ProgressSink = _NullProgress()
 # PUBLIC API
 # ///////////////////////////////////////////////////////////////
 
-__all__ = ["NULL_PROGRESS", "ProgressSink", "StepOutcome"]
+__all__ = [
+    "COMMAND_OUTPUT",
+    "NULL_PROGRESS",
+    "LogStream",
+    "OutputCallback",
+    "ProgressSink",
+    "StepLog",
+    "StepOutcome",
+    "step_output",
+]
+
+
+@contextmanager
+def step_output(progress: ProgressSink, key: str) -> Generator[None]:
+    """Route this thread's commands to one step, restoring nested scopes."""
+    callback = (
+        None
+        if progress is NULL_PROGRESS
+        else lambda line, stream: progress.log(key, line, stream)
+    )
+    token = COMMAND_OUTPUT.set(callback)
+    try:
+        yield
+    finally:
+        COMMAND_OUTPUT.reset(token)

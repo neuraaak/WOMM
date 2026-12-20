@@ -34,7 +34,8 @@ from rich.table import Table
 from rich.text import Text
 
 # Local imports
-from ...shared.progress import StepOutcome
+from ...shared.progress import LogStream, StepOutcome
+from .command_log import command_log_text
 from .steps import MARKS, OUTCOME_STATES, StepBoard, StepState
 
 # ///////////////////////////////////////////////////////////////
@@ -44,6 +45,8 @@ from .steps import MARKS, OUTCOME_STATES, StepBoard, StepState
 
 class _BaseProgress:
     """Keep the board and the clock; subclasses decide how to draw them."""
+
+    console: Console
 
     def __init__(self, title: str, subject: str = "") -> None:
         self.title = title
@@ -72,6 +75,17 @@ class _BaseProgress:
     def finish(self, key: str, outcome: StepOutcome = "ok", detail: str = "") -> None:
         """End a step."""
         self.board.finish(key, OUTCOME_STATES[outcome], detail)
+
+    def log(self, key: str, line: str, stream: LogStream = "stdout") -> None:
+        """Keep every command line in the shell, tagged with its step."""
+        self.console.print(
+            command_log_text(
+                self.board.get(key).label,
+                line,
+                stream,
+                plain=isinstance(self, PlainProgress),
+            )
+        )
 
     def summary(self) -> str:
         """One line on how the operation ended."""

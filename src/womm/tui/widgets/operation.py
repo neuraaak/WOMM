@@ -24,16 +24,17 @@ from collections.abc import Callable, Sequence
 
 # Third-party imports
 from rich.text import Text
-from textual import work
+from textual import on, work
 from textual.app import ComposeResult
 from textual.containers import Vertical
 from textual.message import Message
-from textual.widgets import Label, ProgressBar, RichLog
+from textual.widgets import Label, ProgressBar, RichLog, Select
 from textual.worker import get_current_worker
 
 # Local imports
-from ...shared.progress import ProgressSink
+from ...shared.progress import LogStream, ProgressSink, StepLog
 from ...shared.results.project_results import ProjectSetupResult
+from ...ui.common.command_log import command_log_text
 from ..backend import SetupRequest
 from ..demo import DemoPlan, DemoStep
 from ..progress import SetupProgress
@@ -56,6 +57,8 @@ class OperationPanel(Vertical):
         border-title-style: bold;
         padding: 0 1;
     }
+    OperationPanel.-log-expanded > #plan { display: none; }
+    OperationPanel > Select { height: 1; margin-top: 1; }
     OperationPanel ProgressBar { height: 1; }
     OperationPanel ProgressBar > Bar { width: 1fr; }
     OperationPanel .summary { height: auto; }
@@ -69,6 +72,10 @@ class OperationPanel(Vertical):
     }
     """
 
+    def __init__(self, *args, **kwargs) -> None:
+        super().__init__(*args, **kwargs)
+        self.journal: list[StepLog] = []
+
     class Finished(Message):
         """Posted once the last step of the plan ended."""
 
@@ -81,6 +88,13 @@ class OperationPanel(Vertical):
             yield ProgressBar(total=1, show_eta=False)
             yield StepList()
             yield Label("", classes="summary")
+        yield Select(
+            [("All steps", "")],
+            value="",
+            allow_blank=False,
+            compact=True,
+            id="log-step",
+        )
         log = RichLog(markup=False, highlight=False, wrap=True)
         log.border_title = "Log"
         log.border_subtitle = "kept after the run"
@@ -93,7 +107,9 @@ class OperationPanel(Vertical):
     def load(self, plan: DemoPlan) -> None:
         """Show the plan with every step pending."""
         self.query_one("#plan").border_title = plan.title
+        self.journal.clear()
         self.query_one(StepList).reset(plan.rows)
+        self._log_options(plan.rows)
         self.query_one(ProgressBar).update(total=len(plan.steps), progress=0)
         self.query_one(".summary", Label).update("")
         log = self.query_one(RichLog)
@@ -103,6 +119,7 @@ class OperationPanel(Vertical):
     def show_plan(self, steps: Sequence[tuple[str, str]]) -> None:
         """Show a real setup plan, without clearing the kept journal."""
         self.query_one(StepList).reset(steps)
+        self._log_options(steps)
         self.query_one(ProgressBar).update(total=len(steps), progress=0)
         self.query_one(".summary", Label).update("")
 
@@ -134,6 +151,7 @@ class OperationPanel(Vertical):
     def prepare_setup(self, steps: Sequence[tuple[str, str]]) -> None:
         """Reset the display before starting a confirmed setup."""
         self.query_one("#plan").border_title = "Setup project"
+        self.journal.clear()
         self.show_plan(steps)
         self.query_one(RichLog).clear()
 
@@ -185,9 +203,41 @@ class OperationPanel(Vertical):
         self.query_one(StepList).finish(step.key, step.outcome, step.detail)
         self.query_one(ProgressBar).advance(1)
 
+    def log_step(self, key: str, line: str, stream: LogStream = "stdout") -> None:
+        """Keep an attributed line, even when another step is selected."""
+        entry = StepLog(key, line, stream)
+        self.journal.append(entry)
+        selected = self.query_one("#log-step", Select).value
+        if selected == "" or selected == key:
+            self._write_entry(entry)
+
+    def _write_entry(self, entry: StepLog) -> None:
+        labels = {step.key: step.label for step in self.query_one(StepList).steps}
+        self.query_one(RichLog).write(
+            command_log_text(labels.get(entry.key, entry.key), entry.line, entry.stream)
+        )
+
+    def _log_options(self, steps: Sequence[tuple[str, str]]) -> None:
+        options = dict(steps)
+        for entry in self.journal:
+            if entry.key:
+                options.setdefault(entry.key, entry.key)
+        select = self.query_one("#log-step", Select)
+        select.set_options(
+            [("All steps", ""), *((label, key) for key, label in options.items())]
+        )
+        select.value = ""
+
+    @on(Select.Changed, "#log-step")
+    def _filter_log(self, event: Select.Changed) -> None:
+        log = self.query_one(RichLog)
+        log.clear()
+        for entry in self.journal:
+            if event.value == "" or event.value == entry.key:
+                self._write_entry(entry)
+
     def _log(self, line: str) -> None:
-        style = "bold cyan" if line.startswith("$") else ""
-        self.query_one(RichLog).write(Text(line, style=style))
+        self.log_step("", line, "command" if line.startswith("$") else "stdout")
 
     def _done(self, failed: bool, warnings: int = 0) -> None:
         steps = self.query_one(StepList).steps

@@ -102,3 +102,25 @@ def test_plain_progress_numbers_one_line_per_finished_step() -> None:
     assert lines[2].startswith("[2/3] Dependencies .. failed  uv sync failed")
     assert lines[3].startswith("failed: python project set up with problems")
     assert "\x1b" not in buffer.getvalue()
+
+
+@pytest.mark.parametrize("progress_type", [LiveProgress, PlainProgress])
+def test_step_logs_are_kept_literal_in_the_scrollback(progress_type) -> None:
+    buffer = io.StringIO()
+    console = Console(file=buffer, width=200, force_terminal=True, color_system=None)
+    progress = progress_type("Setup", console=console)
+    with progress:
+        progress.plan(PLAN)
+        progress.start("deps")
+        progress.log("deps", "$ uv sync", "command")
+        progress.log("deps", "[red]literal[/red]\x1b[31m output\x1b[0m\r")
+        progress.log("deps", "resolver failed", "stderr")
+        progress.finish("deps", "failed")
+    from rich.text import Text
+
+    output = Text.from_ansi(buffer.getvalue()).plain
+    assert "[Dependencies] $ uv sync" in output
+    assert "[red]literal[/red] output" in output
+    assert "[Dependencies] stderr: resolver failed" in output
+    if progress_type is PlainProgress:
+        assert "\x1b" not in buffer.getvalue()

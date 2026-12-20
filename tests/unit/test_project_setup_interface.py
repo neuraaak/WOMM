@@ -570,6 +570,9 @@ class _RecordingProgress:
     def plan(self, steps) -> None:
         self.calls.append(("plan", [key for key, _label in steps]))
 
+    def log(self, *_args) -> None:
+        pass
+
     def start(self, key: str, detail: str = "") -> None:
         self.calls.append(("start", key))
 
@@ -640,6 +643,9 @@ def test_preview_matches_execution_plan_without_writing(
     class Progress:
         def plan(self, steps):
             announced.extend(steps)
+
+        def log(self, *_args):
+            pass
 
         def start(self, *_args):
             pass

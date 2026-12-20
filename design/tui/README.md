@@ -73,7 +73,7 @@ not a rewrite of the rendering, but an application shell around it.
 | 2 | Create: template, destination, form generated from `copier.yml` | form built, creation simulated |
 | 3 | Create: confirmation with the answers | built |
 | 4 | Setup: options and a live plan | built, real run after confirmation |
-| 5 | Setup running: spinner, durations, retained errors and warnings | real progress; command output not wired yet |
+| 5 | Setup running: spinner, durations, command journal | real progress and output; filter by step, `l` expands |
 | 6 | Setup finished: summary line, log kept | real results |
 | 7 | Doctor: `womm doctor` as a table, `r` re-runs | built, real data |
 | 8 | Dependencies: runtimes and package managers, versions on demand | built, real data |
@@ -150,29 +150,31 @@ preview shares the execution plan builder; confirmation freezes the path
 and options, and controls stay disabled until the worker finishes.
 The progress protocol serves both the CLI and the TUI:
 
-1. The interfaces accept an optional `progress` callback and emit three
-   events: `StepPlanned(key, label)`, `StepLog(key, line)`,
-   `StepFinished(key, outcome, detail)`.
-2. The TUI forwards them to `OperationPanel` with `call_from_thread`
-   (already the shape of `OperationPanel.run`).
-3. The CLI renders the same events with a Rich `Live` of the same
-   `StepList` table, and plain lines when there is no TTY. This replaces
-   both `spinner_with_status` and ezplog's layered progress.
+`womm.shared.progress.ProgressSink` receives `plan`, `start`, `log` and
+`finish`. A log line includes its step key and its source (`command`,
+`stdout` or `stderr`). `step_output` scopes command capture to a single
+interface step using a context variable: nested scopes restore the previous
+sink, and another worker cannot write into this operation's journal.
 
-ezplog keeps the file logging; the console rendering moves to the shared
-Rich renderables.
+`CommandRunnerService` streams the two pipes through reader threads, with
+the callback delivered on the calling thread. It preserves the captured
+stdout, stderr and exit code, and keeps timeout and retry handling. The
+streaming path is used only while a step has a progress sink; existing
+calls without a sink keep their normal execution path. Commands with
+explicit input or pipe overrides use the existing capture path and deliver
+output after completion. Output arrives as complete lines, subject to the
+child tool's own buffering.
 
-**State.** `womm.shared.progress.ProgressSink` has `plan`, `start` and
-`finish(key, outcome, detail)` with outcomes `ok`, `warning`, `failed`,
-`skipped`. `ProjectSetupInterface.setup_project(progress=...)` reports every
-step. The rows are `womm.ui.common.steps.StepBoard`, a plain Rich
-renderable that both the TUI `StepList` widget and the CLI draw.
-`womm setup python|javascript` draws it inline with Rich Live
-(`womm.ui.common.inline_progress`), the final rows stay in the scrollback,
-then one summary line. `--plain`, a pipe, a dumb terminal or `CI` give
-numbered plain lines, no colour. Textual's own inline mode is not used: it
-does not run on Windows (`App.run(inline=True)` falls back to full screen
-there). `StepLog` (command output under a step) is not emitted yet.
+The TUI forwards each line to `OperationPanel` on its event loop. The
+journal remains after completion, the selector filters by step, and `l`
+expands or restores the log panel. Tool output is displayed literally;
+markup and terminal control sequences are not interpreted.
+
+The CLI renders the same progress with Rich Live and keeps tagged command
+and output lines in the shell's scrollback. `--plain`, a pipe, a dumb
+terminal or `CI` gives plain lines without colour. Textual's inline mode is
+not used because it falls back to full screen on Windows. The final step
+table and its summary remain in the scrollback.
 
 ## 7. Decisions (2026-12-20)
 
@@ -200,7 +202,9 @@ there). `StepLog` (command output under a step) is not emitted yet.
    plain words with `--plain`, in a pipe or in CI.
 3. **Done for setup:** real execution, confirmation, progress, failure and
    warning results. Create still needs real execution; its automatic setup
-   is disabled until then. Command output and the activity panel remain.
+   is disabled until then. **Done:** command output tagged by step, a kept
+   journal with filtering and expansion, and CLI inline/plain logs. The
+   activity panel for general application records remains.
 4. Templates view with the `setup --update` diff preview.
 5. PATH and context-menu views (Windows), after #43 and #44.
 6. Inline rendering of the other direct commands; drop InquirerPy.
@@ -214,8 +218,8 @@ there). `StepLog` (command output under a step) is not emitted yet.
 - Setup keeps the existing service policy: some step failures become
   warnings and later steps may still run. The TUI marks failed steps and
   shows returned warnings; it does not change this policy.
-- The journal shows returned errors and warnings; command output is not
-  streamed yet. Closing the TUI does not cancel an in-flight setup.
+- Command output is streamed line by line; child tools may buffer it.
+  Closing the TUI does not cancel an in-flight setup.
 - The JavaScript template form is generated but not reviewed screen by
   screen.
 - The Copier validators are mirrored for `project_name` only.

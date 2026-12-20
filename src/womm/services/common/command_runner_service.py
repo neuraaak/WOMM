@@ -20,7 +20,9 @@ from __future__ import annotations
 # ///////////////////////////////////////////////////////////////
 # Standard library imports
 import logging
+import os
 import re
+import shlex
 import subprocess  # nosec B404 - running external tools is this package's purpose
 import time
 from pathlib import Path
@@ -35,11 +37,13 @@ from ...exceptions.common import (
     CommandUtilityError,
     SecurityServiceError,
 )
+from ...shared.progress import COMMAND_OUTPUT
 from ...shared.results import (
     CommandAvailabilityResult,
     CommandResult,
     CommandVersionResult,
 )
+from .command_output import run_streamed
 
 # ///////////////////////////////////////////////////////////////
 # VERSION PARSING
@@ -364,7 +368,22 @@ class CommandRunnerService:
 
             # Execute command with explicit security validation
             # The command has already been validated by the calling method
-            return subprocess.run(cmd, check=False, **subprocess_args)  # nosec B603 - cmd validated by SecurityValidatorService upstream
+            output = COMMAND_OUTPUT.get()
+            if output is not None:
+                display = (
+                    subprocess.list2cmdline(cmd) if os.name == "nt" else shlex.join(cmd)
+                )
+                output(f"$ {display}", "command")
+                if not {"input", "stdin", "stdout", "stderr"}.intersection(
+                    subprocess_args
+                ):
+                    return run_streamed(cmd, subprocess_args, output)
+            result = subprocess.run(cmd, check=False, **subprocess_args)  # nosec B603 - cmd validated by SecurityValidatorService upstream
+            if output is not None:
+                for stream in ("stdout", "stderr"):
+                    for line in (getattr(result, stream) or "").splitlines():
+                        output(line, stream)
+            return result
 
         except (
             CommandUtilityError,

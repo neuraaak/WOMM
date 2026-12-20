@@ -124,10 +124,14 @@ class SetupView(View):
     def _finished(self) -> None:
         self._set_busy(False)
 
+    def action_toggle_log(self) -> None:
+        """Give the retained command journal the whole view height."""
+        self.query_one(OperationPanel).toggle_class("-log-expanded")
+
     def _set_busy(self, busy: bool) -> None:
         self._busy = busy
         for control in self.query("Input, Select, Checkbox, Button"):
-            control.disabled = busy or (
+            control.disabled = (busy and control.id != "log-step") or (
                 control.id == "virtual_env"
                 and self.query_one("#language", Select).value != "python"
             )
