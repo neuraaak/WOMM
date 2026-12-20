@@ -19,9 +19,12 @@ from __future__ import annotations
 import os
 import shutil
 import tempfile
+from time import perf_counter
 
 # Third-party imports
 import pytest
+
+from tests.native_runner import NATIVE_TIMEOUT, native_profile, native_step, run_native
 
 # ///////////////////////////////////////////////////////////////
 # DATA DIRECTORY ISOLATION
@@ -36,6 +39,7 @@ import pytest
 _WOMM_HOME_ENV = "WOMM_HOME"
 _TEST_WOMM_HOME = tempfile.mkdtemp(prefix="womm-test-home-")
 os.environ.setdefault(_WOMM_HOME_ENV, _TEST_WOMM_HOME)
+_CALL_REPORT = pytest.StashKey[pytest.TestReport]()
 
 # ///////////////////////////////////////////////////////////////
 # PYTEST HOOKS
@@ -71,6 +75,63 @@ def pytest_sessionfinish(
     shutil.rmtree(_TEST_WOMM_HOME, ignore_errors=True)
 
 
+@pytest.fixture(autouse=True)
+def bound_native_commands(
+    request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch
+):
+    """Time real commands and stop their process trees before the item watchdog."""
+    if request.node.get_closest_marker("e2e") is None:
+        yield
+        return
+
+    import subprocess
+
+    from womm.services.project.copier_project_creation_service import (
+        CopierProjectCreationService,
+    )
+
+    marker = request.node.get_closest_marker("timeout")
+    configured = request.config.getoption("timeout")
+    if configured is None:
+        configured = request.config.getini("timeout")
+    limit = float(
+        marker.args[0] if marker.args else marker.kwargs.get("timeout", configured)
+    )
+    # Reserve time for tree termination before pytest-timeout's hard watchdog.
+    deadline = perf_counter() + limit - min(30, limit / 10) if limit else None
+    original_create = CopierProjectCreationService.create
+    workspace = request.getfixturevalue("tmp_path")
+
+    def run(*args, **kwargs):
+        return run_native(*args, deadline=deadline, **kwargs)
+
+    def create(*args, **kwargs):
+        with native_step("render"):
+            return original_create(*args, **kwargs)
+
+    def record(label: str, elapsed: float) -> None:
+        request.node.user_properties.append((f"native.{label}", f"{elapsed:.3f}"))
+
+    monkeypatch.setattr(subprocess, "run", run)
+    monkeypatch.setattr(CopierProjectCreationService, "create", create)
+    with native_profile(record):
+        yield
+        outcome = request.node.stash.get(_CALL_REPORT, None)
+        if outcome is not None and outcome.passed:
+            # Keep failures for inspection; successful profiles can otherwise
+            # retain gigabytes of venvs/node_modules until session cleanup.
+            with native_step("cleanup"):
+                shutil.rmtree(workspace)
+
+
+@pytest.hookimpl(wrapper=True)
+def pytest_runtest_makereport(item: pytest.Item, call: pytest.CallInfo):
+    report = yield
+    if call.when == "call":
+        item.stash[_CALL_REPORT] = report
+    return report
+
+
 def pytest_collection_modifyitems(
     config: pytest.Config,  # noqa: ARG001
     items: list[pytest.Item],
@@ -88,6 +149,8 @@ def pytest_collection_modifyitems(
         is_e2e = item.get_closest_marker("e2e") is not None
         if is_e2e:
             item.add_marker(pytest.mark.slow)
+            if item.get_closest_marker("timeout") is None:
+                item.add_marker(pytest.mark.timeout(NATIVE_TIMEOUT))
 
         # Mixed files retain their paths, but native tests are not unit tests.
         if "unit" in item.path.parts and not is_e2e:
