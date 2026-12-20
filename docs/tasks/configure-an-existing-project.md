@@ -100,7 +100,10 @@ WOMM reads the project's installed or locked versions, resolves the target
 versions in a temporary copy, applies its migration registry and validates the
 configuration with the target tools. The preview may download dependencies and
 use package-manager caches; it leaves the original project and environment
-unchanged. Applying shows the plan and asks for confirmation.
+unchanged. Both preview and confirmation show a unified text diff for each
+changed file, including lockfiles and update history. Applying asks for
+confirmation after displaying the diffs. Diffs include local configuration
+values; review terminal output before sharing it.
 
 Only development tools still declared in the project are managed. Removed tools
 are not added back. Application code, generation choices and the original
@@ -110,6 +113,25 @@ and project-local pip environments; JavaScript supports npm, pnpm, modern Yarn
 and Bun. Yarn Classic requires manual review.
 Workspaces, conditional Python tooling requirements and URL requirements need
 manual review.
+
+### Supported tool versions
+
+Each WOMM release maintains **one target minor version per managed tool** in
+its official templates. For example, a target of Ruff `0.17.x` accepts supported
+patch updates within `0.17`, not arbitrary `0.16.x` or `0.18.x` configurations.
+Coupled tools can require exact matching versions, as declared by the template.
+
+WOMM does not maintain parallel configuration variants for several minors of
+the same tool. Testing and migration rules target the versions shipped with the
+installed WOMM release. This keeps generated configurations and their validation
+matrix aligned.
+
+Existing projects keep their own constraints until you explicitly request an
+update. An older minor can move to the current target only through a reviewed
+registry transition; `--allow-destructive-actions` does not bypass a missing
+transition. Keep an older version under your own validation if you cannot yet
+migrate it, or review the configuration manually. This policy concerns WOMM's
+automatic tooling updates; it does not prevent running your existing project.
 
 By default, reviewed scalar key moves preserve their value. Moving a list or
 table, removing a key or changing a configuration value requires explicit consent:
@@ -131,8 +153,57 @@ Before applying, WOMM stores the previous files in
 your project's `.gitignore`; backups can contain your local configuration.
 `.womm-update.json` records successful updates separately from generation
 provenance. If installation fails, WOMM restores the files and retains the
-backup. The environment may be partially updated: synchronize it using the
-restored manifest and lockfile. Pip has no persistent full dependency lock.
+backup. The environment may be partially updated. WOMM does not attempt another
+installation automatically: that may fail for the same reason or run project
+scripts again. Fix the installation error, then run the command shown in the
+error message from the project directory, using the restored files. With a
+restored lockfile, WOMM recommends:
+
+| Manager | Recovery command |
+| :------ | :--------------- |
+| uv | `uv sync --locked --group dev` |
+| pip | `.venv/bin/python -m pip install --group dev` (Windows: `.venv/Scripts/python.exe -m pip install --group dev`) |
+| npm | `npm ci` |
+| pnpm | `pnpm install --frozen-lockfile` |
+| Yarn | `yarn install --immutable` |
+| Bun | `bun install --frozen-lockfile` |
+
+If no lockfile existed before the update, WOMM removes the newly generated one
+when restoring the project and recommends a resolving install instead:
+`uv sync --group dev`, `npm install`, `pnpm install --no-frozen-lockfile`,
+`yarn install --no-immutable` or `bun install`. Versions may differ from the
+previous installation in this case.
+
+These commands synchronize dependencies; they do not reverse arbitrary install
+script side effects. If restoration of a file fails, restore the listed files
+from the reported backup directory before reinstalling. Pip has no persistent
+full dependency lock and cannot guarantee the previous dependency tree.
+
+### Reproducibility with pip and uv
+
+WOMM keeps pip projects lightweight: it does **not** generate a complete lock
+with `pip-compile` or `pip lock`, and does not add either workflow to setup.
+The supported pip path installs from the project's declarations and development
+dependency group. Tool version bounds constrain direct tools; they do not pin
+all transitive dependencies. Even an exact tool version can resolve a different
+dependency tree on another day or machine.
+
+This also limits recovery after a failed `setup --update`: restoring the pip
+manifest and reinstalling its development group cannot guarantee the exact
+previous environment. The temporary constraints used during an update are not
+a persistent, complete lockfile for future installations.
+
+For a project that needs repeatable dependency versions, choose the official
+Python template's `use_uv: true` option, commit the generated `uv.lock`, and use
+`uv sync --locked --group dev` in CI. A full uv lock records resolved transitive
+dependencies as well as direct tools. WOMM uses uv when it finds `uv.lock` or a
+`[tool.uv]` table; adding a pip lockfile does not switch the pip setup path.
+
+Existing pip projects remain supported. You can maintain a separate locking
+workflow yourself, but WOMM does not automatically regenerate or enforce that
+lock during `setup` or `setup --update`. Installing an extra locking tool and
+maintaining another resolver/lock format would broaden the setup and recovery
+matrix; uv is the supported route for a complete lock.
 
 ## ➡️ Next steps
 

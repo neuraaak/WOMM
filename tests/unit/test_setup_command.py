@@ -120,3 +120,53 @@ def test_create_points_to_setup_only_when_it_did_not_run(
     )
 
     assert any("womm setup detect" in info for info in infos) is suggest_setup
+
+
+@pytest.mark.parametrize("write_vscode", [True, False])
+@pytest.mark.parametrize("use_inquirer", [True, False])
+def test_interactive_setup_vscode_question_controls_written_files(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    write_vscode: bool,
+    use_inquirer: bool,
+) -> None:
+    from types import SimpleNamespace
+
+    from womm.ui.project import project_wizard
+
+    project = _python_project(tmp_path)
+    questions: list[str] = []
+    answers = {
+        "Create virtual environment?": False,
+        "Install dependencies?": False,
+        "Setup Git hooks?": False,
+        "Write VS Code settings?": write_vscode,
+        "Proceed with setup?": True,
+    }
+    monkeypatch.setattr(project_wizard, "INQUIRERPY_AVAILABLE", use_inquirer)
+    if use_inquirer:
+
+        def confirm(*, message: str, **_kwargs):
+            questions.append(message)
+            return SimpleNamespace(execute=lambda: answers[message])
+
+        monkeypatch.setattr(project_wizard.inquirer, "confirm", confirm)
+    else:
+
+        def answer(prompt: str) -> str:
+            message = prompt.split(" (")[0]
+            questions.append(message)
+            return "y" if answers[message] else "n"
+
+        monkeypatch.setattr("builtins.input", answer)
+
+    result = CliRunner().invoke(womm, ["setup", "python", "-I", "--path", str(project)])
+
+    assert result.exit_code == 0, result.output
+    assert questions == list(answers)
+    assert (project / ".vscode").exists() is write_vscode
+    if write_vscode:
+        assert (project / ".vscode/settings.json").is_file()
+        assert (project / ".vscode/extensions.json").is_file()
+    else:
+        assert sorted(path.name for path in project.iterdir()) == ["pyproject.toml"]

@@ -302,6 +302,31 @@ class ToolingEnvironment:
             requirements.extend(value for value in values if isinstance(value, str))
         return {canonicalize_name(Requirement(value).name) for value in requirements}
 
+    def recovery_command(self) -> str:
+        """Describe an explicit reinstall from the restored project files."""
+        commands = {
+            "uv": "uv sync --locked --group dev",
+            "npm": "npm ci",
+            "pnpm": "pnpm install --frozen-lockfile",
+            "yarn": "yarn install --immutable",
+            "bun": "bun install --frozen-lockfile",
+        }
+        if self.manager == "pip":
+            python = (
+                ".venv/Scripts/python.exe" if os.name == "nt" else ".venv/bin/python"
+            )
+            return f"{python} -m pip install --group dev"
+        if any((self.project / name).is_file() for name in self.lockfiles):
+            return commands[self.manager]
+        # A newly resolved lockfile is removed if none existed before the update.
+        return {
+            "uv": "uv sync --group dev",
+            "npm": "npm install",
+            "pnpm": "pnpm install --no-frozen-lockfile",
+            "yarn": "yarn install --no-immutable",
+            "bun": "bun install",
+        }[self.manager]
+
     def synchronize(self, project: Path, stage: Path, names: list[str]) -> None:
         """Install the already-resolved lockfile or exact pip versions."""
         if self.manager == "uv":

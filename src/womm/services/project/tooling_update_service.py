@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import difflib
 import json
 import os
 import shutil
@@ -315,6 +316,22 @@ class ToolingUpdateService:
                 json.dumps(history, indent=2) + "\n"
             ).encode()
             report.files = sorted(changed)
+            report.diffs = {
+                name: "\n".join(
+                    difflib.unified_diff(
+                        (original[name] or b"")
+                        .decode("utf-8", errors="replace")
+                        .splitlines(),
+                        changed[name].decode("utf-8", errors="replace").splitlines(),
+                        fromfile=f"a/{name}"
+                        if original[name] is not None
+                        else "/dev/null",
+                        tofile=f"b/{name}",
+                        lineterm="",
+                    )
+                )
+                for name in report.files
+            }
             if dry_run:
                 report.message = (
                     "Preview complete; project files and environment were not changed"
@@ -395,11 +412,11 @@ class ToolingUpdateService:
                 if failed:
                     raise ProjectServiceError(
                         "tooling_update",
-                        f"Update failed and some files could not be restored: {', '.join(failed)}. Restore them from {backup.relative_to(project)} and synchronize the environment.",
+                        f"Update failed and some files could not be restored: {', '.join(failed)}. Restore them from {backup.relative_to(project)}, then run `{environment.recovery_command()}` in the project directory to synchronize the environment.",
                     ) from exc
                 raise ProjectServiceError(
                     "tooling_update",
-                    "Update failed: original files restored. The environment may be partially updated; synchronize it using the restored manifest/lockfile. A backup was retained.",
+                    f"Update failed: original files restored. The environment may be partially updated; run `{environment.recovery_command()}` in the project directory using the restored manifest/lockfile. Backup retained at {backup.relative_to(project)}.",
                 ) from exc
             report.files = sorted(changed)
             report.message = "Tooling updated and configuration validated"
