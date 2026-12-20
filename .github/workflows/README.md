@@ -75,6 +75,10 @@ describes the test category, not whether the full or smoke selection ran.
 
 Compare several PR runs against the original Windows slow baseline of
 20m23s (run 47714560976). The initial target is under five minutes for PR CI;
-it is a target to measure, not a guaranteed duration. Explicit E2E markers,
-fast-suite refactoring, per-test timeouts, and download-cache tuning follow
-in separate changes under #45.
+it is a target to measure, not a guaranteed duration. Native installs are
+explicitly marked `e2e` and also selected by `slow`;
+fast install/build tests using fakes remain in the fast jobs. Local pytest
+excludes `slow` by default, so native smoke commands explicitly select `e2e`.
+Test jobs sync only the `test` group plus the project runtime dependencies.
+Per-test timeouts and download-cache tuning follow in separate changes under
+#45.

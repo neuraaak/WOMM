@@ -238,7 +238,7 @@ def run(command: list[str], project: Path) -> None:
     assert result.returncode == 0, f"{command}:\n{result.stdout}\n{result.stderr}"
 
 
-@pytest.mark.slow
+@pytest.mark.e2e
 @pytest.mark.parametrize("manager", ["npm", "yarn"])
 def test_biome_patch_range_executes_with_its_package_layout(
     tmp_path: Path, manager: str
@@ -260,7 +260,7 @@ def test_biome_patch_range_executes_with_its_package_layout(
     run([*prefix, "run", "lint"], out)
 
 
-@pytest.mark.slow
+@pytest.mark.e2e
 @pytest.mark.skipif(shutil.which("uv") is None, reason="uv is not installed")
 @pytest.mark.parametrize("tooling", ["ruff", "black-isort"])
 @pytest.mark.parametrize("type_checker", ["ty", "mypy", "pyright"])
@@ -295,7 +295,7 @@ def test_python_toolchain_executes(
     run([uv, "build"], out)
 
 
-@pytest.mark.slow
+@pytest.mark.e2e
 @pytest.mark.skipif(shutil.which("npm") is None, reason="npm is not installed")
 @pytest.mark.parametrize("framework,tooling", JS_PROFILES)
 @pytest.mark.parametrize("typescript", [False, True])

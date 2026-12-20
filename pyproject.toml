@@ -151,9 +151,11 @@ security = { help = "Run Bandit and audit locked dependencies", sequence = [
     "bandit -c pyproject.toml -r src/womm",
     "pip-audit",
 ], default_item_type = "cmd" }
-test = { cmd = "pytest", help = "Run the test suite" }
-test-ci = { cmd = "pytest -n auto --cov-fail-under=60", help = "Run the test suite with the coverage gate" }
+test = { cmd = "pytest", help = "Run the fast test suite (no native E2E installs)" }
+test-ci = { cmd = "pytest -n auto --cov-fail-under=60", help = "Run fast tests with the CI coverage gate" }
 test-fast = { cmd = "pytest -m 'not slow'", help = "Run tests excluding slow tests" }
+test-e2e = { cmd = "pytest -m e2e --no-cov", help = "Run native E2E tests with real tools" }
+test-all = { cmd = "pytest -m ''", help = "Run all tests, including native E2E installs" }
 test-parallel = { cmd = "pytest -n auto", help = "Run tests in parallel" }
 pre-commit = { cmd = "pre-commit run --all-files", help = "Run every pre-commit hook" }
 sync-version = { cmd = "python .scripts/dev/update_version.py", help = "Synchronize _version.py with pyproject.toml" }
@@ -399,6 +401,8 @@ layers = [
 [tool.pytest.ini_options]
 minversion = "7.0"
 addopts = [
+    "-m",
+    "not slow",
     "--strict-markers",
     "--strict-config",
     "--import-mode=importlib",
@@ -418,6 +422,7 @@ python_files = ["test_*.py", "*_test.py"]
 python_classes = ["Test*"]
 python_functions = ["test_*"]
 markers = [
+    "e2e: runs real package managers or installs native tools (also selected by slow)",
     "slow: marks tests as slow (deselect with '-m \"not slow\"')",
     "integration: marks tests as integration tests",
     "robustness: marks tests as robustness tests",
