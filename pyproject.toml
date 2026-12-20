@@ -78,6 +78,8 @@ test = [
     "pytest-timeout>=2.4,<3",
     "import-linter>=2.17,<3",
     "grimp>=3.20,<4",
+    # The `tui` extra, so the CI test job covers the Textual prototype.
+    "textual>=8.2.8,<9",
 ]
 docs = [
     "mkdocs>=1.6.1,<2",
@@ -132,6 +134,15 @@ PyPI = "https://pypi.org/project/womm-cli/"
 [project.scripts]
 # Main CLI command
 womm = "womm.cli:main"
+# Textual prototype, needs the `tui` extra
+womm-tui = "womm.tui:main"
+
+# Prototype of the Textual interface (`womm-tui`), opt-in while it is a
+# prototype: `uv tool install "womm-cli[tui]"`.
+[project.optional-dependencies]
+tui = [
+    "textual>=8.2.8,<9",
+]
 
 # ///////////////////////////////////////////////////////////////
 # 🏃 DEVELOPMENT TASKS
@@ -212,6 +223,7 @@ packages = ["src/womm"]
 exclude = [
     "tests",
     "docs",
+    "design",
     "examples",
     "htmlcov",
     ".hooks",
@@ -378,7 +390,9 @@ name = "layer dependency flow"
 type = "layers"
 containers = ["womm"]
 layers = [
-    "cli",
+    # `tui` est un second point d'entrée (prototype Textual) : comme `cli`, il
+    # orchestre les interfaces et rend leurs Result, sans connaître `cli`.
+    "cli | tui",
     "commands",
     # Les interfaces orchestrent et renvoient des Result ; l'UI rend et
     # interagit. Aucune des deux ne doit connaître l'autre : c'est la commande

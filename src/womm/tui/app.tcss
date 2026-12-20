@@ -1,0 +1,63 @@
+/* WOMM Textual prototype: layout and look shared by every view. */
+
+#sidebar {
+    width: 24;
+    height: 1fr;
+    border: none;
+    border-right: tall $primary 30%;
+    background: $panel;
+    padding: 1 0;
+}
+
+#main { height: 1fr; }
+
+.view { padding: 1 2; }
+
+.view-title {
+    text-style: bold;
+    color: $primary;
+}
+
+.view-description {
+    color: $text-muted;
+    margin-bottom: 1;
+}
+
+.field-label {
+    color: $text-muted;
+    margin-top: 1;
+}
+
+.inline { height: auto; }
+.view Checkbox { border: none; padding: 0; background: transparent; }
+.inline > Vertical { height: auto; width: 1fr; margin-right: 2; }
+
+.split { height: auto; }
+.form { width: 34; height: auto; margin-right: 2; }
+.form.wide { width: 1fr; }
+.form > Button { margin-top: 1; width: 100%; }
+.split > OperationPanel { width: 1fr; }
+#questions { height: 20; border: round $primary 30%; padding: 0 1; }
+
+DataTable { height: auto; max-height: 20; }
+LoadingIndicator { height: 3; }
+
+#logo {
+    color: $primary;
+    text-style: bold;
+    margin-bottom: 1;
+}
+
+#cards {
+    grid-size: 3;
+    grid-gutter: 1 2;
+    height: auto;
+}
+
+.card {
+    height: auto;
+    min-height: 9;
+    border: round $primary 40%;
+    border-title-color: $primary;
+    padding: 1 2;
+}
