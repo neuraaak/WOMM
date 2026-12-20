@@ -170,10 +170,14 @@ def test_failed_install_restores_every_file(project, monkeypatch):
         raise OSError("simulated install failure")
 
     monkeypatch.setattr(ToolingEnvironment, "synchronize", fail)
-    with pytest.raises(ProjectServiceError, match="original files restored"):
+    with pytest.raises(ProjectServiceError, match="original files restored") as caught:
         ToolingUpdateService().update(out)
     assert snapshot(out) == before
-    assert list((out / ".womm-backups/update").iterdir())
+    backups = list((out / ".womm-backups/update").iterdir())
+    assert len(backups) == 1
+    assert (backups[0] / "pyproject.toml").read_bytes() == before["pyproject.toml"]
+    assert ToolingEnvironment(out, "python").recovery_command() in str(caught.value)
+    assert str(backups[0].relative_to(out)) in str(caught.value)
 
 
 def test_concurrent_edit_is_not_overwritten(project):
@@ -565,3 +569,109 @@ def test_real_native_resolver_validates_and_applies_update(
     assert applied.success and applied.backup_path
     again = ToolingUpdateService().update(project)
     assert again.message == "Tooling is already up to date"
+
+
+def test_preview_contains_real_diffs_without_writing_project(project):
+    out, calls = project
+    before = snapshot(out)
+    result = ToolingUpdateService().update(out, dry_run=True)
+    assert sorted(result.diffs) == result.files
+    diff = result.diffs["pyproject.toml"]
+    assert diff.startswith("--- a/pyproject.toml\n+++ b/pyproject.toml\n@@")
+    assert ' dummy-variable-rgx = "_.*" # local' in diff
+    assert "+[tool.ruff.lint]" in diff
+    assert result.diffs[".womm-update.json"].startswith(
+        "--- /dev/null\n+++ b/.womm-update.json\n"
+    )
+    assert snapshot(out) == before
+    assert calls == ["validate"]
+
+
+def test_confirmation_receives_same_diff_before_any_write(project):
+    out, calls = project
+    before = snapshot(out)
+
+    def decline(report):
+        assert snapshot(out) == before
+        assert report.diffs["pyproject.toml"]
+        assert sorted(report.diffs) == report.files
+        return False
+
+    result = ToolingUpdateService().update(out, approve=decline)
+    assert result.message == "Tooling update cancelled"
+    assert snapshot(out) == before
+    assert calls == ["validate"]
+
+
+def test_diff_display_treats_configuration_as_literal_text(monkeypatch):
+    from io import StringIO
+
+    from rich.console import Console
+
+    from womm.shared.results.update_results import ToolingUpdateResult
+    from womm.ui.project.setup import tooling_update_display
+
+    output = StringIO()
+    monkeypatch.setattr(
+        tooling_update_display,
+        "ezconsole",
+        Console(file=output, width=120, color_system=None),
+    )
+    diff = '--- a/ruff.toml\n+++ b/ruff.toml\n@@ -1 +1 @@\n-value="old"\n+value="[bold]local[/bold]"'
+    tooling_update_display.print_tooling_update_plan(
+        ToolingUpdateResult(success=True, diffs={"ruff.toml": diff})
+    )
+    rendered = output.getvalue()
+    for line in diff.splitlines():
+        assert line in rendered
+
+
+@pytest.mark.parametrize(
+    "manager,command",
+    [
+        ("uv", "uv sync --locked --group dev"),
+        ("pip", "-m pip install --group dev"),
+        ("npm", "npm ci"),
+        ("pnpm", "pnpm install --frozen-lockfile"),
+        ("yarn", "yarn install --immutable"),
+        ("bun", "bun install --frozen-lockfile"),
+    ],
+)
+def test_recovery_command_uses_restored_manifest_and_lock(tmp_path, manager, command):
+    language = "python" if manager in ("uv", "pip") else "javascript"
+    if manager == "uv":
+        (tmp_path / "uv.lock").touch()
+    elif language == "javascript":
+        (tmp_path / "package.json").write_text(
+            json.dumps({"packageManager": f"{manager}@1.0.0"}), encoding="utf-8"
+        )
+    environment = ToolingEnvironment(tmp_path, language)
+    for lockfile in environment.lockfiles:
+        (tmp_path / lockfile).touch()
+    assert command in environment.recovery_command()
+    if manager == "pip":
+        assert environment.recovery_command().startswith(".venv/")
+
+
+@pytest.mark.parametrize(
+    "manager,command",
+    [
+        ("uv", "uv sync --group dev"),
+        ("npm", "npm install"),
+        ("pnpm", "pnpm install --no-frozen-lockfile"),
+        ("yarn", "yarn install --no-immutable"),
+        ("bun", "bun install"),
+    ],
+)
+def test_recovery_without_an_original_lockfile_can_resolve_again(
+    tmp_path, manager, command
+):
+    if manager == "uv":
+        (tmp_path / "pyproject.toml").write_text("[tool.uv]\n", encoding="utf-8")
+        language = "python"
+    else:
+        (tmp_path / "package.json").write_text(
+            json.dumps({"packageManager": f"{manager}@1.0.0"}), encoding="utf-8"
+        )
+        language = "javascript"
+    assert ToolingEnvironment(tmp_path, language).recovery_command() == command

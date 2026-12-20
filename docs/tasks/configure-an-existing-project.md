@@ -100,7 +100,10 @@ WOMM reads the project's installed or locked versions, resolves the target
 versions in a temporary copy, applies its migration registry and validates the
 configuration with the target tools. The preview may download dependencies and
 use package-manager caches; it leaves the original project and environment
-unchanged. Applying shows the plan and asks for confirmation.
+unchanged. Both preview and confirmation show a unified text diff for each
+changed file, including lockfiles and update history. Applying asks for
+confirmation after displaying the diffs. Diffs include local configuration
+values; review terminal output before sharing it.
 
 Only development tools still declared in the project are managed. Removed tools
 are not added back. Application code, generation choices and the original
@@ -131,8 +134,31 @@ Before applying, WOMM stores the previous files in
 your project's `.gitignore`; backups can contain your local configuration.
 `.womm-update.json` records successful updates separately from generation
 provenance. If installation fails, WOMM restores the files and retains the
-backup. The environment may be partially updated: synchronize it using the
-restored manifest and lockfile. Pip has no persistent full dependency lock.
+backup. The environment may be partially updated. WOMM does not attempt another
+installation automatically: that may fail for the same reason or run project
+scripts again. Fix the installation error, then run the command shown in the
+error message from the project directory, using the restored files. With a
+restored lockfile, WOMM recommends:
+
+| Manager | Recovery command |
+| :------ | :--------------- |
+| uv | `uv sync --locked --group dev` |
+| pip | `.venv/bin/python -m pip install --group dev` (Windows: `.venv/Scripts/python.exe -m pip install --group dev`) |
+| npm | `npm ci` |
+| pnpm | `pnpm install --frozen-lockfile` |
+| Yarn | `yarn install --immutable` |
+| Bun | `bun install --frozen-lockfile` |
+
+If no lockfile existed before the update, WOMM removes the newly generated one
+when restoring the project and recommends a resolving install instead:
+`uv sync --group dev`, `npm install`, `pnpm install --no-frozen-lockfile`,
+`yarn install --no-immutable` or `bun install`. Versions may differ from the
+previous installation in this case.
+
+These commands synchronize dependencies; they do not reverse arbitrary install
+script side effects. If restoration of a file fails, restore the listed files
+from the reported backup directory before reinstalling. Pip has no persistent
+full dependency lock and cannot guarantee the previous dependency tree.
 
 ## ➡️ Next steps
 
