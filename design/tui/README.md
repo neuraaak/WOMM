@@ -191,7 +191,10 @@ there). `StepLog` (command output under a step) is not emitted yet.
 1. **Done:** interface shell, compact layout, overview, doctor, deps,
    create form with path completion, setup plan and log (simulated runs).
 2. Progress protocol: **done for setup** (CLI inline + `--plain`); create
-   flow, doctor and deps still to move.
+   flow still to move. `womm doctor` and `womm deps check|status|list`
+   print one marked line per finding and a footer
+   (`womm.ui.system.compact_display`, shared with the TUI doctor view),
+   plain words with `--plain`, in a pipe or in CI.
 3. Real setup and create in the TUI; activity panel showing the kept log
    records.
 4. Templates view with the `setup --update` diff preview.

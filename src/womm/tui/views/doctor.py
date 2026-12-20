@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-
 from rich.text import Text
 from textual import on, work
 from textual.app import ComposeResult
@@ -11,52 +9,9 @@ from textual.containers import Horizontal
 from textual.widgets import Button, DataTable, Label, LoadingIndicator
 
 from ...shared.results.doctor_results import DoctorResult
+from ...ui.system.compact_display import doctor_checks
 from .base import View
 from .marks import mark
-
-
-@dataclass(frozen=True)
-class Check:
-    """One line of the diagnostic."""
-
-    name: str
-    state: str
-    short: str
-    detail: str
-
-
-def doctor_checks(result: DoctorResult) -> list[Check]:
-    """Turn a diagnostic into checks, ``ok`` or ``warning`` or ``failed``."""
-    context = result.context_menu_status
-    context_ok = not context.startswith("unavailable")
-    writable = "writable" if result.data_dir_writable else "read-only"
-    return [
-        Check("WOMM", "ok", result.version, result.version),
-        Check(
-            "Executable",
-            "ok" if result.executable else "failed",
-            result.executable or "not found",
-            result.executable or "not found",
-        ),
-        Check(
-            "Data directory",
-            "ok" if result.data_dir_writable else "failed",
-            writable,
-            f"{result.data_dir} · {writable}",
-        ),
-        Check(
-            "On PATH",
-            "ok" if result.path_command else "warning",
-            "found" if result.path_command else "not found",
-            result.path_command or "not found · womm path add fixes it",
-        ),
-        Check(
-            "Context menu",
-            "ok" if context_ok else "warning",
-            context.split(" (")[0],
-            context,
-        ),
-    ]
 
 
 class DoctorView(View):

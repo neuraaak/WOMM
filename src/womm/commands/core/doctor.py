@@ -29,25 +29,41 @@ import typer
 
 
 def doctor_cmd(
+    plain: Annotated[
+        bool,
+        typer.Option(
+            "--plain",
+            help="Print plain lines, no colour (automatic in a pipe or in CI)",
+        ),
+    ] = False,
     verbose: Annotated[
         bool,
         typer.Option("-v", "--verbose", help="Enable verbose output (DEBUG level)"),
     ] = False,
 ) -> None:
     """Report the installed runtime without changing user configuration."""
+    import time
+
     from ezplog import LogLevel
 
     from ...interfaces import DoctorInterface
-    from ...ui.common import ezpl, ezprinter
-    from ...ui.system import render_doctor_result
+    from ...ui.common import ezconsole, ezpl
+    from ...ui.common.inline_progress import wants_plain
+    from ...ui.system.compact_display import print_doctor
 
     if verbose:
         ezpl.set_level(LogLevel.DEBUG.label)
 
-    ezprinter.print_header("Runtime Diagnostic")
-
-    result = DoctorInterface().diagnose()
-    render_doctor_result(result, verbose)
+    plain = wants_plain(plain, ezconsole)
+    started = time.monotonic()
+    if plain:
+        result = DoctorInterface().diagnose()
+    else:
+        with ezconsole.status("Diagnosing the runtime…", spinner="dots"):
+            result = DoctorInterface().diagnose()
+    print_doctor(
+        result, console=ezconsole, plain=plain, elapsed=time.monotonic() - started
+    )
 
 
 __all__ = ["doctor_cmd"]

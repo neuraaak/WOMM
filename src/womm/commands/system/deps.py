@@ -23,12 +23,24 @@ from __future__ import annotations
 # ///////////////////////////////////////////////////////////////
 # Standard library imports
 import sys
-from typing import Annotated
+import time
+from contextlib import AbstractContextManager, nullcontext
+from typing import TYPE_CHECKING, Annotated
 
 # Third-party imports
 import typer
 
 # Heavy imports stay in the callbacks: `womm -h` must not load them.
+if TYPE_CHECKING:
+    from rich.console import Console
+
+PlainOption = Annotated[
+    bool,
+    typer.Option(
+        "--plain",
+        help="Print plain lines, no colour (automatic in a pipe or in CI)",
+    ),
+]
 
 # ///////////////////////////////////////////////////////////////
 # MAIN DEPS GROUP
@@ -72,9 +84,10 @@ def deps_check(
     verbose: Annotated[
         bool,
         typer.Option(
-            "-v", "--verbose", help="Show version details for each component."
+            "-v", "--verbose", help="Show the version and path of each component."
         ),
     ] = False,
+    plain: PlainOption = False,
 ) -> None:
     """
     Check availability of all dependencies across both strata.
@@ -91,16 +104,23 @@ def deps_check(
     from ezplog import LogLevel
 
     from ...interfaces import DepsInterface
-    from ...ui.common import ezpl, ezprinter
-    from ...ui.system import render_deps_check_result
+    from ...ui.common import ezpl
+    from ...ui.system.compact_display import print_deps_check
 
     if verbose:
         ezpl.set_level(LogLevel.DEBUG.label)
 
-    ezprinter.print_header("Dependencies Check")
-
-    result = DepsInterface().check_all(detect_versions=verbose)
-    render_deps_check_result(result, verbose)
+    console, plain = _output(plain)
+    started = time.monotonic()
+    with _probing(console, plain):
+        result = DepsInterface().check_all(detect_versions=verbose)
+    print_deps_check(
+        result,
+        console=console,
+        plain=plain,
+        elapsed=time.monotonic() - started,
+        verbose=verbose,
+    )
     if not result.success:
         sys.exit(1)
     sys.exit(0 if (result.runtime_ok and result.package_managers_ok) else 1)
@@ -110,10 +130,9 @@ def deps_check(
 def deps_status(
     verbose: Annotated[
         bool,
-        typer.Option(
-            "-v", "--verbose", help="Show additional details in the status report."
-        ),
+        typer.Option("-v", "--verbose", help="Also show the path of each component."),
     ] = False,
+    plain: PlainOption = False,
 ) -> None:
     """
     Show a comprehensive dependency status table.
@@ -129,16 +148,23 @@ def deps_status(
     from ezplog import LogLevel
 
     from ...interfaces import DepsInterface
-    from ...ui.common import ezpl, ezprinter
-    from ...ui.system import render_deps_status_result
+    from ...ui.common import ezpl
+    from ...ui.system.compact_display import print_deps_status
 
     if verbose:
         ezpl.set_level(LogLevel.DEBUG.label)
 
-    ezprinter.print_header("Dependency Status")
-
-    result = DepsInterface().show_status(detect_versions=verbose)
-    render_deps_status_result(result, verbose)
+    console, plain = _output(plain)
+    started = time.monotonic()
+    with _probing(console, plain):
+        result = DepsInterface().show_status(detect_versions=True)
+    print_deps_status(
+        result,
+        console=console,
+        plain=plain,
+        elapsed=time.monotonic() - started,
+        verbose=verbose,
+    )
     sys.exit(0 if result.success else 1)
 
 
@@ -147,6 +173,7 @@ def deps_list(
     verbose: Annotated[
         bool, typer.Option("-v", "--verbose", help="Reserved for future use.")
     ] = False,
+    plain: PlainOption = False,
 ) -> None:
     """
     List the dependencies WOMM knows about (static inventory).
@@ -161,17 +188,36 @@ def deps_list(
     from ezplog import LogLevel
 
     from ...interfaces import DepsInterface
-    from ...ui.common import ezpl, ezprinter
-    from ...ui.system import render_deps_inventory_result
+    from ...ui.common import ezpl
+    from ...ui.system.compact_display import print_deps_inventory
 
     if verbose:
         ezpl.set_level(LogLevel.DEBUG.label)
 
-    ezprinter.print_header("Dependency Inventory")
-
+    console, plain = _output(plain)
     result = DepsInterface().list_all()
-    render_deps_inventory_result(result)
+    print_deps_inventory(result, console=console, plain=plain)
     sys.exit(0 if result.success else 1)
+
+
+# ///////////////////////////////////////////////////////////////
+# HELPERS
+# ///////////////////////////////////////////////////////////////
+
+
+def _output(plain: bool) -> tuple[Console, bool]:
+    """The console to print to, and whether to print plain lines."""
+    from ...ui.common import ezconsole
+    from ...ui.common.inline_progress import wants_plain
+
+    return ezconsole, wants_plain(plain, ezconsole)
+
+
+def _probing(console: Console, plain: bool) -> AbstractContextManager[object]:
+    """A spinner while the machine is probed, in a terminal only."""
+    if plain:
+        return nullcontext()
+    return console.status("Probing the runtimes and package managers…")
 
 
 # ///////////////////////////////////////////////////////////////

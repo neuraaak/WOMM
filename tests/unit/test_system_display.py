@@ -26,16 +26,8 @@ import pytest
 
 # Local imports
 from womm.shared.results import (
-    DependencyCheckResult,
-    DependencyInventoryResult,
-    DependencyStatusResult,
-    DoctorResult,
     EnvironmentRefreshResult,
     SystemDetectionResult,
-)
-from womm.shared.results.dependency_results import (
-    DependencyInventoryEntry,
-    DependencyProbe,
 )
 from womm.ui.system import display as display_module
 
@@ -198,53 +190,6 @@ def test_render_system_detection_result_failure(monkeypatch):
 
 
 # ///////////////////////////////////////////////////////////////
-# DOCTOR
-# ///////////////////////////////////////////////////////////////
-
-
-def test_render_doctor_result_reports_all_fields(monkeypatch):
-    ezprinter, ezconsole, _ = _patch_ui(monkeypatch)
-    result = DoctorResult(
-        success=True,
-        version="1.0.0",
-        executable="/usr/bin/womm",
-        data_dir="/home/user/.womm",
-        data_dir_writable=True,
-        path_command="/usr/bin/womm",
-        context_menu_status="0 entries",
-    )
-
-    display_module.render_doctor_result(result, verbose=True)
-
-    ezprinter.success.assert_any_call("Data directory: /home/user/.womm (writable)")
-    ezprinter.info.assert_any_call("Executable: /usr/bin/womm")
-    ezconsole.print.assert_called()
-
-
-def test_render_doctor_result_warns_when_data_dir_not_writable(monkeypatch):
-    ezprinter, _, _ = _patch_ui(monkeypatch)
-    result = DoctorResult(
-        success=True,
-        data_dir="/root/.womm",
-        data_dir_writable=False,
-    )
-
-    display_module.render_doctor_result(result)
-
-    ezprinter.warning.assert_any_call("Data directory: /root/.womm (not writable)")
-
-
-def test_render_doctor_result_failure(monkeypatch):
-    ezprinter, _, _ = _patch_ui(monkeypatch)
-    result = DoctorResult(success=False, message="boom", error="detail")
-
-    display_module.render_doctor_result(result)
-
-    ezprinter.error.assert_called_once_with("boom")
-    ezprinter.info.assert_any_call("detail")
-
-
-# ///////////////////////////////////////////////////////////////
 # ENVIRONMENT REFRESH
 # ///////////////////////////////////////////////////////////////
 
@@ -276,121 +221,3 @@ def test_render_environment_refresh_result_failure(monkeypatch):
 
     ezprinter.error.assert_called_once_with("Environment refresh failed")
     ezprinter.info.assert_any_call("registry error")
-
-
-# ///////////////////////////////////////////////////////////////
-# DEPENDENCY CHECK / STATUS / INVENTORY
-# ///////////////////////////////////////////////////////////////
-
-
-def test_render_deps_check_result_reports_both_strata(monkeypatch):
-    ezprinter, ezconsole, _ = _patch_ui(monkeypatch)
-    result = DependencyCheckResult(
-        success=True,
-        runtime=[DependencyProbe(name="python", available=False)],
-        package_managers=[DependencyProbe(name="uv", available=True, version="1.0")],
-    )
-
-    display_module.render_deps_check_result(result, verbose=True)
-
-    ezprinter.warning.assert_any_call("✗ python: N/A")
-    ezprinter.success.assert_any_call("✓ uv: v1.0")
-    ezconsole.print.assert_any_call("")
-
-
-def test_render_deps_check_result_missing_runtime_shows_panel(monkeypatch):
-    _, ezconsole, _ = _patch_ui(monkeypatch)
-    result = DependencyCheckResult(
-        success=True,
-        runtime=[DependencyProbe(name="node", available=False)],
-        package_managers=[DependencyProbe(name="uv", available=True)],
-    )
-
-    display_module.render_deps_check_result(result)
-
-    panels = [
-        call.args[0]
-        for call in ezconsole.print.call_args_list
-        if call.args and hasattr(call.args[0], "title")
-    ]
-    assert any(panel.title == "Missing Runtimes" for panel in panels)
-
-
-def test_render_deps_check_result_all_present_hides_missing_panel(monkeypatch):
-    _, ezconsole, _ = _patch_ui(monkeypatch)
-    result = DependencyCheckResult(
-        success=True,
-        runtime=[DependencyProbe(name="python", available=True)],
-        package_managers=[DependencyProbe(name="uv", available=True)],
-    )
-
-    display_module.render_deps_check_result(result)
-
-    panels = [
-        call.args[0]
-        for call in ezconsole.print.call_args_list
-        if call.args and hasattr(call.args[0], "title")
-    ]
-    assert not any(panel.title == "Missing Runtimes" for panel in panels)
-
-
-def test_render_deps_check_result_failure_shows_troubleshooting(monkeypatch):
-    ezprinter, ezconsole, _ = _patch_ui(monkeypatch)
-    result = DependencyCheckResult(success=False, message="boom", error="detail")
-
-    display_module.render_deps_check_result(result)
-
-    ezprinter.error.assert_called_once_with("boom")
-    ezprinter.info.assert_any_call("detail")
-    ezconsole.print.assert_called()
-
-
-def test_render_deps_status_result_verbose(monkeypatch):
-    _, ezconsole, _ = _patch_ui(monkeypatch)
-    result = DependencyStatusResult(
-        success=True,
-        runtime=[DependencyProbe(name="python", available=True, version="3.13")],
-        package_managers=[DependencyProbe(name="uv", available=False)],
-    )
-
-    display_module.render_deps_status_result(result, verbose=True)
-
-    ezconsole.print.assert_called()
-
-
-def test_render_deps_status_result_failure_shows_troubleshooting(monkeypatch):
-    ezprinter, ezconsole, _ = _patch_ui(monkeypatch)
-    result = DependencyStatusResult(success=False, message="boom", error="detail")
-
-    display_module.render_deps_status_result(result)
-
-    ezprinter.error.assert_called_once_with("boom")
-    ezprinter.info.assert_any_call("detail")
-    ezconsole.print.assert_called()
-
-
-def test_render_deps_inventory_result_lists_both_strata(monkeypatch):
-    ezprinter, _, _ = _patch_ui(monkeypatch)
-    result = DependencyInventoryResult(
-        success=True,
-        runtime=[DependencyInventoryEntry(name="python", detail="3.13+")],
-        package_managers=[
-            DependencyInventoryEntry(name="uv", detail="requires python")
-        ],
-    )
-
-    display_module.render_deps_inventory_result(result)
-
-    ezprinter.info.assert_any_call("  • python (3.13+)")
-    ezprinter.info.assert_any_call("  • uv (requires python)")
-
-
-def test_render_deps_inventory_result_failure_shows_troubleshooting(monkeypatch):
-    ezprinter, ezconsole, _ = _patch_ui(monkeypatch)
-    result = DependencyInventoryResult(success=False, message="boom", error="detail")
-
-    display_module.render_deps_inventory_result(result)
-
-    ezprinter.error.assert_called_once_with("boom")
-    ezprinter.info.assert_any_call("detail")
-    ezconsole.print.assert_called()
