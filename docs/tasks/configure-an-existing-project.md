@@ -65,6 +65,13 @@ A JavaScript project is installed with the package manager it declares: the
 `packageManager` field of `package.json`, then its lockfile, and npm otherwise.
 WOMM adds no linter, formatter or git hook of its own.
 
+For a standalone project nested inside another JavaScript project, keep a local
+`yarn.lock` (initially empty before the first Yarn install), or a local
+`pnpm-workspace.yaml` with `packages: ["."]`, so the package manager does not use
+the parent project. Official templates include the marker for the selected
+manager. Existing projects that intentionally belong to a workspace should keep
+their workspace configuration.
+
 A Python project with a `uv.lock` or a `[tool.uv]` table in its `pyproject.toml`
 is set up with uv: `uv sync --group dev`, or `uv venv` with `--virtual-env`
 alone. uv picks the Python version the project asks for and writes `uv.lock`;

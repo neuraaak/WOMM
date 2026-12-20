@@ -122,6 +122,12 @@ def test_each_package_manager_renders(tmp_path: Path, manager: str):
     out = render(tmp_path / manager, package_manager=manager)
 
     assert (out / "package.json").is_file()
+    assert (out / "yarn.lock").is_file() is (manager == "yarn")
+    assert (out / "pnpm-workspace.yaml").is_file() is (manager == "pnpm")
+    if manager == "pnpm":
+        assert yaml.safe_load((out / "pnpm-workspace.yaml").read_text()) == {
+            "packages": ["."]
+        }
 
 
 @pytest.mark.parametrize("license_id", ["MIT", "Apache-2.0", "proprietary"])

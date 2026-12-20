@@ -17,6 +17,10 @@ CI installs only from that lockfile.
 {% if package_manager != "bun" %}This project supports Node.js 24 and 26; `.nvmrc` selects Node.js 24 for
 local development.
 {% endif %}{% if package_manager in ("pnpm", "yarn") %}
+The generated `{% if package_manager == "yarn" %}yarn.lock{% else %}pnpm-workspace.yaml{% endif %}`
+marks this directory as its own project, even inside another JavaScript project.
+Keep this file when moving or copying the project.
+
 Install Corepack before using {{ package_manager }} on Node.js 26, then run `corepack enable`.
 {% endif %}
 ## Layout

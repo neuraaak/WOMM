@@ -487,6 +487,15 @@ def test_generated_profiles_validate_with_real_target_tools(
 def test_real_native_resolver_validates_and_applies_update(
     tmp_path, language, package_manager
 ):
+    # Reproduce package-manager discovery in a home containing a JS project.
+    (tmp_path / "package.json").write_text(
+        '{"name":"parent","private":true,"packageManager":"yarn@4.6.0"}',
+        encoding="utf-8",
+    )
+    (tmp_path / "yarn.lock").touch()
+    (tmp_path / "pnpm-workspace.yaml").write_text(
+        'packages:\n  - "unrelated/*"\n', encoding="utf-8"
+    )
     project = tmp_path / "real"
     project.mkdir()
     (project / ".womm-template.json").write_text(
@@ -510,9 +519,9 @@ def test_real_native_resolver_validates_and_applies_update(
         )
         if not prefix[0]:
             pytest.skip(f"{package_manager} unavailable")
-        if package_manager == "yarn":
-            # Match the official template instead of Corepack's global default.
-            version = "4.6.0"
+        if package_manager in ("yarn", "pnpm"):
+            # Match the official template without consulting an enclosing project.
+            version = {"yarn": "4.6.0", "pnpm": "10.0.0"}[package_manager]
         else:
             version = execute([*prefix, "--version"], project).strip()
         (project / "package.json").write_text(
@@ -534,6 +543,12 @@ def test_real_native_resolver_validates_and_applies_update(
             else '{/* custom */"$schema":"./node_modules/@biomejs/biome/configuration_schema.json","formatter":{"indentStyle":"space"}}',
             encoding="utf-8",
         )
+        if package_manager == "yarn":
+            (project / "yarn.lock").touch()
+        elif package_manager == "pnpm":
+            (project / "pnpm-workspace.yaml").write_text(
+                'packages:\n  - "."\n', encoding="utf-8"
+            )
         args = (
             ["install", "--package-lock-only", "--ignore-scripts"]
             if package_manager == "npm"
