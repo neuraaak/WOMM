@@ -61,6 +61,17 @@ def _update_check_enabled() -> bool:
     return sys.stderr.isatty()
 
 
+# Any non-empty value keeps `womm` alone on the welcome screen.
+NO_INTERFACE_ENV = "WOMM_NO_TUI"
+
+
+def _interface_enabled() -> bool:
+    """Open the full-screen interface only for a person at a terminal."""
+    if os.environ.get(NO_INTERFACE_ENV) or os.environ.get("CI"):
+        return False
+    return sys.stdin.isatty() and sys.stdout.isatty()
+
+
 def _report_update() -> None:
     """Print a one-line notice on stderr when a newer release exists."""
     # Imported here: deciding whether to check must cost nothing.
@@ -141,11 +152,19 @@ def _womm(
         ),
     ] = False,
 ) -> None:
-    """Works On My Machine - Universal development tools."""
+    """Works On My Machine - Universal development tools.
+
+    Without a command, opens the interface in the terminal.
+    """
     if ctx.invoked_subcommand is not None:
         if _update_check_enabled():
             # Runs once the command is done, failed runs included.
             ctx.call_on_close(_report_update)
+    elif _interface_enabled():
+        # Imported here: `womm --version` and `womm -h` must not load Textual.
+        from .tui import main as run_interface
+
+        run_interface()
     else:
         # Imported here: the logger setup must not slow down `--version`/`-h`.
         from rich.text import Text

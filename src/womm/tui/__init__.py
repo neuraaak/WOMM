@@ -1,25 +1,17 @@
 #!/usr/bin/env python3
 # ///////////////////////////////////////////////////////////////
-# TUI - Textual prototype of the WOMM interface
+# TUI - Textual interface of WOMM
 # Project: works-on-my-machine
 # ///////////////////////////////////////////////////////////////
 
 """
-Textual prototype of the WOMM interface.
+Textual interface of WOMM, opened by ``womm`` alone in a terminal.
 
-A second entry point beside the Typer CLI: it calls the same interfaces and
-renders their Result objects in a full-screen application. Textual is an
-optional dependency (the ``tui`` extra), so this module imports it only when
-the application starts.
+It calls the same interfaces as the commands and renders their Result
+objects in a full-screen application.
 """
 
 from __future__ import annotations
-
-# ///////////////////////////////////////////////////////////////
-# IMPORTS
-# ///////////////////////////////////////////////////////////////
-# Standard library imports
-import sys
 
 # ///////////////////////////////////////////////////////////////
 # FUNCTIONS
@@ -27,17 +19,9 @@ import sys
 
 
 def main() -> None:
-    """Start the Textual application, or explain how to install it."""
-    try:
-        from .app import WommApp
-    except ModuleNotFoundError as error:
-        if error.name is None or not error.name.startswith("textual"):
-            raise
-        sys.stderr.write(
-            "The WOMM interface needs the 'tui' extra:\n"
-            '  uv tool install "womm-cli[tui]"\n'
-        )
-        raise SystemExit(1) from error
+    """Run the full-screen interface until the person quits."""
+    # Imported here: `womm --version` and `womm -h` must not load Textual.
+    from .app import WommApp
 
     WommApp().run()
 
