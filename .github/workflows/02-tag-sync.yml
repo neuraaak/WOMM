@@ -17,7 +17,7 @@ jobs:
     name: CI gate
     uses: ./.github/workflows/01-ci.yml
     with:
-      full-windows: true
+      full-native: true
 
   tag-sync:
     name: Tag sync

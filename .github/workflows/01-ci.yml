@@ -7,14 +7,14 @@ on:
     - cron: "17 3 * * *"
   workflow_call:
     inputs:
-      full-windows:
-        description: Run all native Windows tests before tagging or publishing
+      full-native:
+        description: Run all native Linux and Windows tests before tagging or publishing
         type: boolean
         default: true
   workflow_dispatch:
     inputs:
-      full-windows:
-        description: Run all native Windows tests
+      full-native:
+        description: Run all native Linux and Windows tests
         type: boolean
         default: true
 
@@ -90,26 +90,34 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Keep existing check names stable. The Windows slow cell runs three
-        # native smoke cases on PRs, and the full suite nightly / when called
-        # by 02-tag-sync (full-windows defaults to true for workflow_call).
+        # Fast tests cover every OS/Python pair. Native slow tests use the
+        # minimum supported Python on both OSes: smoke cases on PRs, full
+        # coverage of native profiles nightly and before tagging/publishing.
         include:
           - os: ubuntu-24.04
             python: "3.13"
-            suite: all
+            suite: fast
             timeout: 25
-            command: poe test-ci
+            command: poe test-ci -m "not slow"
           - os: windows-latest
             python: "3.13"
             suite: fast
             timeout: 15
             command: poe test-ci -m "not slow"
+          - os: ubuntu-24.04
+            python: "3.13"
+            suite: slow
+            timeout: 25
+            command: >-
+              ${{ (github.event_name == 'schedule' || inputs.full-native)
+                && 'poe test -m slow --no-cov'
+                || 'poe test --no-cov tests/unit/test_official_template_tooling.py::test_python_toolchain_executes[none-ty-ruff] tests/unit/test_official_template_tooling.py::test_javascript_toolchain_executes[True-none-biome] tests/unit/test_tooling_update.py::test_real_pip_update_uses_only_project_local_tools' }}
           - os: windows-latest
             python: "3.13"
             suite: slow
             timeout: 40
             command: >-
-              ${{ (github.event_name == 'schedule' || inputs.full-windows)
+              ${{ (github.event_name == 'schedule' || inputs.full-native)
                 && 'poe test -m slow --no-cov'
                 || 'poe test --no-cov tests/unit/test_official_template_tooling.py::test_python_toolchain_executes[none-ty-ruff] tests/unit/test_official_template_tooling.py::test_javascript_toolchain_executes[True-none-biome] tests/unit/test_tooling_update.py::test_real_pip_update_uses_only_project_local_tools' }}
           - os: ubuntu-24.04
@@ -137,17 +145,16 @@ jobs:
       # Match the managers declared by the official templates. Install them
       # explicitly so the native suite cannot pass by skipping missing tools.
       - name: Configure native tools
-        if: matrix.suite == 'all' || (matrix.suite == 'slow' && (github.event_name == 'schedule' || inputs.full-windows))
+        if: matrix.suite == 'slow' && (github.event_name == 'schedule' || inputs.full-native)
         # Corepack also installs a pnpm shim: install the pinned pnpm last.
         run: |
           npm install --global --force corepack@0.34.0
           npm install --global --force --allow-scripts=bun pnpm@10.0.0 bun@1.2.0
       - name: Verify native tools
-        if: matrix.suite == 'all' || matrix.suite == 'slow'
+        if: matrix.suite == 'slow'
         run: >-
           python -c "import shutil, subprocess; tools = ['uv', 'npm', 'node'] +
-          (['corepack', 'pnpm', 'bun'] if '${{ matrix.suite }}' == 'all' or
-          '${{ github.event_name == 'schedule' || inputs.full-windows }}' == 'true' else []);
+          (['corepack', 'pnpm', 'bun'] if '${{ github.event_name == 'schedule' || inputs.full-native }}' == 'true' else []);
           missing = [tool for tool in tools if not shutil.which(tool)];
           assert not missing, f'Missing native test tools: {missing}';
           [subprocess.run([shutil.which(tool), '--version'], check=True, timeout=60) for tool in tools]"
