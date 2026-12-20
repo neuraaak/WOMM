@@ -11,6 +11,10 @@ from __future__ import annotations
 # Standard library imports
 import asyncio
 from collections.abc import Awaitable, Callable
+from dataclasses import replace
+from threading import Event
+
+import pytest
 
 # Third-party imports
 from textual.pilot import Pilot
@@ -18,9 +22,12 @@ from textual.widgets import Checkbox, DataTable, Input, Label
 
 # Local imports
 from womm import tui
+from womm.shared.progress import ProgressSink
+from womm.shared.results.project_results import ProjectSetupResult
 from womm.tui.app import DESTINATIONS, WommApp
-from womm.tui.backend import load_template_questions
+from womm.tui.backend import Backend, SetupRequest, load_template_questions
 from womm.tui.sample import sample_backend
+from womm.tui.views.setup import SetupView
 from womm.tui.widgets.confirm import ConfirmScreen
 from womm.tui.widgets.operation import OperationPanel
 from womm.tui.widgets.steps import StepList, StepState
@@ -29,11 +36,14 @@ from womm.tui.widgets.template_form import TemplateForm, visible_questions
 SIZE = (120, 36)
 
 
-def run_app(scenario: Callable[[WommApp, Pilot[None]], Awaitable[None]]) -> None:
+def run_app(
+    scenario: Callable[[WommApp, Pilot[None]], Awaitable[None]],
+    backend: Backend | None = None,
+) -> None:
     """Run ``scenario`` against the app on the sample backend."""
 
     async def main() -> None:
-        app = WommApp(sample_backend())
+        app = WommApp(backend or sample_backend())
         async with app.run_test(size=SIZE) as pilot:
             await pilot.pause()
             await app.workers.wait_for_complete()
@@ -163,11 +173,14 @@ def test_setup_runs_its_plan_and_skips_unrequested_steps() -> None:
         app.show("setup")
         await pilot.pause()
         await pilot.press("ctrl+r")
+        await pilot.pause()
+        assert isinstance(app.screen, ConfirmScreen)
+        await pilot.press("y")
         await settle(app, pilot)
 
         steps = app.query_one("#setup StepList", StepList).steps
         states = {step.key: step.state for step in steps}
-        assert states["vscode"] is StepState.SKIPPED
+        assert "vscode" not in states
         assert states["deps"] is StepState.DONE
         summary = app.query_one("#setup OperationPanel .summary", Label)
         assert "Done" in str(summary.render())
@@ -231,3 +244,188 @@ def test_operation_panel_loads_a_plan_with_every_step_pending() -> None:
         assert all(step.state is StepState.PENDING for step in steps.steps)
 
     run_app(scenario)
+
+
+@pytest.mark.parametrize(
+    "mode", ["ok", "early_failure", "step_failure", "warning", "exception"]
+)
+def test_setup_reports_real_results_and_finalizes_unfinished_steps(mode: str) -> None:
+    calls: list[SetupRequest] = []
+
+    def execute(request: SetupRequest, progress: ProgressSink) -> ProjectSetupResult:
+        calls.append(request)
+        progress.plan([("check", "Check runtime"), ("deps", "Dependencies")])
+        progress.start("check")
+        if mode == "exception":
+            raise OSError("setup unavailable")
+        progress.finish("check", "failed" if mode == "early_failure" else "ok")
+        if mode == "early_failure":
+            return ProjectSetupResult(success=False, error="runtime missing")
+        progress.start("deps", "installing")
+        progress.finish("deps", "failed" if mode == "step_failure" else "ok")
+        return ProjectSetupResult(
+            success=True,
+            warnings=["dependencies need attention"]
+            if mode in ("warning", "step_failure")
+            else [],
+        )
+
+    async def scenario(app: WommApp, pilot: Pilot[None]) -> None:
+        app.show("setup")
+        await pilot.pause()
+        view = app.query_one(SetupView)
+        view.action_run()
+        await pilot.pause()
+        assert calls == []
+        assert isinstance(app.screen, ConfirmScreen)
+        await pilot.press("y")
+        await settle(app, pilot)
+        assert len(calls) == 1
+        assert calls[0].install_deps
+        assert calls[0].setup_git_hooks
+        assert not calls[0].setup_vscode
+        steps = app.query_one("#setup StepList", StepList).steps
+        assert not any(
+            step.state in (StepState.PENDING, StepState.RUNNING) for step in steps
+        )
+        summary = str(app.query_one("#setup .summary", Label).render())
+        if mode in ("early_failure", "step_failure", "exception"):
+            assert "Failed" in summary
+        elif mode == "warning":
+            assert "warnings" in summary
+        else:
+            assert "Done" in summary
+        assert not app.query_one("#setup #run").disabled
+        if mode in ("early_failure", "exception"):
+            assert steps[1].state is StepState.SKIPPED
+        if mode == "ok":
+            assert all(step.elapsed is not None for step in steps)
+
+    run_app(scenario, replace(sample_backend(), setup_project=execute))
+
+
+def test_setup_cancel_and_double_run_never_start_extra_operations() -> None:
+    calls: list[SetupRequest] = []
+    started, release = Event(), Event()
+
+    def execute(request: SetupRequest, progress: ProgressSink) -> ProjectSetupResult:
+        calls.append(request)
+        progress.plan([("check", "Check runtime")])
+        progress.start("check")
+        started.set()
+        assert release.wait(10)
+        progress.finish("check")
+        return ProjectSetupResult(success=True)
+
+    async def scenario(app: WommApp, pilot: Pilot[None]) -> None:
+        app.show("setup")
+        await pilot.pause()
+        view = app.query_one(SetupView)
+        view.action_run()
+        view.action_run()
+        await pilot.pause()
+        await pilot.press("escape")
+        assert calls == []
+        assert not app.query_one("#setup #run").disabled
+        view.action_run()
+        await pilot.pause()
+        await pilot.press("y")
+        try:
+            assert await asyncio.to_thread(started.wait, 5)
+            view.action_run()
+            assert app.query_one("#setup #project-path").disabled
+            assert app.query_one("#setup #install_deps").disabled
+            app.show("doctor")
+            await pilot.pause()
+            assert app.current_view.id == "doctor"
+            app.show("setup")
+            view.action_run()
+            assert len(calls) == 1
+        finally:
+            release.set()
+        await settle(app, pilot)
+        assert len(calls) == 1
+        assert not app.query_one("#setup #run").disabled
+
+    run_app(scenario, replace(sample_backend(), setup_project=execute))
+
+
+def test_setup_invalid_destination_cannot_be_confirmed() -> None:
+    def invalid(_request: SetupRequest) -> list[tuple[str, str]]:
+        raise ValueError("Project directory does not exist")
+
+    async def scenario(app: WommApp, pilot: Pilot[None]) -> None:
+        app.show("setup")
+        await pilot.pause()
+        app.query_one(SetupView).action_run()
+        await pilot.pause()
+        assert not isinstance(app.screen, ConfirmScreen)
+        assert "does not exist" in str(app.query_one("#setup .summary", Label).render())
+
+    run_app(scenario, replace(sample_backend(), plan_setup=invalid))
+
+
+def test_simulated_create_never_calls_real_setup() -> None:
+    calls: list[SetupRequest] = []
+
+    def execute(request: SetupRequest, _progress: ProgressSink) -> ProjectSetupResult:
+        calls.append(request)
+        return ProjectSetupResult(success=True)
+
+    async def scenario(app: WommApp, pilot: Pilot[None]) -> None:
+        app.show("create")
+        await pilot.pause()
+        app.query_one("#q-project_name", Input).value = "acme-api"
+        assert app.query_one("#then-setup", Checkbox).disabled
+        await pilot.press("ctrl+r")
+        await pilot.pause()
+        await pilot.press("y")
+        await settle(app, pilot)
+        assert calls == []
+        assert app.current_view.id == "create"
+
+    run_app(scenario, replace(sample_backend(), setup_project=execute))
+
+
+def test_setup_uses_real_backend_for_an_existing_project(tmp_path, monkeypatch) -> None:
+    from womm.interfaces.project.setup_interface import ProjectSetupInterface
+    from womm.services.project.python_environment_service import (
+        PythonEnvironmentService,
+    )
+    from womm.shared.results import ProjectCreationResult
+
+    monkeypatch.setattr(ProjectSetupInterface, "_check_dependencies", lambda *_args: "")
+    destinations = []
+
+    def create_environment(_self, path):
+        destinations.append(path)
+        (path / ".venv").mkdir()
+        return ProjectCreationResult(success=True)
+
+    monkeypatch.setattr(
+        PythonEnvironmentService, "setup_virtual_environment", create_environment
+    )
+    backend = replace(
+        sample_backend(),
+        cwd=tmp_path,
+        plan_setup=Backend().plan_setup,
+        setup_project=Backend().setup_project,
+    )
+
+    async def scenario(app: WommApp, pilot: Pilot[None]) -> None:
+        app.show("setup")
+        app.query_one("#setup #install_deps", Checkbox).value = False
+        app.query_one("#setup #git_hooks", Checkbox).value = False
+        await settle(app, pilot)
+        app.query_one(SetupView).action_run()
+        await pilot.pause()
+        assert destinations == []
+        await pilot.press("y")
+        await settle(app, pilot)
+        assert destinations == [tmp_path.resolve()]
+        steps = app.query_one("#setup StepList", StepList).steps
+        assert [step.key for step in steps] == ["check", "venv"]
+        assert all(step.state is StepState.DONE for step in steps)
+        assert (tmp_path / ".venv").is_dir()
+
+    run_app(scenario, backend)

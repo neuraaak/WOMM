@@ -81,6 +81,32 @@ class ProjectSetupInterface:
     # PUBLIC METHODS
     # ///////////////////////////////////////////////////////////////
 
+    def plan_setup(
+        self,
+        project_path: Path,
+        project_type: str,
+        *,
+        virtual_env: bool = False,
+        install_deps: bool = False,
+        setup_git_hooks: bool = False,
+        setup_vscode: bool = False,
+    ) -> list[tuple[str, str]]:
+        """Preview the setup steps without changing the project."""
+        validate_project_path(project_path, must_exist=True, require_empty=False)
+        project_path = project_path.resolve()
+        profile = resolve_setup_profile(project_type)
+        if profile is None:
+            raise ValueError(f"Unsupported project type for setup: {project_type}")
+        return self._setup_plan(
+            project_path,
+            profile,
+            use_uv=profile.language == "python" and uses_uv(project_path),
+            virtual_env=virtual_env,
+            install_deps=install_deps,
+            setup_git_hooks=setup_git_hooks,
+            setup_vscode=setup_vscode,
+        )
+
     def setup_project(
         self,
         project_path: Path,

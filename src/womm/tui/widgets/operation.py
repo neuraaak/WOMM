@@ -20,6 +20,7 @@ from __future__ import annotations
 # ///////////////////////////////////////////////////////////////
 # Standard library imports
 import time
+from collections.abc import Callable, Sequence
 
 # Third-party imports
 from rich.text import Text
@@ -31,7 +32,11 @@ from textual.widgets import Label, ProgressBar, RichLog
 from textual.worker import get_current_worker
 
 # Local imports
+from ...shared.progress import ProgressSink
+from ...shared.results.project_results import ProjectSetupResult
+from ..backend import SetupRequest
 from ..demo import DemoPlan, DemoStep
+from ..progress import SetupProgress
 from .steps import StepList, StepState
 
 # ///////////////////////////////////////////////////////////////
@@ -95,6 +100,60 @@ class OperationPanel(Vertical):
         log.clear()
         log.write(Text("Nothing run yet. ctrl+r runs the plan above.", style="dim"))
 
+    def show_plan(self, steps: Sequence[tuple[str, str]]) -> None:
+        """Show a real setup plan, without clearing the kept journal."""
+        self.query_one(StepList).reset(steps)
+        self.query_one(ProgressBar).update(total=len(steps), progress=0)
+        self.query_one(".summary", Label).update("")
+
+    def start_step(self, key: str, detail: str = "") -> None:
+        """Start one interface-reported step."""
+        self.query_one(StepList).start(key, detail)
+
+    def finish_step(self, key: str, state: StepState, detail: str = "") -> None:
+        """Finish one interface-reported step."""
+        steps = self.query_one(StepList)
+        steps.finish(key, state, detail)
+        self.query_one(ProgressBar).update(
+            total=len(steps.steps), progress=steps.finished
+        )
+
+    @work(thread=True, group="setup")
+    def run_setup(
+        self,
+        request: SetupRequest,
+        execute: Callable[[SetupRequest, ProgressSink], ProjectSetupResult],
+    ) -> None:
+        """Run the real interface off the event loop."""
+        try:
+            result = execute(request, SetupProgress(self))
+        except Exception as error:
+            result = ProjectSetupResult(success=False, error=str(error))
+        self.app.call_from_thread(self._setup_done, result)
+
+    def prepare_setup(self, steps: Sequence[tuple[str, str]]) -> None:
+        """Reset the display before starting a confirmed setup."""
+        self.query_one("#plan").border_title = "Setup project"
+        self.show_plan(steps)
+        self.query_one(RichLog).clear()
+
+    def _setup_done(self, result: ProjectSetupResult) -> None:
+        steps = self.query_one(StepList)
+        for step in steps.steps:
+            if step.state is StepState.RUNNING:
+                steps.finish(step.key, StepState.FAILED, result.error or "Interrupted")
+            elif step.state is StepState.PENDING:
+                steps.finish(step.key, StepState.SKIPPED, "not run")
+        self.query_one(ProgressBar).update(progress=steps.finished)
+        if result.error:
+            self._log(result.error)
+        for warning in result.warnings or []:
+            self._log(warning)
+        failed = not result.success or any(
+            step.state is StepState.FAILED for step in steps.steps
+        )
+        self._done(failed, len(result.warnings or []))
+
     @work(thread=True, exclusive=True, group="operation")
     def run(self, plan: DemoPlan, speed: float = 1.0) -> None:
         """Play the plan off the UI thread; ``speed`` 0 makes it instant."""
@@ -130,13 +189,18 @@ class OperationPanel(Vertical):
         style = "bold cyan" if line.startswith("$") else ""
         self.query_one(RichLog).write(Text(line, style=style))
 
-    def _done(self, failed: bool) -> None:
+    def _done(self, failed: bool, warnings: int = 0) -> None:
         steps = self.query_one(StepList).steps
-        warned = sum(step.state is StepState.WARNING for step in steps)
+        warned = max(
+            warnings,
+            sum(step.state in (StepState.WARNING, StepState.FAILED) for step in steps),
+        )
         skipped = sum(step.state is StepState.SKIPPED for step in steps)
         text = Text()
         if failed:
             text.append("✘ Failed. ", style="bold red")
+        elif warnings or warned:
+            text.append("▲ Done with warnings. ", style="bold yellow")
         else:
             text.append("✔ Done. ", style="bold green")
         text.append(

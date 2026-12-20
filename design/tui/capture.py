@@ -62,11 +62,11 @@ async def capture() -> None:
         # Mid-run state, set by hand so the capture is stable.
         panel = app.query_one("#setup OperationPanel", OperationPanel)
         steps = panel.query_one(StepList)
-        timings = {"detect": 0.4, "venv": 1.1}
+        timings = {"check": 0.4, "venv": 1.1}
         log = panel.query_one("RichLog")
         log.clear()  # type: ignore[attr-defined]
         for key, detail in (
-            ("detect", "python project"),
+            ("check", "python project"),
             ("venv", ".venv (CPython 3.13)"),
         ):
             steps.start(key)
@@ -88,6 +88,8 @@ async def capture() -> None:
         save("05-setup-running")
 
         app.action_run_view()
+        await pilot.pause()
+        await pilot.press("y")
         await app.workers.wait_for_complete()
         await pilot.pause(0.3)
         for step, seconds in zip(

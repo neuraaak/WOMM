@@ -612,3 +612,54 @@ def test_setup_project_reports_every_step_to_the_progress_sink(
         ("start", "git"),
         ("finish", "git", "failed"),
     ]
+
+
+@pytest.mark.parametrize("project_type", ["python", "javascript", "react", "vue"])
+@pytest.mark.parametrize("uv_project", [False, True])
+def test_preview_matches_execution_plan_without_writing(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    project_type: str,
+    uv_project: bool,
+) -> None:
+    if uv_project:
+        (tmp_path / "uv.lock").write_text("", encoding="utf-8")
+    (tmp_path / ".pre-commit-config.yaml").write_text("repos: []", encoding="utf-8")
+    before = {path.name: path.read_bytes() for path in tmp_path.iterdir()}
+    interface = ProjectSetupInterface()
+    options = {
+        "virtual_env": True,
+        "install_deps": True,
+        "setup_git_hooks": True,
+        "setup_vscode": True,
+    }
+    preview = interface.plan_setup(tmp_path, project_type, **options)
+    assert {path.name: path.read_bytes() for path in tmp_path.iterdir()} == before
+    announced = []
+
+    class Progress:
+        def plan(self, steps):
+            announced.extend(steps)
+
+        def start(self, *_args):
+            pass
+
+        def finish(self, *_args):
+            pass
+
+    monkeypatch.setattr(
+        interface, "_check_dependencies", lambda _profile: "runtime missing"
+    )
+    result = interface.setup_project(
+        tmp_path, project_type, progress=Progress(), **options
+    )
+    assert not result.success
+    assert preview == announced
+    keys = [key for key, _ in preview]
+    if project_type == "python":
+        assert ("env" in keys) == uv_project
+        assert ("venv" in keys) != uv_project
+        assert "hooks" in keys
+    else:
+        assert not {"env", "venv", "hooks"}.intersection(keys)
+    assert {path.name: path.read_bytes() for path in tmp_path.iterdir()} == before

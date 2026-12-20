@@ -27,10 +27,16 @@ from typing import Any
 # Imported here, not in the workers: two threads importing the interfaces
 # package for the first time at once deadlock on its circular imports.
 from .._version import __version__
-from ..interfaces import DepsInterface, DoctorInterface, ProjectDetectionInterface
+from ..interfaces import (
+    DepsInterface,
+    DoctorInterface,
+    ProjectDetectionInterface,
+    ProjectSetupInterface,
+)
+from ..shared.progress import ProgressSink
 from ..shared.results.dependency_results import DependencyCheckResult
 from ..shared.results.doctor_results import DoctorResult
-from ..shared.results.project_results import ProjectDetectionResult
+from ..shared.results.project_results import ProjectDetectionResult, ProjectSetupResult
 
 # ///////////////////////////////////////////////////////////////
 # CONSTANTS
@@ -78,6 +84,46 @@ def load_template_questions(language: str) -> dict[str, Any]:
 
 
 @dataclass(frozen=True)
+class SetupRequest:
+    """The exact destination and options confirmed before a setup."""
+
+    path: Path
+    project_type: str
+    virtual_env: bool = False
+    install_deps: bool = False
+    setup_git_hooks: bool = False
+    setup_vscode: bool = False
+
+    @property
+    def options(self) -> dict[str, bool]:
+        """Options accepted by the setup interface."""
+        return {
+            "virtual_env": self.virtual_env,
+            "install_deps": self.install_deps,
+            "setup_git_hooks": self.setup_git_hooks,
+            "setup_vscode": self.setup_vscode,
+        }
+
+
+def _plan_setup(request: SetupRequest) -> list[tuple[str, str]]:
+    return ProjectSetupInterface().plan_setup(
+        request.path, request.project_type, **request.options
+    )
+
+
+def _setup_project(request: SetupRequest, progress: ProgressSink) -> ProjectSetupResult:
+    return ProjectSetupInterface().setup_project(
+        project_path=request.path,
+        project_type=request.project_type,
+        progress=progress,
+        virtual_env=request.virtual_env,
+        install_deps=request.install_deps,
+        setup_git_hooks=request.setup_git_hooks,
+        setup_vscode=request.setup_vscode,
+    )
+
+
+@dataclass(frozen=True)
 class Backend:
     """The WOMM calls of the interface, replaceable as a whole."""
 
@@ -86,6 +132,10 @@ class Backend:
     check_dependencies: Callable[[bool], DependencyCheckResult] = _check_dependencies
     template_questions: Callable[[str], dict[str, Any]] = load_template_questions
     detect_project: Callable[[Path], ProjectDetectionResult] = _detect_project
+    plan_setup: Callable[[SetupRequest], list[tuple[str, str]]] = _plan_setup
+    setup_project: Callable[[SetupRequest, ProgressSink], ProjectSetupResult] = (
+        _setup_project
+    )
     cwd: Path = field(default_factory=Path.cwd)
     # Seconds the demo steps last; 0 in tests.
     demo_speed: float = 1.0
@@ -95,4 +145,9 @@ class Backend:
 # PUBLIC API
 # ///////////////////////////////////////////////////////////////
 
-__all__ = ["OFFICIAL_TEMPLATES_DIR", "Backend", "load_template_questions"]
+__all__ = [
+    "OFFICIAL_TEMPLATES_DIR",
+    "Backend",
+    "SetupRequest",
+    "load_template_questions",
+]

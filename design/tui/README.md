@@ -2,7 +2,7 @@
 
 > **Status:** in progress for WOMM 6.0.0, not released. `womm` alone opens
 > the interface (`src/womm/tui/`) in a terminal; the commands are unchanged.
-> Setup and create runs are still simulated.
+> Setup runs the real interfaces after confirmation; create is still simulated.
 >
 > **Mockup:** https://claude.ai/artifact/42rWUJVMTZxohMqY72pGvN (the target
 > layout, 120×36). **Captures:** `design/tui/screens/`, rendered from the
@@ -72,9 +72,9 @@ not a rewrite of the rendering, but an application shell around it.
 | 1 | Overview: logo, runtime and dependency cards, shortcuts | built, real data |
 | 2 | Create: template, destination, form generated from `copier.yml` | form built, creation simulated |
 | 3 | Create: confirmation with the answers | built |
-| 4 | Setup: options on the left, the plan on the right, updated live | built, run simulated |
-| 5 | Setup running: spinner, durations, command log | simulated |
-| 6 | Setup finished: summary line, log kept | simulated |
+| 4 | Setup: options and a live plan | built, real run after confirmation |
+| 5 | Setup running: spinner, durations, retained errors and warnings | real progress; command output not wired yet |
+| 6 | Setup finished: summary line, log kept | real results |
 | 7 | Doctor: `womm doctor` as a table, `r` re-runs | built, real data |
 | 8 | Dependencies: runtimes and package managers, versions on demand | built, real data |
 | 9 | PATH, Context menu, Templates | placeholders describing the planned view |
@@ -129,8 +129,9 @@ not a rewrite of the rendering, but an application shell around it.
   the palette, `ctrl+r` runs the view's operation, `r` re-runs a check, `q`
   quits. The footer shows `Run` and `Re-run` only on views that have them.
 - **Plan before run.** A view that writes shows its whole plan before
-  anything happens; changing an option updates the plan (a skipped step
-  reads `– not requested`).
+  anything happens; changing an option updates the plan. Real setup lists
+  only the requested steps, as the CLI does; steps not reached after an
+  error are marked skipped.
 - **Status glyphs**, one meaning each, everywhere: `✔` done/ok, `▲` to
   review, `✘` failed/missing, `○` pending, `–` skipped, spinner = running.
 - **Forms from the template.** `bool` → checkbox, `choices` → select,
@@ -143,9 +144,11 @@ not a rewrite of the rendering, but an application shell around it.
 
 ## 6. Replacing the layered progress: one progress protocol
 
-The prototype simulates setup and create (`src/womm/tui/demo.py`). Wiring
-the real operations needs one change in the interfaces, and it serves the
-CLI as much as the TUI:
+Create is still simulated (`src/womm/tui/demo.py`). Setup uses the real
+`ProjectSetupInterface` through the backend. Its read-only `plan_setup`
+preview shares the execution plan builder; confirmation freezes the path
+and options, and controls stay disabled until the worker finishes.
+The progress protocol serves both the CLI and the TUI:
 
 1. The interfaces accept an optional `progress` callback and emit three
    events: `StepPlanned(key, label)`, `StepLog(key, line)`,
@@ -195,8 +198,9 @@ there). `StepLog` (command output under a step) is not emitted yet.
    print one marked line per finding and a footer
    (`womm.ui.system.compact_display`, shared with the TUI doctor view),
    plain words with `--plain`, in a pipe or in CI.
-3. Real setup and create in the TUI; activity panel showing the kept log
-   records.
+3. **Done for setup:** real execution, confirmation, progress, failure and
+   warning results. Create still needs real execution; its automatic setup
+   is disabled until then. Command output and the activity panel remain.
 4. Templates view with the `setup --update` diff preview.
 5. PATH and context-menu views (Windows), after #43 and #44.
 6. Inline rendering of the other direct commands; drop InquirerPy.
@@ -204,7 +208,14 @@ there). `StepLog` (command output under a step) is not emitted yet.
 
 ## 9. Current limits
 
-- Setup and create are **simulated**: no project is touched.
+- Setup **changes the selected project after confirmation**. Create remains
+  simulated and cannot trigger a real setup. Captures use a fixed sample
+  backend and never change a project.
+- Setup keeps the existing service policy: some step failures become
+  warnings and later steps may still run. The TUI marks failed steps and
+  shows returned warnings; it does not change this policy.
+- The journal shows returned errors and warnings; command output is not
+  streamed yet. Closing the TUI does not cancel an in-flight setup.
 - The JavaScript template form is generated but not reviewed screen by
   screen.
 - The Copier validators are mirrored for `project_name` only.

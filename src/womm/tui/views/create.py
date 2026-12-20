@@ -13,7 +13,7 @@ from ..widgets.confirm import ConfirmScreen
 from ..widgets.operation import OperationPanel
 from ..widgets.template_form import TemplateForm
 from .base import View
-from .setup import SetupView, path_autocomplete
+from .setup import path_autocomplete
 
 _TEMPLATES = [
     ("python · Python, optional Django", "python"),
@@ -25,7 +25,7 @@ class CreateView(View):
     """Pick a template, answer all its questions on one screen, create."""
 
     TITLE = "Create project"
-    DESCRIPTION = "questions read from the template's copier.yml"
+    DESCRIPTION = "preview only · creation is simulated"
 
     def compose(self) -> ComposeResult:
         with Horizontal(classes="title-row"):
@@ -57,7 +57,12 @@ class CreateView(View):
                     yield Button(
                         "Create  ^r", variant="primary", id="create", compact=True
                     )
-                    yield Checkbox("then run setup", value=True, id="then-setup")
+                    yield Checkbox(
+                        "then run setup (coming soon)",
+                        value=False,
+                        disabled=True,
+                        id="then-setup",
+                    )
             yield OperationPanel(id="operation")
         yield path_autocomplete(destination)
 
@@ -108,17 +113,6 @@ class CreateView(View):
                 )
 
         self.app.push_screen(ConfirmScreen(question, summary), answered)
-
-    @on(OperationPanel.Finished)
-    def _created(self, event: OperationPanel.Finished) -> None:
-        if event.failed or not self.query_one("#then-setup", Checkbox).value:
-            return
-        setup = self.app.query_one("#setup", SetupView)
-        setup.set_path(self._destination())
-        show = getattr(self.app, "show", None)
-        if show is not None:
-            show("setup")
-        setup.action_run()
 
     def _template(self) -> str:
         return str(self.query_one("#template", Select).value)

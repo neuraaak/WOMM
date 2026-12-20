@@ -8,17 +8,21 @@
 
 from __future__ import annotations
 
+import time
+
 # ///////////////////////////////////////////////////////////////
 # IMPORTS
 # ///////////////////////////////////////////////////////////////
 # Standard library imports
 from pathlib import Path
 
+from ..shared.progress import ProgressSink
+
 # Local imports
 from ..shared.results.dependency_results import DependencyCheckResult, DependencyProbe
 from ..shared.results.doctor_results import DoctorResult
-from ..shared.results.project_results import ProjectDetectionResult
-from .backend import Backend
+from ..shared.results.project_results import ProjectDetectionResult, ProjectSetupResult
+from .backend import Backend, SetupRequest
 
 # ///////////////////////////////////////////////////////////////
 # FUNCTIONS
@@ -79,13 +83,39 @@ def sample_detection(path: Path) -> ProjectDetectionResult:
     )
 
 
+def sample_setup_plan(request: SetupRequest) -> list[tuple[str, str]]:
+    """A deterministic plan that never reads or writes a destination."""
+    steps = [("check", "Check runtime")]
+    for key, label, enabled in (
+        ("venv", "Virtual environment", request.virtual_env),
+        ("deps", "Dependencies", request.install_deps),
+        ("git", "Git repository", request.setup_git_hooks),
+        ("vscode", "VS Code settings", request.setup_vscode),
+    ):
+        if enabled:
+            steps.append((key, label))
+    return steps
+
+
 def sample_backend(demo_speed: float = 0.0) -> Backend:
     """The fixed backend; demo steps are instant unless ``demo_speed`` > 0."""
+
+    def setup(request: SetupRequest, progress: ProgressSink) -> ProjectSetupResult:
+        steps = sample_setup_plan(request)
+        progress.plan(steps)
+        for key, _ in steps:
+            progress.start(key)
+            time.sleep(demo_speed)
+            progress.finish(key)
+        return ProjectSetupResult(success=True)
+
     return Backend(
         version="5.11.0",
         diagnose=sample_doctor,
         check_dependencies=sample_dependencies,
         detect_project=sample_detection,
+        plan_setup=sample_setup_plan,
+        setup_project=setup,
         cwd=Path(r"E:\dev\acme-api"),
         demo_speed=demo_speed,
     )
