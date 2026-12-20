@@ -20,6 +20,7 @@ from __future__ import annotations
 # ///////////////////////////////////////////////////////////////
 # Standard library imports
 import json
+import os
 from pathlib import Path
 
 # Third-party imports
@@ -341,6 +342,7 @@ class TestUnixRemove:
         for name in (".bashrc", ".zshrc", ".profile"):
             assert (home / name).read_text(encoding="utf-8") == f"# {name}\n\n"
 
+    @pytest.mark.skipif(os.name == "nt", reason="Windows has no POSIX mode bits")
     def test_keeps_the_file_mode(self, home):
         service = SystemPathService()
         service.setup_unix_path("/srv/womm", "/usr/bin")
