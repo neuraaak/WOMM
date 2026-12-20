@@ -174,19 +174,19 @@ def test_ci_can_be_disabled(tmp_path: Path):
     [
         (
             "npm",
-            "actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+            "actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
             "package-lock.json",
             "npm ci",
         ),
         (
             "pnpm",
-            "actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+            "actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
             "pnpm-lock.yaml",
             "pnpm install --frozen-lockfile",
         ),
         (
             "yarn",
-            "actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+            "actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
             "yarn.lock",
             "yarn install --immutable",
         ),
