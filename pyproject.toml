@@ -75,6 +75,7 @@ test = [
     "pytest-cov>=7.0,<8",
     "pytest-mock>=3.15,<4",
     "pytest-xdist>=3.8,<4",
+    "pytest-timeout>=2.4,<3",
     "import-linter>=2.17,<3",
     "grimp>=3.20,<4",
 ]
@@ -415,6 +416,11 @@ addopts = [
     "--durations=10",
     "--maxfail=5",
 ]
+# Thread mode also works on Windows. Native cases receive a 600s marker.
+timeout = 60
+timeout_method = "thread"
+junit_logging = "system-out"
+junit_log_passing_tests = true
 console_output_style = "progress"
 testpaths = ["tests"]
 pythonpath = ["src", "."]
