@@ -174,19 +174,19 @@ def test_ci_can_be_disabled(tmp_path: Path):
     [
         (
             "npm",
-            "actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+            "actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
             "package-lock.json",
             "npm ci",
         ),
         (
             "pnpm",
-            "actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+            "actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
             "pnpm-lock.yaml",
             "pnpm install --frozen-lockfile",
         ),
         (
             "yarn",
-            "actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+            "actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
             "yarn.lock",
             "yarn install --immutable",
         ),
@@ -399,7 +399,7 @@ def test_biome_is_used_for_non_vue_frameworks(tmp_path: Path, framework: str):
     assert manifest["scripts"]["format"] == "biome format --write ."
 
 
-@pytest.mark.slow
+@pytest.mark.e2e
 @pytest.mark.skipif(shutil.which("npx") is None, reason="npx is not installed")
 @pytest.mark.parametrize("typescript", [False, True])
 @pytest.mark.parametrize("framework", ["none", "react"])
@@ -432,7 +432,7 @@ def test_biome_accepts_the_rendered_project(
     assert result.returncode == 0, result.stdout + result.stderr
 
 
-@pytest.mark.slow
+@pytest.mark.e2e
 @pytest.mark.skipif(shutil.which("npx") is None, reason="npx is not installed")
 @pytest.mark.parametrize("typescript", [False, True])
 def test_prettier_accepts_the_rendered_vue_project(tmp_path: Path, typescript: bool):

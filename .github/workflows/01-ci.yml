@@ -3,8 +3,20 @@ name: 01 · CI
 on:
   pull_request:
     branches: [main]
+  schedule:
+    - cron: "17 3 * * *"
   workflow_call:
+    inputs:
+      full-native:
+        description: Run all native Linux and Windows tests before tagging or publishing
+        type: boolean
+        default: true
   workflow_dispatch:
+    inputs:
+      full-native:
+        description: Run all native Linux and Windows tests
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -71,6 +83,8 @@ jobs:
   test:
     name: Tests (${{ matrix.os }}, ${{ matrix.suite }}, Python ${{ matrix.python }})
     needs: [quality, type-check]
+    env:
+      PYTHONUNBUFFERED: "1"
     runs-on: ${{ matrix.os }}
     timeout-minutes: ${{ matrix.timeout }}
     permissions:
@@ -78,25 +92,38 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Windows runners are slow at real npm/uv installs, and running them
-        # in parallel there does not help: the slow tests get their own job,
-        # sequential and without the coverage gate (Ubuntu runs everything).
+        # Fast tests cover every OS/Python pair. Native slow tests use the
+        # minimum supported Python on both OSes: smoke cases on PRs, full
+        # coverage of native profiles nightly and before tagging/publishing.
         include:
           - os: ubuntu-24.04
             python: "3.13"
-            suite: all
+            suite: fast
             timeout: 25
-            command: poe test-ci
+            command: poe test-ci -m "not slow"
           - os: windows-latest
             python: "3.13"
             suite: fast
             timeout: 15
             command: poe test-ci -m "not slow"
+          - os: ubuntu-24.04
+            python: "3.13"
+            suite: slow
+            workers: 2
+            timeout: 25
+            command: >-
+              ${{ (github.event_name == 'schedule' || inputs.full-native)
+                && 'poe test -m slow --no-cov --capture=tee-sys'
+                || 'poe test -m e2e --no-cov --capture=tee-sys tests/unit/test_official_template_tooling.py::test_python_toolchain_executes[none-ty-ruff] tests/unit/test_official_template_tooling.py::test_javascript_toolchain_executes[True-none-biome] tests/unit/test_tooling_update.py::test_real_pip_update_uses_only_project_local_tools' }}
           - os: windows-latest
             python: "3.13"
             suite: slow
+            workers: 0
             timeout: 40
-            command: poe test -m slow --no-cov
+            command: >-
+              ${{ (github.event_name == 'schedule' || inputs.full-native)
+                && 'poe test -m slow --no-cov --capture=tee-sys'
+                || 'poe test -m e2e --no-cov --capture=tee-sys tests/unit/test_official_template_tooling.py::test_python_toolchain_executes[none-ty-ruff] tests/unit/test_official_template_tooling.py::test_javascript_toolchain_executes[True-none-biome] tests/unit/test_tooling_update.py::test_real_pip_update_uses_only_project_local_tools' }}
           - os: ubuntu-24.04
             python: "3.14"
             suite: fast
@@ -111,21 +138,51 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # Generated JavaScript projects require Node 24. Do not inherit the
       # runner's Node/npm pair: npm 10 crashes resolving these peer graphs.
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "24"
+          cache: ${{ matrix.suite == 'slow' && 'npm' || '' }}
+          cache-dependency-path: |
+            src/womm/assets/copier/official/javascript/copier.yml
+            src/womm/assets/copier/official/javascript/template/package.json.jinja
+            .github/workflows/01-ci.yml
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: ${{ matrix.python }}
           enable-cache: true
-      - run: uv sync --frozen --no-build --group dev
-      - run: uv run --no-sync ${{ matrix.command }}
+          # Keep native downloads separate from the dependency-only primer;
+          # a smoke cache must not prevent the full suite from saving its store.
+          cache-suffix: ${{ matrix.suite == 'slow' && format('native-{0}', github.event_name == 'schedule' || inputs.full-native) || '' }}
+          prune-cache: ${{ matrix.suite != 'slow' }}
+      - run: uv sync --frozen --no-build --no-default-groups --group test
+      # Use tested patches of the managers declared by the official templates.
+      # Install them explicitly so the suite cannot skip missing tools.
+      - name: Configure native tools
+        if: matrix.suite == 'slow' && (github.event_name == 'schedule' || inputs.full-native)
+        # Corepack also installs a pnpm shim: install the pinned pnpm last.
+        run: |
+          npm install --global --force corepack@0.34.0
+          npm install --global --force --allow-scripts=bun pnpm@10.0.0 bun@1.2.23
+      - name: Verify native tools
+        if: matrix.suite == 'slow'
+        run: >-
+          python -c "import shutil, subprocess; tools = ['uv', 'npm', 'node'] +
+          (['corepack', 'pnpm', 'bun'] if '${{ github.event_name == 'schedule' || inputs.full-native }}' == 'true' else []);
+          missing = [tool for tool in tools if not shutil.which(tool)];
+          assert not missing, f'Missing native test tools: {missing}';
+          [subprocess.run([shutil.which(tool), '--version'], check=True, timeout=60) for tool in tools]"
+      # Linux benefits from two native workers; Windows installs stay serial.
+      - run: uv run --no-sync ${{ matrix.command }} ${{ matrix.suite == 'slow' && format('-n {0}', matrix.workers) || '' }} --durations=0 --junitxml=test-results.xml
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: coverage-${{ matrix.os }}-${{ matrix.suite }}-${{ matrix.python }}
           path: |
+            test-results.xml
             coverage.xml
             htmlcov/
           if-no-files-found: ignore
           retention-days: 7
+      - name: Summary
+        if: always() && matrix.suite == 'slow'
+        run: python .scripts/dev/summarize_native_tests.py test-results.xml

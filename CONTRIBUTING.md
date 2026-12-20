@@ -27,6 +27,45 @@ behavior changes. Run `uv run poe check` again before submitting code and
 Run project generation in a temporary directory. Mock changes to the user
 profile and system settings. Include the CLI invocation and expected exit code.
 
+## Fast and native tests
+
+`uv run pytest` and `uv run poe check` exclude `slow` tests by default.
+Mark a test `@pytest.mark.e2e` when it installs dependencies, invokes a native
+package manager, or runs a generated project's toolchain. The collection hook
+also marks it `slow` for the CI selectors. Test names never determine this
+classification: mocked install/build tests belong in the fast suite.
+
+Use `uv run poe test-e2e` for native checks and `uv run poe test-all` for the
+complete suite. Explicit node IDs still obey the default marker expression;
+add `-m e2e` to run a native node directly. Keep each project's writable files,
+virtual environment and `node_modules` isolated; do not share mutable install
+fixtures. The fast CI coverage gate remains 60%.
+
+Native tests are limited to 600 seconds each; other tests default to 60
+seconds (`pytest-timeout`, thread watchdog on every OS). Tests may declare a
+specific `@pytest.mark.timeout(...)` when justified. Native subprocesses use
+the shorter of their requested timeout, 300 seconds, and the item's remaining
+budget. The harness reserves time to terminate process trees before the hard
+watchdog, using a POSIX process group or Windows `taskkill /T /F`.
+
+Successful native workspaces are removed immediately after each case; failed
+workspaces are retained by pytest for inspection. This bounds disk usage
+without sharing mutable virtual environments or node_modules between tests.
+
+Native commands, Copier rendering and workspace cleanup record elapsed
+seconds in the JUnit properties and captured output. The native CI jobs summarize those timings in
+the run summary. Run locally with `--junitxml=native-results.xml` and summarize
+with `python .scripts/dev/summarize_native_tests.py native-results.xml`.
+
+Reuse downloaded packages, not writable environments: npm's cache is keyed on
+the JavaScript template's manifest/version declarations and CI setup. uv's
+native cache is separate from the dependency primer and has distinct smoke
+and full-suite keys. Every test keeps its own generated files, virtual
+environment and `node_modules`. All generated profiles still install and run
+their toolchains; `npm ci` reinstallation is checked once in a dedicated
+lockfile test, and locked uv sync remains covered by the existing lockfile
+contract test.
+
 ## Open a pull request
 
 Use English and [Conventional Commits](https://www.conventionalcommits.org/)
