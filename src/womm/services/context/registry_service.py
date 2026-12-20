@@ -17,9 +17,11 @@ from __future__ import annotations
 # IMPORTS
 # ///////////////////////////////////////////////////////////////
 # Standard library imports
+import contextlib
 import logging
+from dataclasses import dataclass
 from threading import Lock
-from typing import ClassVar
+from typing import Any, ClassVar
 
 # Local imports
 from ...exceptions.context import ContextServiceError
@@ -32,6 +34,20 @@ from ...utils.context import generate_registry_key_name, get_registry_entry_info
 # ///////////////////////////////////////////////////////////////
 
 logger = logging.getLogger(__name__)
+
+# ///////////////////////////////////////////////////////////////
+# ROLLBACK SNAPSHOT
+# ///////////////////////////////////////////////////////////////
+
+
+@dataclass(frozen=True)
+class _EntryValues:
+    """Values of an existing entry, captured before it is overwritten."""
+
+    values: dict[str, str | None]
+    has_command_key: bool
+    command: str | None
+
 
 # ///////////////////////////////////////////////////////////////
 # CONTEXT REGISTRY SERVICE CLASS
@@ -149,6 +165,9 @@ class ContextRegistryService:
 
             import winreg
 
+            # Captured before writing: a failed write puts these values back.
+            previous = self._read_entry_values(winreg, registry_path)
+
             # Create the registry key
             try:
                 with winreg.CreateKey(winreg.HKEY_CURRENT_USER, registry_path) as key:
@@ -173,6 +192,7 @@ class ContextRegistryService:
                 )
 
             except (OSError, PermissionError) as e:
+                self._restore_entry_values(winreg, registry_path, previous)
                 raise ContextServiceError(
                     "registry_entry", f"Failed to create registry entry: {e}"
                 ) from e
@@ -214,6 +234,10 @@ class ContextRegistryService:
                 )
 
             import winreg
+
+            # Captured before deleting: when the parent key cannot be deleted,
+            # the subkeys already removed are written back.
+            removed_subkeys = self._read_subkey_values(winreg, registry_path)
 
             try:
                 # First, try to delete all subkeys (like "command")
@@ -259,7 +283,11 @@ class ContextRegistryService:
                         )
 
                 # Now delete the main key
-                winreg.DeleteKey(winreg.HKEY_CURRENT_USER, registry_path)
+                try:
+                    winreg.DeleteKey(winreg.HKEY_CURRENT_USER, registry_path)
+                except OSError:
+                    self._restore_subkeys(winreg, registry_path, removed_subkeys)
+                    raise
                 return ContextRegistryResult(
                     success=True,
                     message=f"Context menu entry removed successfully: {registry_path}",
@@ -514,6 +542,128 @@ class ContextRegistryService:
                 f"Unexpected error restoring registry entries: {e}",
                 details="Failed to restore from backup data",
             ) from e
+
+    # ///////////////////////////////////////////////////////////////
+    # PRIVATE METHODS - ROLLBACK
+    # ///////////////////////////////////////////////////////////////
+
+    @staticmethod
+    def _read_entry_values(winreg: Any, registry_path: str) -> _EntryValues | None:
+        """Read the values ``add_context_menu_entry`` writes, or None if absent.
+
+        Each value maps to its previous content; ``None`` marks a value or a
+        ``command`` subkey that did not exist and must be removed again.
+        """
+        try:
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, registry_path) as key:
+                values: dict[str, str | None] = {}
+                for name in ("MUIVerb", "Icon"):
+                    try:
+                        values[name] = winreg.QueryValueEx(key, name)[0]
+                    except OSError:
+                        values[name] = None
+                try:
+                    with winreg.OpenKey(key, "command") as cmd_key:
+                        try:
+                            command = winreg.QueryValueEx(cmd_key, "")[0]
+                        except OSError:
+                            command = None
+                    return _EntryValues(values, has_command_key=True, command=command)
+                except OSError:
+                    return _EntryValues(values, has_command_key=False, command=None)
+        except OSError:
+            return None
+
+    def _restore_entry_values(
+        self, winreg: Any, registry_path: str, previous: _EntryValues | None
+    ) -> None:
+        """Undo a partial ``add_context_menu_entry`` write (best effort).
+
+        A new entry is deleted again; an existing one gets its previous
+        values back, so a failed overwrite never leaves a half-updated entry.
+        """
+        try:
+            if previous is None:
+                for path in (f"{registry_path}\\command", registry_path):
+                    with contextlib.suppress(FileNotFoundError):
+                        winreg.DeleteKey(winreg.HKEY_CURRENT_USER, path)
+                return
+
+            with winreg.CreateKey(winreg.HKEY_CURRENT_USER, registry_path) as key:
+                for name, value in previous.values.items():
+                    self._put_value(winreg, key, name, value)
+                if previous.has_command_key:
+                    with winreg.CreateKey(key, "command") as cmd_key:
+                        self._put_value(winreg, cmd_key, "", previous.command)
+            if not previous.has_command_key:
+                with contextlib.suppress(FileNotFoundError):
+                    winreg.DeleteKey(
+                        winreg.HKEY_CURRENT_USER, f"{registry_path}\\command"
+                    )
+        except OSError as e:
+            self.logger.warning(
+                f"Failed to roll back registry entry {registry_path}: {e}"
+            )
+
+    @staticmethod
+    def _put_value(winreg: Any, key: Any, name: str, value: str | None) -> None:
+        """Set a string value, or delete it when it did not exist before."""
+        if value is not None:
+            winreg.SetValueEx(key, name, 0, winreg.REG_SZ, value)
+            return
+        with contextlib.suppress(FileNotFoundError):
+            winreg.DeleteValue(key, name)
+
+    @staticmethod
+    def _read_subkey_values(
+        winreg: Any, registry_path: str
+    ) -> dict[str, list[tuple[str, Any, int]]]:
+        """Read every direct subkey of an entry with its values."""
+        subkeys: dict[str, list[tuple[str, Any, int]]] = {}
+        try:
+            with winreg.OpenKey(
+                winreg.HKEY_CURRENT_USER, registry_path, 0, winreg.KEY_READ
+            ) as parent_key:
+                i = 0
+                while True:
+                    try:
+                        subkeys[winreg.EnumKey(parent_key, i)] = []
+                    except OSError:
+                        break
+                    i += 1
+            for name, values in subkeys.items():
+                with winreg.OpenKey(
+                    winreg.HKEY_CURRENT_USER, f"{registry_path}\\{name}"
+                ) as subkey:
+                    j = 0
+                    while True:
+                        try:
+                            values.append(winreg.EnumValue(subkey, j))
+                        except OSError:
+                            break
+                        j += 1
+        except OSError:
+            pass
+        return subkeys
+
+    def _restore_subkeys(
+        self,
+        winreg: Any,
+        registry_path: str,
+        subkeys: dict[str, list[tuple[str, Any, int]]],
+    ) -> None:
+        """Write back the subkeys deleted before a failed parent deletion."""
+        for name, values in subkeys.items():
+            try:
+                with winreg.CreateKey(
+                    winreg.HKEY_CURRENT_USER, f"{registry_path}\\{name}"
+                ) as subkey:
+                    for value_name, data, value_type in values:
+                        winreg.SetValueEx(subkey, value_name, 0, value_type, data)
+            except OSError as e:
+                self.logger.warning(
+                    f"Failed to restore registry subkey {registry_path}\\{name}: {e}"
+                )
 
     def get_context_path(self, context_type: str) -> str | None:
         """
