@@ -56,16 +56,45 @@ def write_atomic(path: Path, content: bytes) -> None:
         temporary.unlink(missing_ok=True)
 
 
+def reject_workspaces(project: Path, document: ConfigDocument, language: str) -> None:
+    """Refuse a workspace root: its members' tools are not ours to resolve.
+
+    A workspace shares one lockfile and environment between several
+    packages, while WOMM validates a single generated project. The
+    ``pnpm-workspace.yaml`` that setup writes to isolate a standalone
+    project (``packages: ["."]``) is not a workspace.
+    """
+    if language == "python":
+        if document.has(["tool", "uv", "workspace"]):
+            raise ProjectServiceError(
+                "tooling_update", "Workspace updates require manual review"
+            )
+        return
+    if document.has(["workspaces"]):
+        raise ProjectServiceError(
+            "tooling_update", "Workspace updates require manual review"
+        )
+    pnpm_workspace = confined(project, "pnpm-workspace.yaml")
+    if pnpm_workspace.is_file():
+        try:
+            config = yaml.safe_load(pnpm_workspace.read_text("utf-8")) or {}
+        except yaml.YAMLError as e:
+            raise ProjectServiceError(
+                "tooling_update", "pnpm-workspace.yaml requires manual review"
+            ) from e
+        packages = config.get("packages") if isinstance(config, dict) else None
+        if packages not in (None, [], ["."]):
+            raise ProjectServiceError(
+                "tooling_update", "Workspace updates require manual review"
+            )
+
+
 def declarations(
     document: ConfigDocument, language: str
 ) -> list[tuple[list[str], int | None, str, str]]:
     """Find tools actually declared today, following Python dev include-groups."""
     result = []
     if language == "javascript":
-        if document.has(["workspaces"]):
-            raise ProjectServiceError(
-                "tooling_update", "Workspace updates require manual review"
-            )
         for name, value in document.get(["devDependencies"]).items():
             result.append((["devDependencies", name], None, name, value))
         return result
@@ -164,6 +193,7 @@ class ToolingUpdateService:
                 "tooling_update",
                 "Project files changed while being read; run the update again",
             )
+        reject_workspaces(project, manifest, language)
         entries = [
             entry
             for entry in declarations(manifest, language)

@@ -19,6 +19,7 @@ from womm.services.project.tooling_update_service import (
     ToolingUpdateService,
     confined,
     declarations,
+    reject_workspaces,
 )
 from womm.shared.paths import packaged_assets
 
@@ -675,3 +676,52 @@ def test_recovery_without_an_original_lockfile_can_resolve_again(
         )
         language = "javascript"
     assert ToolingEnvironment(tmp_path, language).recovery_command() == command
+
+
+@pytest.mark.parametrize(
+    ("language", "files"),
+    [
+        (
+            "python",
+            {"pyproject.toml": '[tool.uv.workspace]\nmembers = ["packages/*"]\n'},
+        ),
+        ("javascript", {"package.json": '{"workspaces": ["packages/*"]}'}),
+        (
+            "javascript",
+            {
+                "package.json": "{}",
+                "pnpm-workspace.yaml": "packages:\n  - packages/*\n",
+            },
+        ),
+    ],
+)
+def test_workspace_roots_require_manual_review(tmp_path, language, files):
+    for name, content in files.items():
+        (tmp_path / name).write_text(content, encoding="utf-8")
+    manifest = "pyproject.toml" if language == "python" else "package.json"
+
+    with pytest.raises(ProjectServiceError, match="Workspace updates"):
+        reject_workspaces(tmp_path, ConfigDocument(tmp_path / manifest), language)
+
+
+@pytest.mark.parametrize("content", ['packages:\n  - "."\n', "packages: []\n", ""])
+def test_the_standalone_pnpm_isolation_is_not_a_workspace(tmp_path, content):
+    """Setup writes ``packages: ["."]`` to isolate a project from its parent."""
+    (tmp_path / "package.json").write_text("{}", encoding="utf-8")
+    (tmp_path / "pnpm-workspace.yaml").write_text(content, encoding="utf-8")
+
+    reject_workspaces(tmp_path, ConfigDocument(tmp_path / "package.json"), "javascript")
+
+
+def test_a_project_without_provenance_is_refused(tmp_path):
+    """No inference: generation choices cannot be read back from the files."""
+    (tmp_path / "pyproject.toml").write_text(
+        '[project]\nname = "acme"\n[dependency-groups]\ndev = ["ruff~=0.17.2"]\n',
+        encoding="utf-8",
+    )
+    before = (tmp_path / "pyproject.toml").read_bytes()
+
+    with pytest.raises(ProjectServiceError, match="provenance"):
+        ToolingUpdateService().update(tmp_path, dry_run=True)
+
+    assert (tmp_path / "pyproject.toml").read_bytes() == before
