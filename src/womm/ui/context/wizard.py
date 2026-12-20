@@ -23,6 +23,7 @@ from pathlib import Path
 try:
     from InquirerPy import inquirer
     from InquirerPy.validator import PathValidator
+    from prompt_toolkit.validation import ValidationError
 
     INQUIRERPY_AVAILABLE = True
 except ImportError:
@@ -30,8 +31,19 @@ except ImportError:
 
 # Local imports
 from ...services.context import ContextParameters, ContextType
+from ...shared.configs.context.context_limits_config import ContextLimitsConfig
 from ..common.interactive_menu import InteractiveMenu
 from ..common.logging import ezconsole, ezprinter
+
+_SCRIPT_EXTENSIONS = frozenset(ContextLimitsConfig.VALID_SCRIPT_EXTENSIONS)
+_ICON_EXTENSIONS = frozenset(ContextLimitsConfig.VALID_ICON_EXTENSIONS)
+
+
+def _is_supported_file(value: str, extensions: frozenset[str]) -> bool:
+    """Require an existing file with a supported, case-insensitive extension."""
+    path = Path(value).expanduser()
+    return path.is_file() and path.suffix.lower() in extensions
+
 
 # ///////////////////////////////////////////////////////////////
 # CLASSES
@@ -97,26 +109,15 @@ class ContextMenuWizard:
             # Create a custom validator for script files
             class ScriptFileValidator(PathValidator):
                 def __init__(self):
-                    super().__init__()
-                    self.script_extensions = {".py", ".bat", ".ps1", ".exe", ".cmd"}
+                    super().__init__(is_file=True)
 
                 def validate(self, document):
-                    result = super().validate(document)
-                    # FIXME: dead branch. PathValidator.validate() returns None and
-                    # raises on failure, so this never runs: the extension check below
-                    # is never applied. Fixing it changes validation behaviour.
-                    if result:  # ty: ignore[redundant-condition]
-                        path = Path(document.text)
-                        if (
-                            path.is_file()
-                            and path.suffix.lower() in self.script_extensions
-                        ):
-                            return True
-                        else:
-                            raise ValueError(
-                                f"File must be a script ({', '.join(self.script_extensions)})"
-                            )
-                    return result
+                    super().validate(document)
+                    if not _is_supported_file(document.text, _SCRIPT_EXTENSIONS):
+                        raise ValidationError(
+                            message=f"File must be a script ({', '.join(sorted(_SCRIPT_EXTENSIONS))})",
+                            cursor_position=document.cursor_position,
+                        )
 
             # Use InquirerPy file browser
             script_path = inquirer.filepath(  # pyright: ignore[reportPrivateImportUsage]
@@ -125,8 +126,8 @@ class ContextMenuWizard:
                 validate=ScriptFileValidator(),
                 only_files=True,
                 only_directories=False,
-                transformer=lambda result: str(Path(result).resolve()),
-                filter=lambda result: str(Path(result).resolve()),
+                transformer=lambda result: str(Path(result).expanduser().resolve()),
+                filter=lambda result: str(Path(result).expanduser().resolve()),
             ).execute()
 
             if script_path:
@@ -163,10 +164,12 @@ class ContextMenuWizard:
         elif selected["value"] == "manual":
             ezprinter.info("Enter the full path to your script:")
             path = input("> ").strip()
-            if path and Path(path).exists():
-                return path
+            if path and _is_supported_file(path, _SCRIPT_EXTENSIONS):
+                return str(Path(path).expanduser())
             else:
-                ezprinter.error("Invalid path or file not found")
+                ezprinter.error(
+                    "Select an existing script file with a supported extension"
+                )
                 return None
         else:  # Cancel
             return None
@@ -177,7 +180,7 @@ class ContextMenuWizard:
         current_dir = Path.cwd()
 
         # Supported script extensions
-        script_extensions = {".py", ".bat", ".ps1", ".exe", ".cmd"}
+        script_extensions = _SCRIPT_EXTENSIONS
 
         # Find script files in current directory
         script_files = [
@@ -237,7 +240,7 @@ class ContextMenuWizard:
             return None
 
         # Supported script extensions
-        script_extensions = {".py", ".bat", ".ps1", ".exe", ".cmd"}
+        script_extensions = _SCRIPT_EXTENSIONS
 
         # Get subdirectories and script files
         subdirs = []
@@ -379,33 +382,15 @@ class ContextMenuWizard:
                 # Use InquirerPy file browser for icon files
                 class IconFileValidator(PathValidator):
                     def __init__(self):
-                        super().__init__()
-                        self.icon_extensions = {
-                            ".ico",
-                            ".exe",
-                            ".dll",
-                            ".png",
-                            ".jpg",
-                            ".jpeg",
-                        }
+                        super().__init__(is_file=True)
 
                     def validate(self, document):
-                        result = super().validate(document)
-                        # FIXME: dead branch. PathValidator.validate() returns None and
-                        # raises on failure, so this never runs: the extension check below
-                        # is never applied. Fixing it changes validation behaviour.
-                        if result:  # ty: ignore[redundant-condition]
-                            path = Path(document.text)
-                            if (
-                                path.is_file()
-                                and path.suffix.lower() in self.icon_extensions
-                            ):
-                                return True
-                            else:
-                                raise ValueError(
-                                    f"File must be an icon ({', '.join(self.icon_extensions)})"
-                                )
-                        return result
+                        super().validate(document)
+                        if not _is_supported_file(document.text, _ICON_EXTENSIONS):
+                            raise ValidationError(
+                                message=f"File must be an icon ({', '.join(sorted(_ICON_EXTENSIONS))})",
+                                cursor_position=document.cursor_position,
+                            )
 
                 icon_path = inquirer.filepath(  # pyright: ignore[reportPrivateImportUsage]
                     message="Select icon file:",
@@ -413,18 +398,21 @@ class ContextMenuWizard:
                     validate=IconFileValidator(),
                     only_files=True,
                     only_directories=False,
-                    transformer=lambda result: str(Path(result).resolve()),
-                    filter=lambda result: str(Path(result).resolve()),
+                    transformer=lambda result: str(Path(result).expanduser().resolve()),
+                    filter=lambda result: str(Path(result).expanduser().resolve()),
                 ).execute()
 
-                return icon_path if icon_path else "auto"
+                return str(Path(icon_path).expanduser()) if icon_path else "auto"
             else:  # manual
                 icon_path = inquirer.text(  # pyright: ignore[reportPrivateImportUsage]
                     message="Enter icon file path:",
-                    validate=lambda result: Path(result).exists() if result else True,
+                    validate=lambda result: (
+                        not result or _is_supported_file(result, _ICON_EXTENSIONS)
+                    ),
+                    invalid_message="Select an existing icon file with a supported extension",
                 ).execute()
 
-                return icon_path if icon_path else "auto"
+                return str(Path(icon_path).expanduser()) if icon_path else "auto"
 
         except Exception as e:
             ezprinter.error(f"Error with icon selection: {e}")
@@ -456,7 +444,12 @@ class ContextMenuWizard:
         elif selected["value"] == "manual":
             ezprinter.info("Enter the path to your icon file (.ico, .exe, etc.):")
             icon_path = input("> ").strip()
-            return icon_path if icon_path else "auto"
+            if not icon_path:
+                return "auto"
+            if _is_supported_file(icon_path, _ICON_EXTENSIONS):
+                return str(Path(icon_path).expanduser())
+            ezprinter.error("Select an existing icon file with a supported extension")
+            return None
         else:
             return None
 

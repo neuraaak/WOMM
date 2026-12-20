@@ -39,7 +39,11 @@ Choose where the entry appears with the scope options:
 | `--extension`  | Only for given extensions, such as `.py`, `.js`     |
 
 `--icon` takes a path or `auto` (the default) to pick the icon from the target.
-`-I, --interactive` walks you through the same choices.
+`-I, --interactive` walks you through the same choices. The wizard accepts
+existing script files ending in `.py`, `.ps1`, `.bat`, `.cmd`, `.exe` or `.msi`,
+and icon files ending in `.ico`, `.exe`, `.dll`, `.png`, `.jpg`, `.jpeg` or `.bmp`.
+Extensions are case-insensitive; directories and unsupported files are refused.
+Leave a custom icon path empty to use automatic detection.
 
 ### See what is registered
 
