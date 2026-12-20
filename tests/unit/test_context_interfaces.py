@@ -360,6 +360,24 @@ class TestListEntriesAndStatus:
         assert result.entries["directory"] == [{"key_name": "a"}]
         assert result.entries["background"] == [{"key_name": "b"}]
 
+    def test_strict_listing_reports_permission_errors(self):
+        interface = _interface(
+            registry=_FakeRegistryService(
+                list_errors={"directory": ContextServiceError("list", "Access denied")}
+            )
+        )
+        result = interface.list_entries(strict=True)
+        assert not result.success
+        assert "Access denied" in result.error
+
+    def test_strict_listing_accepts_absent_shell_keys(self):
+        error = ContextServiceError("list", "Shell key is absent")
+        error.__cause__ = FileNotFoundError("missing key")
+        interface = _interface(
+            registry=_FakeRegistryService(list_errors={"directory": error})
+        )
+        assert interface.list_entries(strict=True).success
+
     def test_list_entries_swallows_per_type_errors(self):
         interface = _interface(
             registry=_FakeRegistryService(

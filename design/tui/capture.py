@@ -14,7 +14,7 @@ from __future__ import annotations
 import asyncio
 from pathlib import Path
 
-from textual.widgets import Input, ProgressBar
+from textual.widgets import Input, ProgressBar, Select
 
 from womm.tui.app import WommApp
 from womm.tui.sample import sample_backend
@@ -111,7 +111,25 @@ async def capture() -> None:
 
         await pilot.press("7")
         await pilot.pause(0.3)
-        save("09-planned-path")
+        await app.workers.wait_for_complete()
+        save("09-path")
+
+        await pilot.press("8")
+        await app.workers.wait_for_complete()
+        await pilot.pause(0.3)
+        save("11-context")
+
+        app.show("path")
+        view = app.current_view
+        view.query_one("#machine-action", Select).value = "add"
+        view.query_one("#machine-target", Input).value = r"C:\tools\bin"
+        await app.workers.wait_for_complete()
+        await pilot.pause(0.3)
+        app.action_run_view()
+        await app.workers.wait_for_complete()
+        await pilot.pause(0.3)
+        save("12-path-confirm")
+        await pilot.press("escape")
 
         await pilot.press("ctrl+p")
         await pilot.pause(0.3)

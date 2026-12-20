@@ -84,11 +84,11 @@ def _check_windows(manager: ContextMenuInterface) -> bool:
     Returns:
         True when running on Windows, False otherwise.
     """
-    from ....ui.common import ezprinter
+    from ....ui.common.machine_display import print_notice
 
     if manager.is_windows():
         return True
-    ezprinter.info(_NON_WINDOWS_MESSAGE)
+    print_notice(_NON_WINDOWS_MESSAGE)
     return False
 
 

@@ -35,34 +35,36 @@ from . import _check_windows, context_group
 
 @context_group.command("list")
 def context_list(
+    ctx: typer.Context,
+    plain: Annotated[
+        bool, typer.Option("--plain", help="Plain output without colours")
+    ] = False,
     verbose: Annotated[
         bool,
         typer.Option("-v", "--verbose", help="Enable verbose output (DEBUG level)"),
     ] = False,
 ) -> None:
     """List registered context menu entries."""
+    from ....ui.common.machine_display import set_plain
+
+    set_plain(plain, ctx)
     from ezplog import LogLevel
 
     from ....interfaces import ContextMenuInterface
-    from ....ui.common import ezpl, ezprinter, ezwizard
-    from ....ui.context.display import render_context_entries_result
+    from ....ui.common import ezpl
+    from ....ui.common.machine_display import (
+        render_context_entries_result,
+    )
 
     if verbose:
         ezpl.set_level(LogLevel.DEBUG.label)
-
-    ezprinter.print_header("Context Menu List")
 
     manager = ContextMenuInterface()
 
     if not _check_windows(manager):
         return
 
-    with ezwizard.spinner_with_status("Retrieving context menu entries...") as (
-        progress,
-        task,
-    ):
-        progress.update(task, status="Reading registry entries...")
-        result = manager.list_entries()
+    result = manager.list_entries()
 
     render_context_entries_result(result)
     sys.exit(0 if result.success else 1)
@@ -75,34 +77,34 @@ def context_list(
 
 @context_group.command("quick-setup")
 def context_quick_setup(
+    ctx: typer.Context,
+    plain: Annotated[
+        bool, typer.Option("--plain", help="Plain output without colours")
+    ] = False,
     verbose: Annotated[
         bool,
         typer.Option("-v", "--verbose", help="Enable verbose output (DEBUG level)"),
     ] = False,
 ) -> None:
     """Quick setup common WOMM tools in context menu."""
+    from ....ui.common.machine_display import set_plain
+
+    set_plain(plain, ctx)
     from ezplog import LogLevel
 
     from ....interfaces import ContextMenuInterface
-    from ....ui.common import ezpl, ezprinter, ezwizard
-    from ....ui.context.display import render_context_setup_result
+    from ....ui.common import ezpl
+    from ....ui.common.machine_display import render_context_setup_result
 
     if verbose:
         ezpl.set_level(LogLevel.DEBUG.label)
-
-    ezprinter.print_header("Context Menu Quick Setup")
 
     manager = ContextMenuInterface()
 
     if not _check_windows(manager):
         return
 
-    with ezwizard.spinner_with_status("Setting up common WOMM tools...") as (
-        progress,
-        task,
-    ):
-        progress.update(task, status="Registering WOMM tools...")
-        result = manager.quick_setup_tools(verbose)
+    result = manager.quick_setup_tools(verbose)
 
     render_context_setup_result(result)
     sys.exit(0 if result.success else 1)

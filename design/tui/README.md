@@ -77,7 +77,9 @@ not a rewrite of the rendering, but an application shell around it.
 | 6 | Setup finished: summary line, log kept | real results |
 | 7 | Doctor: `womm doctor` as a table, `r` re-runs | built, real data |
 | 8 | Dependencies: runtimes and package managers, versions on demand | built, real data |
-| 9 | PATH, Context menu, Templates | placeholders describing the planned view |
+| 9 | PATH: inventory, add/remove and backups | real data; confirmed before/after previews |
+| 11 | Context menu: tree, register/unregister, quick setup and backups | real Windows interfaces; confirmed previews |
+| — | Templates | placeholder |
 | 10 | Command palette | built |
 
 ### 1. Overview: logo, runtime and dependency cards, shortcuts
@@ -112,9 +114,17 @@ not a rewrite of the rendering, but an application shell around it.
 
 ![Dependencies: runtimes and package managers, versions on demand](screens/08-deps.svg)
 
-### 9. PATH, Context menu, Templates
+### 9. PATH
 
-![PATH, Context menu, Templates](screens/09-planned-path.svg)
+![PATH](screens/09-path.svg)
+
+### 11. Context menu
+
+![Context menu](screens/11-context.svg)
+
+### 12. PATH confirmation
+
+![PATH confirmation](screens/12-path-confirm.svg)
 
 ### 10. Command palette
 
@@ -206,7 +216,11 @@ table and its summary remain in the scrollback.
    journal with filtering and expansion, and CLI inline/plain logs. The
    activity panel for general application records remains.
 4. Templates view with the `setup --update` diff preview.
-5. PATH and context-menu views (Windows), after #43 and #44.
+5. **Done:** PATH inventory, add/remove and backups; Windows menu tree,
+   registration for directory/background, unregister, quick setup and backup
+   workflows, including cherry-pick. Writes require a confirmed preview and
+   a safety backup; stale previews are refused. Direct commands print compact
+   rows with `--plain`. Native Windows validation remains.
 6. Inline rendering of the other direct commands; drop InquirerPy.
 7. Bump to 6.0.0 and document the interface in the user docs.
 
@@ -220,6 +234,10 @@ table and its summary remain in the scrollback.
   shows returned warnings; it does not change this policy.
 - Command output is streamed line by line; child tools may buffer it.
   Closing the TUI does not cancel an in-flight setup.
+- PATH restore on Unix updates only the current process, matching the
+  existing interface; it does not restore shell rc files.
+- Context registration in the TUI offers directory/background scopes; the
+  additional existing registration flags remain CLI-only.
 - The JavaScript template form is generated but not reviewed screen by
   screen.
 - The Copier validators are mirrored for `project_name` only.

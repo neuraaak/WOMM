@@ -40,6 +40,7 @@ from textual.widgets.option_list import Option
 from .backend import Backend
 from .views import CreateView, DepsView, DoctorView, HomeView, PlannedView, SetupView
 from .views.base import View
+from .views.machine import ContextView, PathView
 
 # ///////////////////////////////////////////////////////////////
 # CONSTANTS
@@ -60,20 +61,6 @@ WOMM_THEME = Theme(
     panel="#1b242d",
     dark=True,
 )
-
-_PATH_PLAN = """\
-User PATH **before / after**, side by side, before anything is written.
-
-- Backups in a table, restore behind a confirmation.
-- Entries missing on disk flagged.
-"""
-
-_CONTEXT_PLAN = """\
-Explorer entries as a **tree** (directory, background).
-
-- Register form with a live preview of the menu.
-- Backup and restore as for PATH. Windows only.
-"""
 
 _TEMPLATES_PLAN = """\
 Template store: source (official, user), version, update status.
@@ -119,8 +106,10 @@ DESTINATIONS = (
     Destination("templates", "Templates", "PROJECT", "Template store (planned)"),
     Destination("doctor", "Doctor", "SYSTEM", "Runtime diagnostic"),
     Destination("deps", "Dependencies", "SYSTEM", "Runtimes and package managers"),
-    Destination("path", "PATH", "SYSTEM", "User PATH (planned)"),
-    Destination("context", "Context menu", "SYSTEM", "Windows context menu (planned)"),
+    Destination("path", "PATH", "SYSTEM", "User PATH and backups"),
+    Destination(
+        "context", "Context menu", "SYSTEM", "Windows context menu and backups"
+    ),
 )
 
 
@@ -297,15 +286,9 @@ class WommApp(App[None]):
             ),
             DoctorView(backend, id="doctor"),
             DepsView(backend, id="deps"),
-            PlannedView(backend, id="path", title="PATH", plan=_PATH_PLAN),
-            PlannedView(
-                backend, id="context", title="Context menu", plan=_CONTEXT_PLAN
-            ),
+            PathView(backend, id="path"),
+            ContextView(backend, id="context"),
         ]
 
-
-# ///////////////////////////////////////////////////////////////
-# PUBLIC API
-# ///////////////////////////////////////////////////////////////
 
 __all__ = ["DESTINATIONS", "WOMM_THEME", "WommApp"]

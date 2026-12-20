@@ -464,6 +464,31 @@ class TestBackupAndRestore:
 
         assert winreg.dump() == before
 
+    def test_restore_reads_the_backup_file_format(self, winreg, registry, tmp_path):
+        from womm.interfaces.context.registry_interface import ContextRegistryInterface
+
+        _with_user_entries(winreg)
+        before = winreg.dump()
+        entries = registry.backup_registry_entries().backup_data["context_types"]
+        backups = ContextRegistryInterface()
+        backups.backup_dir = tmp_path
+        written = backups.create_backup_file(entries)
+        loaded = backups.load_backup_file(written.filepath)
+        assert loaded.success
+        registry.remove_context_menu_entry(f"{_DIRECTORY_SHELL}\\git_shell")
+        registry.remove_context_menu_entry(f"{_BACKGROUND_SHELL}\\vscode")
+        assert registry.restore_registry_entries(loaded.data).success
+        assert winreg.dump() == before
+
+    def test_invalid_backup_is_rejected_before_any_write(self, winreg, registry):
+        _with_user_entries(winreg)
+        before = winreg.dump()
+        backup = registry.backup_registry_entries().backup_data
+        backup["context_types"]["background"].append({"registry_path": "outside"})
+        with pytest.raises(ContextServiceError):
+            registry.restore_registry_entries(backup)
+        assert winreg.dump() == before
+
     def test_restore_rejects_empty_backup_data(self, winreg, registry):
         with pytest.raises(ContextServiceError, match="cannot be None or empty"):
             registry.restore_registry_entries({})

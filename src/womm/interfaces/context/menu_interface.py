@@ -243,7 +243,7 @@ class ContextMenuInterface:
             not_found_count=not_found_count,
         )
 
-    def list_entries(self) -> ContextEntriesResult:
+    def list_entries(self, strict: bool = False) -> ContextEntriesResult:
         """
         List all registered context menu entries.
 
@@ -251,18 +251,25 @@ class ContextMenuInterface:
             ContextEntriesResult: All entries organized by context type
         """
         all_entries: dict[str, list[dict[str, str | None]]] = {}
+        errors: list[str] = []
 
         for context_type in ContextTypesConfig.ALL_TYPES:
             try:
                 result = self.registry_service.list_context_menu_entries(context_type)
+                if strict and not result.success:
+                    errors.append(result.error or result.message)
                 all_entries[context_type] = (
                     result.entries or [] if result.success else []
                 )
             except Exception as e:
+                if strict and not isinstance(e.__cause__, FileNotFoundError):
+                    errors.append(f"{context_type}: {e}")
                 self.logger.warning(f"Failed to list entries for {context_type}: {e}")
                 all_entries[context_type] = []
 
-        return ContextEntriesResult(success=True, entries=all_entries)
+        return ContextEntriesResult(
+            success=not errors, entries=all_entries, error="; ".join(errors)
+        )
 
     def quick_setup_tools(self, verbose: bool = False) -> ContextSetupResult:
         """
@@ -657,9 +664,9 @@ class ContextMenuInterface:
                 continue
 
             properties = entry.get("properties", {})
-            command = properties.get("Command", "")
-            muiverb = properties.get("MUIVerb")
-            icon = properties.get("Icon")
+            command = properties.get("Command", entry.get("command", ""))
+            muiverb = properties.get("MUIVerb", entry.get("display_name"))
+            icon = properties.get("Icon", entry.get("icon"))
 
             if not command:
                 self.logger.warning(f"Skipping {key_name}: no command found")

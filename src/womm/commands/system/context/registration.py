@@ -57,7 +57,7 @@ def _resolve_registration_target(
         required option is missing (non-interactive).
     """
     from ....services.context import ContextParameters
-    from ....ui.common import ezprinter
+    from ....ui.common.machine_display import print_notice
     from ....ui.context import ContextMenuWizard
 
     if interactive:
@@ -72,12 +72,12 @@ def _resolve_registration_target(
         return wizard_target, wizard_label, resolved_icon, context_params
 
     if not target_path:
-        ezprinter.error("Missing required option: --target")
-        ezprinter.info("Use --interactive for guided setup")
+        print_notice("Missing required option: --target")
+        print_notice("Use --interactive for guided setup")
         return None
     if not label:
-        ezprinter.error("Missing required option: --label")
-        ezprinter.info("Use --interactive for guided setup")
+        print_notice("Missing required option: --label")
+        print_notice("Use --interactive for guided setup")
         return None
 
     resolved_icon = icon if isinstance(icon, str) and icon else "auto"
@@ -99,6 +99,7 @@ def _resolve_registration_target(
 
 @context_group.command("register", no_args_is_help=True)
 def context_register(
+    ctx: typer.Context,
     target_path: Annotated[
         str | None,
         typer.Option(
@@ -142,26 +143,33 @@ def context_register(
         bool,
         typer.Option("-I", "--interactive", help="Interactive mode - guided setup"),
     ] = False,
+    plain: Annotated[
+        bool, typer.Option("--plain", help="Plain output without colours")
+    ] = False,
     verbose: Annotated[
         bool, typer.Option("-v", "--verbose", help="Verbose mode")
     ] = False,
 ) -> None:
     """Register scripts in Windows context menu."""
+    from ....ui.common.machine_display import set_plain
+
+    set_plain(plain, ctx)
     from ezplog import LogLevel
 
     from ....interfaces import ContextMenuInterface
-    from ....ui.common import ezpl, ezprinter, ezwizard
-    from ....ui.context.display import render_script_registration_result
+    from ....ui.common import ezpl
+    from ....ui.common.machine_display import (
+        print_notice,
+        render_script_registration_result,
+    )
 
     if verbose:
         ezpl.set_level(LogLevel.DEBUG.label)
 
-    ezprinter.print_header("Context Menu Registration")
-
     manager = ContextMenuInterface()
 
     if not _check_windows(manager):
-        ezprinter.info("Consider using symbolic links or aliases on Unix systems")
+        print_notice("Consider using symbolic links or aliases on Unix systems")
         sys.exit(1)
 
     resolved = _resolve_registration_target(
@@ -178,42 +186,32 @@ def context_register(
     )
     if resolved is None:
         if interactive:
-            ezprinter.info("Registration cancelled")
+            print_notice("Registration cancelled")
             return
         sys.exit(1)
     resolved_target, resolved_label, resolved_icon, context_params = resolved
 
     if verbose:
-        ezprinter.info(f"Target: {resolved_target}")
-        ezprinter.info(f"Label: {resolved_label}")
-        ezprinter.info(f"Icon: {resolved_icon}")
+        print_notice(f"Target: {resolved_target}")
+        print_notice(f"Label: {resolved_label}")
+        print_notice(f"Icon: {resolved_icon}")
         if context_params:
-            ezprinter.info(f"Context: {context_params.get_description()}")
+            print_notice(f"Context: {context_params.get_description()}")
 
     backup_dir = manager.get_backup_directory()
     backup_file = str(backup_dir / "context_menu_backup_before_register.json")
-    with ezwizard.spinner_with_status("Creating backup before registration...") as (
-        progress,
-        task,
-    ):
-        progress.update(task, status="Creating backup...")
-        backup_result = manager.backup_entries(backup_file)
+    backup_result = manager.backup_entries(backup_file)
 
     if not backup_result.success:
-        ezprinter.error(f"Backup failed: {backup_result.error}")
+        print_notice(f"Backup failed: {backup_result.error}")
         sys.exit(1)
 
     if verbose:
-        ezprinter.info(f"Backup created: {backup_file}")
+        print_notice(f"Backup created: {backup_file}")
 
-    with ezwizard.spinner_with_status("Registering script in context menu...") as (
-        progress,
-        task,
-    ):
-        progress.update(task, status="Adding registry entries...")
-        result = manager.register_script(
-            resolved_target, resolved_label, resolved_icon, False, context_params
-        )
+    result = manager.register_script(
+        resolved_target, resolved_label, resolved_icon, False, context_params
+    )
 
     render_script_registration_result(result)
     sys.exit(0 if result.success else 1)
@@ -226,26 +224,34 @@ def context_register(
 
 @context_group.command("unregister", no_args_is_help=True)
 def context_unregister(
+    ctx: typer.Context,
     remove_key: Annotated[
         str,
         typer.Option("--remove", help="Key name to remove (as stored in registry)"),
     ],
+    plain: Annotated[
+        bool, typer.Option("--plain", help="Plain output without colours")
+    ] = False,
     verbose: Annotated[
         bool,
         typer.Option("-v", "--verbose", help="Enable verbose output (DEBUG level)"),
     ] = False,
 ) -> None:
     """Unregister scripts from Windows context menu."""
+    from ....ui.common.machine_display import set_plain
+
+    set_plain(plain, ctx)
     from ezplog import LogLevel
 
     from ....interfaces import ContextMenuInterface
-    from ....ui.common import ezpl, ezprinter, ezwizard
-    from ....ui.context.display import render_script_unregistration_result
+    from ....ui.common import ezpl
+    from ....ui.common.machine_display import (
+        print_notice,
+        render_script_unregistration_result,
+    )
 
     if verbose:
         ezpl.set_level(LogLevel.DEBUG.label)
-
-    ezprinter.print_header("Context Menu Unregistration")
 
     manager = ContextMenuInterface()
 
@@ -253,14 +259,9 @@ def context_unregister(
         return
 
     if verbose:
-        ezprinter.info(f"Removing key: {remove_key}")
+        print_notice(f"Removing key: {remove_key}")
 
-    with ezwizard.spinner_with_status("Unregistering script from context menu...") as (
-        progress,
-        task,
-    ):
-        progress.update(task, status="Removing registry entries...")
-        result = manager.unregister_script(remove_key)
+    result = manager.unregister_script(remove_key)
 
     render_script_unregistration_result(result)
     sys.exit(0 if result.success else 1)

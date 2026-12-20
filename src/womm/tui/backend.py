@@ -33,10 +33,13 @@ from ..interfaces import (
     ProjectDetectionInterface,
     ProjectSetupInterface,
 )
+from ..shared.models.machine import MachineActions
 from ..shared.progress import ProgressSink
 from ..shared.results.dependency_results import DependencyCheckResult
 from ..shared.results.doctor_results import DoctorResult
 from ..shared.results.project_results import ProjectDetectionResult, ProjectSetupResult
+from .context_backend import ContextActions
+from .path_backend import PathActions
 
 # ///////////////////////////////////////////////////////////////
 # CONSTANTS
@@ -136,6 +139,8 @@ class Backend:
     setup_project: Callable[[SetupRequest, ProgressSink], ProjectSetupResult] = (
         _setup_project
     )
+    path_actions: MachineActions = field(default_factory=PathActions)
+    context_actions: MachineActions = field(default_factory=ContextActions)
     cwd: Path = field(default_factory=Path.cwd)
     # Seconds the demo steps last; 0 in tests.
     demo_speed: float = 1.0

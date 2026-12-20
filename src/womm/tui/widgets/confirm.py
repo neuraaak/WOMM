@@ -6,7 +6,7 @@ from rich.console import RenderableType
 from textual import on
 from textual.app import ComposeResult
 from textual.binding import Binding
-from textual.containers import Horizontal, Vertical
+from textual.containers import Horizontal, Vertical, VerticalScroll
 from textual.screen import ModalScreen
 from textual.widgets import Button, Label, Static
 
@@ -22,12 +22,15 @@ class ConfirmScreen(ModalScreen[bool]):
     DEFAULT_CSS = """
     ConfirmScreen { align: center middle; }
     ConfirmScreen > Vertical {
-        width: 64;
+        width: 90%;
+        max-width: 120;
+        max-height: 90%;
         height: auto;
         border: thick $primary;
         background: $panel;
         padding: 1 2;
     }
+    ConfirmScreen VerticalScroll { height: auto; max-height: 65vh; }
     ConfirmScreen .question { text-style: bold; margin-bottom: 1; }
     ConfirmScreen Horizontal { height: auto; align-horizontal: right; margin-top: 1; }
     ConfirmScreen Button { margin-left: 2; }
@@ -41,7 +44,8 @@ class ConfirmScreen(ModalScreen[bool]):
     def compose(self) -> ComposeResult:
         with Vertical():
             yield Label(self._question, classes="question")
-            yield Static(self._summary)
+            with VerticalScroll():
+                yield Static(self._summary)
             with Horizontal():
                 yield Button("Cancel", id="no")
                 yield Button("Confirm", variant="primary", id="yes")

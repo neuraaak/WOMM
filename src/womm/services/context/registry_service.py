@@ -506,22 +506,53 @@ class ContextRegistryService:
 
             restored_count = 0
             try:
-                context_types_data = backup_data.get("context_types")
+                context_types_data = backup_data.get(
+                    "entries", backup_data.get("context_types")
+                )
                 if not isinstance(context_types_data, dict):
-                    context_types_data = {}
-                for _context_type, entries in context_types_data.items():
+                    raise ContextServiceError(
+                        "registry_restore", "Backup has no entry mapping"
+                    )
+                planned = []
+                for context_type, entries in context_types_data.items():
+                    if not isinstance(entries, list):
+                        raise ContextServiceError(
+                            "registry_restore", "Backup entries must be lists"
+                        )
                     for entry in entries:
-                        registry_path = entry.get("registry_path")
-                        command = entry.get("command")
-                        display_name = entry.get("display_name")
-                        icon = entry.get("icon")
-
-                        if registry_path and command and display_name:
-                            result = self.add_context_menu_entry(
-                                registry_path, command, display_name, icon
+                        if not isinstance(entry, dict):
+                            raise ContextServiceError(
+                                "registry_restore", "Malformed backup entry"
                             )
-                            if result.success:
-                                restored_count += 1
+                        registry_path = entry.get("registry_path")
+                        properties = entry.get("properties", {})
+                        command = properties.get("Command", entry.get("command"))
+                        display_name = properties.get(
+                            "MUIVerb", entry.get("display_name")
+                        )
+                        icon = properties.get("Icon", entry.get("icon"))
+                        expected_root = ContextConfig.CONTEXT_PATHS.get(context_type)
+                        if (
+                            not isinstance(registry_path, str)
+                            or not expected_root
+                            or not registry_path.startswith(expected_root + "\\")
+                            or not command
+                            or not display_name
+                        ):
+                            raise ContextServiceError(
+                                "registry_restore", "Incomplete or invalid backup entry"
+                            )
+                        planned.append((registry_path, command, display_name, icon))
+                for registry_path, command, display_name, icon in planned:
+                    result = self.add_context_menu_entry(
+                        registry_path, command, display_name, icon
+                    )
+                    if not result.success:
+                        raise ContextServiceError(
+                            "registry_restore",
+                            result.error or "Entry restoration failed",
+                        )
+                    restored_count += 1
 
                 return ContextRegistryResult(
                     success=True,

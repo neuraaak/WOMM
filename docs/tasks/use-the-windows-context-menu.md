@@ -13,6 +13,24 @@ and restore a previous state from a backup.
 - WOMM installed on Windows — see [Get started](../get-started.md).
 - The script or executable you want to launch from the menu.
 
+## Terminal interface
+
+Run `womm`, then open **Context menu** (key `8`). The inventory is a tree
+of directory and folder-background entries. The registration form accepts
+a script, menu label and icon, with checkboxes for those two scopes. The
+additional scope flags below remain available from the CLI.
+
+The action selector also offers unregister, quick setup, backup creation,
+listing, inspection, restore and cherry-pick. For cherry-pick, select the
+available backup entries before previewing. Before a registry write, WOMM
+shows the requested result, asks for confirmation, and creates a safety
+backup. A failed backup prevents the registry write. Escape cancels.
+Changes to the inventory or selected backup invalidate an open preview.
+
+On other operating systems the view shows a Windows-only notice and disables
+its actions. Direct commands use compact shell output; every subcommand
+accepts `--plain`, and pipes or CI use plain text automatically.
+
 ## 📝 Steps
 
 ### Register the usual WOMM entries

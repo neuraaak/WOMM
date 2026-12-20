@@ -23,6 +23,7 @@ from ..shared.results.dependency_results import DependencyCheckResult, Dependenc
 from ..shared.results.doctor_results import DoctorResult
 from ..shared.results.project_results import ProjectDetectionResult, ProjectSetupResult
 from .backend import Backend, SetupRequest
+from .sample_machine import SampleMachine
 
 # ///////////////////////////////////////////////////////////////
 # FUNCTIONS
@@ -133,6 +134,8 @@ def sample_backend(demo_speed: float = 0.0) -> Backend:
         detect_project=sample_detection,
         plan_setup=sample_setup_plan,
         setup_project=setup,
+        path_actions=SampleMachine(),
+        context_actions=SampleMachine(context=True),
         cwd=Path(r"E:\dev\acme-api"),
         demo_speed=demo_speed,
     )
