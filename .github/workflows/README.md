@@ -80,5 +80,26 @@ explicitly marked `e2e` and also selected by `slow`;
 fast install/build tests using fakes remain in the fast jobs. Local pytest
 excludes `slow` by default, so native smoke commands explicitly select `e2e`.
 Test jobs sync only the `test` group plus the project runtime dependencies.
-Per-test timeouts and download-cache tuning follow in separate changes under
-#45.
+Fast tests default to a 60s watchdog; native tests use 600s, with individual
+commands capped at 300s and the remaining item budget. The native adapter
+terminates command process trees on timeout. Render/command/cleanup timings are
+recorded in JUnit and aggregated by the final Summary step.
+
+Native npm downloads are cached against the template manifest/version inputs
+and workflow setup. Native uv caches use separate smoke/full suffixes and
+retain downloads; they cannot be pre-empted by the dependency-only cache
+primer. These caches never store generated projects, venvs or node_modules.
+The six OS/Python jobs, their names and release gating are unchanged.
+
+Successful native workspaces are removed after each test, so the complete
+profile matrix does not retain gigabytes of generated environments at once.
+Failed workspaces remain available for pytest diagnostics. The per-case
+cleanup time is included in JUnit and the job summary.
+
+The full native setup pins Bun 1.2.23, a patch within the declared 1.2 line:
+1.2.0 stalled during a cold install in the Cloud verification environment,
+while the same package installed immediately with 1.2.23.
+
+Linux native jobs use two workers; Windows native jobs remain sequential,
+where concurrent installations were already measured as unhelpful. Test
+workspaces are isolated per worker and the six matrix/check names are stable.

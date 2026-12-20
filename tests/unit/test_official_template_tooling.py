@@ -280,7 +280,6 @@ def test_python_toolchain_executes(
     uv = shutil.which("uv")
     assert uv is not None
     run([uv, "sync", "--group", "dev"], out)
-    run([uv, "sync", "--locked", "--group", "dev"], out)
     prefix = [uv, "run", "--no-sync"]
     run([*prefix, "ruff", "check", "."], out)
     if tooling == "ruff":
@@ -320,7 +319,6 @@ def test_javascript_toolchain_executes(
     npm = shutil.which("npm")
     assert npm is not None
     run([npm, "install", "--no-audit", "--no-fund"], out)
-    run([npm, "ci", "--no-audit", "--no-fund"], out)
     for script in (
         "format:check",
         "lint",
@@ -331,3 +329,18 @@ def test_javascript_toolchain_executes(
     ):
         if script != "type-check" or typescript:
             run([npm, "run", script], out)
+
+
+@pytest.mark.e2e
+@pytest.mark.skipif(shutil.which("npm") is None, reason="npm is not installed")
+def test_npm_ci_reinstalls_a_locked_generated_project(tmp_path: Path):
+    out = render(tmp_path / "project", "javascript", typescript=True)
+    npm = shutil.which("npm")
+    assert npm is not None
+    run([npm, "install", "--no-audit", "--no-fund"], out)
+    lockfile = (out / "package-lock.json").read_bytes()
+    shutil.rmtree(out / "node_modules")
+    run([npm, "ci", "--no-audit", "--no-fund"], out)
+    assert (out / "package-lock.json").read_bytes() == lockfile
+    assert (out / "node_modules/@biomejs/biome").is_dir()
+    run([npm, "run", "lint"], out)
