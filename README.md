@@ -118,8 +118,9 @@ Complete documentation is available at
 ## 🧪 Testing
 
 ```bash
-uv run pytest                 # unit tests with coverage
-uv run pytest tests/unit -q   # quick run
+uv run pytest                 # fast tests with coverage; no native installs
+uv run poe test-e2e           # native E2E tests with real tools
+uv run poe test-all           # fast + E2E tests
 ```
 
 ---

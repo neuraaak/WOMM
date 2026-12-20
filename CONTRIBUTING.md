@@ -27,6 +27,20 @@ behavior changes. Run `uv run poe check` again before submitting code and
 Run project generation in a temporary directory. Mock changes to the user
 profile and system settings. Include the CLI invocation and expected exit code.
 
+## Fast and native tests
+
+`uv run pytest` and `uv run poe check` exclude `slow` tests by default.
+Mark a test `@pytest.mark.e2e` when it installs dependencies, invokes a native
+package manager, or runs a generated project's toolchain. The collection hook
+also marks it `slow` for the CI selectors. Test names never determine this
+classification: mocked install/build tests belong in the fast suite.
+
+Use `uv run poe test-e2e` for native checks and `uv run poe test-all` for the
+complete suite. Explicit node IDs still obey the default marker expression;
+add `-m e2e` to run a native node directly. Keep each project's writable files,
+virtual environment and `node_modules` isolated; do not share mutable install
+fixtures. The fast CI coverage gate remains 60%.
+
 ## Open a pull request
 
 Use English and [Conventional Commits](https://www.conventionalcommits.org/)

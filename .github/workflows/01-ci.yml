@@ -111,7 +111,7 @@ jobs:
             command: >-
               ${{ (github.event_name == 'schedule' || inputs.full-native)
                 && 'poe test -m slow --no-cov'
-                || 'poe test --no-cov tests/unit/test_official_template_tooling.py::test_python_toolchain_executes[none-ty-ruff] tests/unit/test_official_template_tooling.py::test_javascript_toolchain_executes[True-none-biome] tests/unit/test_tooling_update.py::test_real_pip_update_uses_only_project_local_tools' }}
+                || 'poe test -m e2e --no-cov tests/unit/test_official_template_tooling.py::test_python_toolchain_executes[none-ty-ruff] tests/unit/test_official_template_tooling.py::test_javascript_toolchain_executes[True-none-biome] tests/unit/test_tooling_update.py::test_real_pip_update_uses_only_project_local_tools' }}
           - os: windows-latest
             python: "3.13"
             suite: slow
@@ -119,7 +119,7 @@ jobs:
             command: >-
               ${{ (github.event_name == 'schedule' || inputs.full-native)
                 && 'poe test -m slow --no-cov'
-                || 'poe test --no-cov tests/unit/test_official_template_tooling.py::test_python_toolchain_executes[none-ty-ruff] tests/unit/test_official_template_tooling.py::test_javascript_toolchain_executes[True-none-biome] tests/unit/test_tooling_update.py::test_real_pip_update_uses_only_project_local_tools' }}
+                || 'poe test -m e2e --no-cov tests/unit/test_official_template_tooling.py::test_python_toolchain_executes[none-ty-ruff] tests/unit/test_official_template_tooling.py::test_javascript_toolchain_executes[True-none-biome] tests/unit/test_tooling_update.py::test_real_pip_update_uses_only_project_local_tools' }}
           - os: ubuntu-24.04
             python: "3.14"
             suite: fast
@@ -141,7 +141,7 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
           enable-cache: true
-      - run: uv sync --frozen --no-build --group dev
+      - run: uv sync --frozen --no-build --no-default-groups --group test
       # Match the managers declared by the official templates. Install them
       # explicitly so the native suite cannot pass by skipping missing tools.
       - name: Configure native tools
