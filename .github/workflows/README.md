@@ -40,3 +40,29 @@ and `/ (root)` as the folder.
 uv sync --group dev --group test --group docs
 uv run --no-sync poe docs-build
 ```
+
+## Test execution policy (#45)
+
+Pull requests retain the complete Ubuntu Python 3.13 suite and the fast
+Linux/Windows Python 3.13/3.14 matrix. The existing Windows `slow` check
+runs three native smoke cases: a generated Python Ruff/Ty project, a generated
+JavaScript/TypeScript Biome project, and a real pip tooling update.
+
+The complete Windows slow suite runs daily at 03:17 UTC, on manual runs by
+default, and through `02-tag-sync.yml` with `full-windows: true`. Tagging and
+publishing wait for this full validation on the same commit. A manual run can
+set `full-windows: false` to reproduce PR validation. Nightly runs validate
+only; they do not tag, publish, or deploy.
+
+Native jobs explicitly install the additional package managers used by the
+full suite and fail if required executables are missing. Every test cell
+uploads a JUnit report and prints all test durations. Coverage remains gated
+at 60%; the Windows native cell still runs without coverage. Existing test
+check names are unchanged; `slow` describes the Windows cell's test category,
+not whether the exhaustive or smoke selection ran.
+
+Compare several PR runs against the original Windows slow baseline of
+20m23s (run 47714560976). The initial target is under five minutes for PR CI;
+it is a target to measure, not a guaranteed duration. Explicit E2E markers,
+fast-suite refactoring, per-test timeouts, and download-cache tuning follow
+in separate changes under #45.
