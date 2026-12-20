@@ -36,7 +36,10 @@ also marks it `slow` for the CI selectors. Test names never determine this
 classification: mocked install/build tests belong in the fast suite.
 
 Use `uv run poe test-e2e` for native checks and `uv run poe test-all` for the
-complete suite. Explicit node IDs still obey the default marker expression;
+complete suite. `tests/unit/test_create_setup_matrix.py` runs every official
+profile through the real `womm create --setup`, then the generated toolchain
+from the environment that setup produced; pull requests run one Python and
+one JavaScript profile, the full native runs all of them on Linux and Windows. Explicit node IDs still obey the default marker expression;
 add `-m e2e` to run a native node directly. Keep each project's writable files,
 virtual environment and `node_modules` isolated; do not share mutable install
 fixtures. The fast CI coverage gate remains 60%.
