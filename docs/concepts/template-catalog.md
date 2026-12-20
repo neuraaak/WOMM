@@ -20,6 +20,32 @@ more.
 
 A template source must be a local directory. A git URL is not supported yet.
 
+## Updating a project created from an official template
+
+A project created from an official template is updated with
+[`womm setup --update`](../tasks/configure-an-existing-project.md#update-an-official-projects-tooling),
+which moves its development tools and their configuration, and nothing else.
+WOMM does not use `copier update` for these projects, and keeps it that way
+for now:
+
+- `copier update` regenerates the project at the template version used at
+  creation, then replays the differences onto the new version. It needs that
+  old version from a git-tracked template, at a version tag. Official
+  templates ship as plain files inside the WOMM package, so only the version
+  of the installed WOMM is present on your machine.
+- It needs a Copier answers file recording the template source and commit.
+  Official projects record their choices in `.womm-template.json` instead,
+  without a source Copier could fetch.
+- It re-renders every file of the template, application code and README
+  included. `setup --update` is limited on purpose to tool versions and the
+  configuration keys of its reviewed migration registry, validated with the
+  target tools before anything is written.
+
+This could change if the official templates move to their own git repository
+with a version tag per template release: Copier could then fetch any past
+version. User templates are not concerned: `womm template update` refreshes
+the template itself, not the projects created from it.
+
 ## ➡️ Next steps
 
 - [Manage templates](../tasks/manage-templates.md) — register, scaffold, update

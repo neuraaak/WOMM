@@ -110,20 +110,20 @@ jobs:
             python: "3.13"
             suite: slow
             workers: 2
-            timeout: 25
+            timeout: 35
             command: >-
               ${{ (github.event_name == 'schedule' || inputs.full-native)
                 && 'poe test -m slow --no-cov --capture=tee-sys'
-                || 'poe test -m e2e --no-cov --capture=tee-sys tests/unit/test_official_template_tooling.py::test_python_toolchain_executes[none-ty-ruff] tests/unit/test_official_template_tooling.py::test_javascript_toolchain_executes[True-none-biome] tests/unit/test_tooling_update.py::test_real_pip_update_uses_only_project_local_tools' }}
+                || 'poe test -m e2e --no-cov --capture=tee-sys tests/unit/test_official_template_tooling.py::test_python_toolchain_executes[none-ty-ruff] tests/unit/test_official_template_tooling.py::test_javascript_toolchain_executes[True-none-biome] tests/unit/test_tooling_update.py::test_real_pip_update_uses_only_project_local_tools tests/unit/test_create_setup_matrix.py::test_python_profile_is_ready_after_create_setup[none-ty-ruff] tests/unit/test_create_setup_matrix.py::test_javascript_profile_is_ready_after_create_setup[True-none-biome]' }}
           - os: windows-latest
             python: "3.13"
             suite: slow
             workers: 0
-            timeout: 40
+            timeout: 60
             command: >-
               ${{ (github.event_name == 'schedule' || inputs.full-native)
                 && 'poe test -m slow --no-cov --capture=tee-sys'
-                || 'poe test -m e2e --no-cov --capture=tee-sys tests/unit/test_official_template_tooling.py::test_python_toolchain_executes[none-ty-ruff] tests/unit/test_official_template_tooling.py::test_javascript_toolchain_executes[True-none-biome] tests/unit/test_tooling_update.py::test_real_pip_update_uses_only_project_local_tools' }}
+                || 'poe test -m e2e --no-cov --capture=tee-sys tests/unit/test_official_template_tooling.py::test_python_toolchain_executes[none-ty-ruff] tests/unit/test_official_template_tooling.py::test_javascript_toolchain_executes[True-none-biome] tests/unit/test_tooling_update.py::test_real_pip_update_uses_only_project_local_tools tests/unit/test_create_setup_matrix.py::test_python_profile_is_ready_after_create_setup[none-ty-ruff] tests/unit/test_create_setup_matrix.py::test_javascript_profile_is_ready_after_create_setup[True-none-biome]' }}
           - os: ubuntu-24.04
             python: "3.14"
             suite: fast

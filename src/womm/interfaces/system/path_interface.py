@@ -198,7 +198,7 @@ class SystemPathInterface:
                 operation="add",
             )
 
-        sep = os.pathsep or (";" if self.platform == "Windows" else ":")
+        sep = ";" if self.platform == "Windows" else ":"
         original_path = sep.join(current_path_result.path_entries or [])
 
         try:
@@ -436,7 +436,7 @@ class SystemPathInterface:
 
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         backup_json = self.backup_dir / f".path_{timestamp}.json"
-        sep = os.pathsep or (";" if self.platform == "Windows" else ":")
+        sep = ";" if self.platform == "Windows" else ":"
         entries = path_result.path_entries or []
         current_path = sep.join(entries)
         payload = {

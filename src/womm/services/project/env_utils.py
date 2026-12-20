@@ -20,6 +20,7 @@ from __future__ import annotations
 # Standard library imports
 import json
 import logging
+import os
 import shutil
 import tomllib
 import venv
@@ -35,6 +36,33 @@ from ..common.command_runner_service import CommandRunnerService
 # ///////////////////////////////////////////////////////////////
 
 logger = logging.getLogger(__name__)
+
+# Variables that point a package manager at another environment or project:
+# inherited from the caller's shell, they would install the generated
+# project's tools into WOMM's own venv, or a parent project, instead of its
+# own ``.venv`` or ``node_modules``.
+_FOREIGN_ENVIRONMENT_VARIABLES = (
+    "VIRTUAL_ENV",
+    "UV_PROJECT_ENVIRONMENT",
+    "UV_WORKING_DIR",
+    "UV_PROJECT",
+    "npm_config_global",
+    "NPM_CONFIG_GLOBAL",
+)
+
+
+def project_tool_environment() -> dict[str, str]:
+    """Return the current environment without foreign project redirections.
+
+    Returns:
+        dict[str, str]: A copy of ``os.environ`` suitable for installing a
+        project's own tools.
+    """
+    env = dict(os.environ)
+    for name in _FOREIGN_ENVIRONMENT_VARIABLES:
+        env.pop(name, None)
+    return env
+
 
 # ///////////////////////////////////////////////////////////////
 # PYTHON ENVIRONMENT FUNCTIONS
@@ -111,6 +139,7 @@ def _upgrade_pip(project_path: Path, venv_path: Path) -> None:
             result = command_runner.run(
                 [str(python_exe), "-m", "pip", "install", "--upgrade", "pip"],
                 cwd=str(project_path),
+                env=project_tool_environment(),
             )
             if not result:  # Uses __bool__() which checks returncode == 0
                 logger.warning(f"Failed to upgrade pip: {result.stderr}")
@@ -223,7 +252,9 @@ def install_python_dependencies(
             commands.append([str(pip_exe), "install", "--group", "dev"])
 
     for command in commands:
-        result = command_runner.run(command, cwd=str(project_path))
+        result = command_runner.run(
+            command, cwd=str(project_path), env=project_tool_environment()
+        )
         if not result:
             raise RuntimeError(f"Failed to install dependencies: {result.stderr}")
 
@@ -285,7 +316,9 @@ def sync_uv_environment(project_path: Path, install_deps: bool) -> None:
         if install_deps
         else [uv, "venv", "--allow-existing"]
     )
-    result = CommandRunnerService().run(command, cwd=str(project_path))
+    result = CommandRunnerService().run(
+        command, cwd=str(project_path), env=project_tool_environment()
+    )
     if not result:
         raise RuntimeError(f"uv {command[1]} failed: {result.stderr}")
     logger.info(f"Python environment ready with uv {command[1]}")
@@ -359,6 +392,7 @@ def install_javascript_dependencies(project_path: Path) -> str:
     result = CommandRunnerService().run(
         [executable, "install"],
         cwd=str(project_path),
+        env=project_tool_environment(),
     )
 
     if not result:
@@ -381,6 +415,7 @@ __all__ = [
     "get_virtual_environment_path",
     "install_javascript_dependencies",
     "install_python_dependencies",
+    "project_tool_environment",
     "sync_uv_environment",
     "uses_uv",
 ]

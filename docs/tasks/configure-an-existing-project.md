@@ -114,6 +114,25 @@ and Bun. Yarn Classic requires manual review.
 Workspaces, conditional Python tooling requirements and URL requirements need
 manual review.
 
+### Projects WOMM does not update
+
+`setup --update` refuses two kinds of project, and changes nothing in them:
+
+- **No `.womm-template.json`.** A project created before WOMM recorded its
+  provenance, or written by hand, is not adopted, even with confirmation.
+  The template choices (type checker, formatter, layout, framework) decide
+  which files and keys WOMM manages, and they cannot be read back reliably
+  from the files: a wrong guess would rewrite configuration you own. To bring
+  such a project to the current tooling, create a reference project with
+  `womm create` and the same choices, then port the tool versions and
+  configuration you want, and run your checks.
+- **Workspace roots.** A `package.json` with `workspaces`, a
+  `pnpm-workspace.yaml` listing other packages, or a `[tool.uv.workspace]`
+  table share one lockfile and environment between several packages, while
+  WOMM validates a single generated project. Update the members' tools with
+  your package manager. The `pnpm-workspace.yaml` that setup writes to
+  isolate a standalone project (`packages: ["."]`) is not a workspace.
+
 ### Supported tool versions
 
 Each WOMM release maintains **one target minor version per managed tool** in

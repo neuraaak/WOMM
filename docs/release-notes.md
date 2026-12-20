@@ -3,6 +3,42 @@
 What changed for you, newest version first. The full technical history, commit
 by commit, is in the [changelog](changelog.md).
 
+## 5.11.0 — 2026-12-20
+
+### Added
+
+- A native test matrix runs every official profile through `womm create
+  --setup` and then its toolchain, on Linux and Windows (#36).
+- `setup --update` refuses uv workspaces and pnpm workspaces listing other
+  packages, as it already did for `package.json` workspaces (#37).
+
+### Fixed
+
+- `womm path remove` on Linux and macOS no longer deletes your own
+  `export PATH=` lines that mention the removed directory, or the line of a
+  longer directory sharing its prefix. The shell file is replaced atomically,
+  through symbolic links and keeping its permissions (#43).
+- A failed context menu registration or removal no longer leaves a
+  half-written registry entry: the previous values are restored (#44).
+- `womm create --setup` and `womm setup` no longer install a project's tools
+  into the environment named by `UV_PROJECT_ENVIRONMENT`, `VIRTUAL_ENV` or
+  npm's global flag of the calling shell (#36).
+
+### Changed
+
+- Projects without `.womm-template.json` are not adopted by `setup --update`;
+  the documentation gives the manual path (#37).
+- Document why official projects are updated with `setup --update` rather than
+  `copier update` (#38).
+
+### Tests
+
+- Cover every write of the user PATH and of the context menu registry, with
+  their failure paths, against fakes of the registry and the home directory
+  (#43, #44).
+- Check before each release that `setup --update` reaches the current tool
+  versions from every earlier release (#37).
+
 ## 5.10.0 — 2026-12-20
 
 ### Added

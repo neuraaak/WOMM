@@ -285,6 +285,53 @@ def test_sync_uv_environment_raises_on_command_failure(
         env_utils.sync_uv_environment(tmp_path, install_deps=True)
 
 
+_FOREIGN = {
+    "VIRTUAL_ENV": "/home/me/.venvs/womm",
+    "UV_PROJECT_ENVIRONMENT": "/home/me/.venvs/womm",
+    "UV_PROJECT": "/home/me/parent",
+    "npm_config_global": "true",
+}
+
+
+@pytest.mark.parametrize("install", ["uv", "pip", "javascript"])
+def test_setup_installs_ignore_foreign_environment_variables(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, install: str
+) -> None:
+    """Setup installs into the project's own environment, never the caller's.
+
+    Found running every profile through ``create --setup``: with
+    ``UV_PROJECT_ENVIRONMENT`` exported, ``uv sync`` replaced the caller's
+    environment with the generated project's tools.
+    """
+    for name, value in _FOREIGN.items():
+        monkeypatch.setenv(name, value)
+    monkeypatch.setenv("WOMM_KEEP_ME", "kept")
+    monkeypatch.setattr(env_utils.shutil, "which", lambda name: f"/opt/{name}")
+    environments: list[dict[str, str]] = []
+
+    def fake_run(_command: list[str], **kwargs: object):
+        environments.append(kwargs["env"])  # type: ignore[arg-type]
+        return CommandResult(returncode=0)
+
+    _patch_command_runner(monkeypatch, fake_run)
+
+    if install == "uv":
+        env_utils.sync_uv_environment(tmp_path, install_deps=True)
+    elif install == "pip":
+        _make_venv(tmp_path / ".venv")
+        (tmp_path / "pyproject.toml").write_text(
+            '[project]\nname = "acme"\n', encoding="utf-8"
+        )
+        env_utils.install_python_dependencies(tmp_path)
+    else:
+        env_utils.install_javascript_dependencies(tmp_path)
+
+    assert environments
+    for env in environments:
+        assert _FOREIGN.keys().isdisjoint(env)
+        assert env["WOMM_KEEP_ME"] == "kept"
+
+
 # ///////////////////////////////////////////////////////////////
 # DETECT PACKAGE MANAGER
 # ///////////////////////////////////////////////////////////////

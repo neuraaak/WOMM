@@ -19,7 +19,7 @@ from packaging.utils import canonicalize_name
 
 from womm.exceptions.project import ProjectServiceError
 
-from .env_utils import detect_package_manager, uses_uv
+from .env_utils import detect_package_manager, project_tool_environment, uses_uv
 
 
 def execute(
@@ -30,16 +30,7 @@ def execute(
     input_text: str | None = None,
 ) -> str:
     """Run a resolved executable, with an installation-sized timeout and no retries."""
-    env = dict(os.environ)
-    for name in (
-        "VIRTUAL_ENV",
-        "UV_PROJECT_ENVIRONMENT",
-        "UV_WORKING_DIR",
-        "UV_PROJECT",
-        "npm_config_global",
-        "NPM_CONFIG_GLOBAL",
-    ):
-        env.pop(name, None)
+    env = project_tool_environment()
     env["COREPACK_ENABLE_DOWNLOAD_PROMPT"] = "0"
     if staging:
         env["YARN_ENABLE_SCRIPTS"] = "false"
