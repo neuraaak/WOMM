@@ -10,8 +10,9 @@ from typing import Any, Literal
 from rich.text import Text
 from textual import on
 from textual.app import App, ComposeResult
-from textual.containers import Horizontal, VerticalScroll
+from textual.containers import Horizontal, Vertical, VerticalScroll
 from textual.content import Content
+from textual.events import Resize
 from textual.widgets import (
     Button,
     Checkbox,
@@ -22,6 +23,8 @@ from textual.widgets import (
     SelectionList,
 )
 from textual_autocomplete import PathAutoComplete
+
+from .terminal_size import MIN_HEIGHT, MIN_WIDTH, SIZE_HINT, allow_submit
 
 
 @dataclass(frozen=True)
@@ -42,8 +45,9 @@ class Questionnaire(App[dict[str, Any] | None]):
     BINDINGS = [("escape", "cancel", "Cancel"), ("ctrl+c", "cancel", "Cancel")]
     CSS = """
     Screen { align: center middle; }
-    #form { width: 90%; max-width: 100; height: auto; max-height: 90%;
+    #form-frame { width: 90%; max-width: 100; height: auto; max-height: 90%;
             border: round $accent; padding: 1 2; }
+    #form { height: auto; max-height: 65vh; }
     #form-title { text-style: bold; margin-bottom: 1; height: auto; }
     #form Label { height: auto; }
     #form Input, #form Select { margin-bottom: 1; }
@@ -51,6 +55,11 @@ class Questionnaire(App[dict[str, Any] | None]):
     #actions { height: auto; margin-top: 1; }
     #actions Button { margin-right: 1; }
     #error { color: $error; height: auto; }
+    .-compact #form-frame { height: 90%; padding: 0 1; }
+    .-compact #form { height: 1fr; min-height: 1; max-height: 100%; }
+    #form-size-warning { display: none; height: auto; max-width: 90%; }
+    .-too-small #form-frame, .-too-small Footer, .-too-small PathAutoComplete { display: none; }
+    .-too-small #form-size-warning { display: block; }
     """
 
     def __init__(
@@ -69,36 +78,38 @@ class Questionnaire(App[dict[str, Any] | None]):
 
     def compose(self) -> ComposeResult:
         paths = []
-        with VerticalScroll(id="form"):
-            yield Label(Text(self.form_title), id="form-title")
-            for field in self.fields:
-                if field.kind == "bool":
-                    yield Checkbox(
-                        Text(field.label), value=bool(field.default), id=field.key
-                    )
-                    continue
-                yield Label(Text(field.label))
-                if field.kind == "select":
-                    yield Select(
-                        [(Text(label), value) for label, value in field.choices],
-                        value=field.default,
-                        allow_blank=False,
-                        id=field.key,
-                    )
-                elif field.kind == "multiple":
-                    yield SelectionList(
-                        *(
-                            (Text(label), value, value in (field.default or ()))
-                            for label, value in field.choices
-                        ),
-                        id=field.key,
-                    )
-                else:
-                    widget = Input(value=str(field.default or ""), id=field.key)
-                    yield widget
-                    if field.kind == "path":
-                        paths.append(widget)
-            yield Label("", id="error")
+        yield Label(SIZE_HINT, id="form-size-warning")
+        with Vertical(id="form-frame"):
+            with VerticalScroll(id="form"):
+                yield Label(Text(self.form_title), id="form-title")
+                for field in self.fields:
+                    if field.kind == "bool":
+                        yield Checkbox(
+                            Text(field.label), value=bool(field.default), id=field.key
+                        )
+                        continue
+                    yield Label(Text(field.label))
+                    if field.kind == "select":
+                        yield Select(
+                            [(Text(label), value) for label, value in field.choices],
+                            value=field.default,
+                            allow_blank=False,
+                            id=field.key,
+                        )
+                    elif field.kind == "multiple":
+                        yield SelectionList(
+                            *(
+                                (Text(label), value, value in (field.default or ()))
+                                for label, value in field.choices
+                            ),
+                            id=field.key,
+                        )
+                    else:
+                        widget = Input(value=str(field.default or ""), id=field.key)
+                        yield widget
+                        if field.kind == "path":
+                            paths.append(widget)
+                yield Label("", id="error")
             with Horizontal(id="actions"):
                 yield Button(self.approve, variant="primary", id="approve")
                 yield Button("Cancel", id="cancel")
@@ -107,6 +118,12 @@ class Questionnaire(App[dict[str, Any] | None]):
                 widget, folder_prefix=Content("▸ "), file_prefix=Content("  ")
             )
         yield Footer()
+
+    def on_resize(self, event: Resize) -> None:
+        self.set_class(event.size.width < 100 or event.size.height < 30, "-compact")
+        self.set_class(
+            event.size.width < MIN_WIDTH or event.size.height < MIN_HEIGHT, "-too-small"
+        )
 
     def answers(self) -> dict[str, Any]:
         result = {}
@@ -120,6 +137,8 @@ class Questionnaire(App[dict[str, Any] | None]):
 
     @on(Button.Pressed, "#approve")
     def submit(self) -> None:
+        if not allow_submit(self):
+            return
         answers = self.answers()
         missing = [
             field.label

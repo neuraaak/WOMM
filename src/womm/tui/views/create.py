@@ -213,4 +213,6 @@ class CreateView(View):
             show("setup")
 
     def action_toggle_log(self) -> None:
-        self.query_one(OperationPanel).toggle_class("-log-expanded")
+        panel = self.query_one(OperationPanel)
+        panel.toggle_class("-log-expanded")
+        panel.reveal()

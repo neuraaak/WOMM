@@ -5,7 +5,8 @@ from __future__ import annotations
 from rich.text import Text
 from textual import on, work
 from textual.app import ComposeResult
-from textual.containers import Horizontal, VerticalScroll
+from textual.containers import Horizontal, Vertical, VerticalScroll
+from textual.events import Resize
 from textual.screen import ModalScreen
 from textual.widgets import (
     Button,
@@ -22,6 +23,7 @@ from textual.widgets import (
 from ...shared.models.template_source import TemplateEntry
 from ...shared.results.base import BaseResult
 from ...shared.results.template_results import TemplateInitResult, TemplateUpdateResult
+from ...ui.common.terminal_size import MIN_HEIGHT, MIN_WIDTH, SIZE_HINT, allow_submit
 from ..template_backend import TemplatePlan, TemplateRequest
 from .base import View
 from .setup import path_autocomplete
@@ -31,12 +33,17 @@ class TemplateConfirmation(ModalScreen[tuple[str, ...] | None]):
     BINDINGS = [("escape", "cancel", "Cancel"), ("y", "confirm", "Confirm")]
     DEFAULT_CSS = """
     TemplateConfirmation { align: center middle; }
-    TemplateConfirmation > VerticalScroll { width: 90%; max-width: 120;
-        height: auto; max-height: 90%; border: thick $primary; padding: 1 2; background: $panel; }
+    TemplateConfirmation > Vertical { width: 90%; max-width: 120;
+        height: 90%; border: thick $primary; padding: 0 1; background: $panel; }
+    TemplateConfirmation VerticalScroll { height: 1fr; min-height: 1; }
     TemplateConfirmation Static { height: auto; margin-bottom: 1; }
     TemplateConfirmation SelectionList { height: auto; max-height: 10; }
     TemplateConfirmation Horizontal { height: auto; margin-top: 1; }
     TemplateConfirmation Button { margin-right: 1; }
+    TemplateConfirmation > .modal-size-warning { display: none; height: auto; max-width: 90%; }
+    TemplateConfirmation.-too-small { background: $background; }
+    TemplateConfirmation.-too-small > Vertical { display: none; }
+    TemplateConfirmation.-too-small > .modal-size-warning { display: block; }
     """
 
     def __init__(self, plan: TemplatePlan) -> None:
@@ -44,22 +51,34 @@ class TemplateConfirmation(ModalScreen[tuple[str, ...] | None]):
         self.plan = plan
 
     def compose(self) -> ComposeResult:
-        with VerticalScroll():
-            yield Static(Text(self.plan.summary))
-            if self.plan.update is not None and self.plan.update.questions():
-                yield Label("Optional: take the project's version of selected files")
-                yield SelectionList(
-                    *[
-                        (Text(f"{change.kind}: {change.source}"), str(change.source))
-                        for change in self.plan.update.questions()
-                    ],
-                    id="template-decisions",
-                )
-            if self.plan.diff:
-                yield Static(Text(self.plan.diff))
+        yield Label(SIZE_HINT, classes="modal-size-warning")
+        with Vertical():
+            with VerticalScroll():
+                yield Static(Text(self.plan.summary))
+                if self.plan.update is not None and self.plan.update.questions():
+                    yield Label(
+                        "Optional: take the project's version of selected files"
+                    )
+                    yield SelectionList(
+                        *[
+                            (
+                                Text(f"{change.kind}: {change.source}"),
+                                str(change.source),
+                            )
+                            for change in self.plan.update.questions()
+                        ],
+                        id="template-decisions",
+                    )
+                if self.plan.diff:
+                    yield Static(Text(self.plan.diff))
             with Horizontal():
                 yield Button("Cancel", id="template-cancel")
                 yield Button("Confirm", variant="primary", id="template-confirm")
+
+    def on_resize(self, event: Resize) -> None:
+        self.set_class(
+            event.size.width < MIN_WIDTH or event.size.height < MIN_HEIGHT, "-too-small"
+        )
 
     @on(Button.Pressed, "#template-cancel")
     def action_cancel(self) -> None:
@@ -67,6 +86,8 @@ class TemplateConfirmation(ModalScreen[tuple[str, ...] | None]):
 
     @on(Button.Pressed, "#template-confirm")
     def action_confirm(self) -> None:
+        if not allow_submit(self.app):
+            return
         decisions = self.query(SelectionList)
         self.dismiss(tuple(decisions.first().selected) if decisions else ())
 

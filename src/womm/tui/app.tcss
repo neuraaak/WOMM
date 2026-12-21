@@ -78,3 +78,37 @@ RichLog { scrollbar-size-vertical: 1; }
 .actions > Checkbox { margin-left: 2; }
 #setup > OperationPanel { height: 1fr; }
 .alert { color: $warning; padding-right: 1; }
+
+/* Adapt layout without remounting controls or interrupting workers. */
+#nav-toggle { display: none; width: 6; min-width: 6; }
+#size-warning { display: none; height: auto; padding: 1; text-align: center; }
+.-narrow #nav-toggle { display: block; }
+.-narrow #cwd { display: none; }
+.-narrow .view-description { display: none; }
+.-narrow #cards { grid-size: 1; }
+.-narrow .split { layout: vertical; height: auto; }
+.-narrow .form { width: 1fr; height: auto; margin-right: 0; }
+.-narrow #questions { height: auto; overflow-y: hidden; }
+.-narrow .split > OperationPanel, .-narrow #setup > OperationPanel { width: 1fr; height: 80vh; min-height: 12; }
+.-narrow OperationPanel.-log-expanded { height: 80vh; }
+.-narrow TemplateForm > #flags { grid-size: 1; grid-columns: 1fr; }
+
+.-narrow #setup .toolbar { layout: grid; grid-size: 2; grid-columns: 1fr 16; grid-gutter: 0 1; height: auto; }
+.-narrow #setup .toolbar > .view-title, .-narrow #project-path { column-span: 2; }
+.-narrow #setup .toolbar > Input, .-narrow #setup .toolbar > Select, .-narrow #setup .toolbar > Button { width: 1fr; margin: 0; }
+.-narrow .options, .-narrow .context-options { layout: grid; grid-size: 2; grid-columns: 1fr 1fr; grid-rows: 1; height: auto; }
+
+.-narrow .machine-toolbar, .-narrow .template-toolbar, .-narrow .system-toolbar {
+    layout: grid; grid-size: 2; grid-columns: 1fr 1fr; grid-gutter: 0 1; height: auto;
+}
+.-narrow .machine-toolbar > Label, .-narrow .template-toolbar > Label, .-narrow .system-toolbar > Label { column-span: 2; }
+.-narrow .machine-toolbar > Select, .-narrow .template-toolbar > Select { column-span: 2; width: 1fr; margin: 0; }
+.-narrow .machine-toolbar > Button, .-narrow .template-toolbar > Button, .-narrow .system-toolbar > Button { width: 1fr; margin: 0; }
+.-short DataTable { max-height: 10; }
+.-short MachineView Tree { max-height: 10; }
+
+.-too-small #body, .-too-small Footer, .-too-small #nav-toggle, .-too-small PathAutoComplete { display: none; }
+.-too-small #size-warning { display: block; }
+
+.-narrow OperationPanel > #plan, .-short OperationPanel > #plan { max-height: 50%; overflow-y: auto; }
+.-narrow OperationPanel > RichLog, .-short OperationPanel > RichLog { min-height: 3; }

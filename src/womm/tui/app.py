@@ -31,12 +31,15 @@ from textual.app import App, ComposeResult, SystemCommand
 from textual.binding import Binding
 from textual.containers import Horizontal
 from textual.css.query import NoMatches
+from textual.events import Resize
+from textual.geometry import Size
 from textual.screen import Screen
 from textual.theme import Theme
-from textual.widgets import ContentSwitcher, Footer, Label, OptionList
+from textual.widgets import Button, ContentSwitcher, Footer, Label, OptionList
 from textual.widgets.option_list import Option
 
 # Local imports
+from ..ui.common.terminal_size import MIN_HEIGHT, MIN_WIDTH, SIZE_HINT, allow_submit
 from .backend import Backend
 from .views import CreateView, DepsView, DoctorView, HomeView, SetupView
 from .views.base import View
@@ -147,6 +150,8 @@ class WommApp(App[None]):
     def __init__(self, backend: Backend | None = None) -> None:
         super().__init__()
         self.backend = backend or Backend()
+        self._sidebar_override: bool | None = None
+        self._was_narrow: bool | None = None
         # The interfaces log through `logging`, from worker threads where
         # Textual's own handler falls back to stderr and garbles the screen.
         # Keep the records instead (an activity panel can show them later).
@@ -164,9 +169,11 @@ class WommApp(App[None]):
         major = self.backend.version.split(".", 1)[0]
         with Horizontal(id="statusline"):
             yield Label(f" WOMM {major} ", id="brand")
+            yield Button("Menu", id="nav-toggle", compact=True)
             yield Label(DESTINATIONS[0].crumb, id="crumb")
             yield Label(str(self.backend.cwd), id="cwd")
             yield Label("", id="alerts")
+        yield Label(SIZE_HINT, id="size-warning")
         with Horizontal(id="body"):
             yield OptionList(*self._sidebar_options(), id="sidebar")
             with ContentSwitcher(initial="home", id="main"):
@@ -176,7 +183,32 @@ class WommApp(App[None]):
     def on_mount(self) -> None:
         self.register_theme(WOMM_THEME)
         self.theme = "womm"
+        self._apply_layout(self.size)
         self.query_one("#sidebar", OptionList).highlighted = 0
+
+    def on_resize(self, event: Resize) -> None:
+        self._apply_layout(event.size)
+
+    def _apply_layout(self, size: Size) -> None:
+        narrow = size.width < 100
+        if narrow != self._was_narrow:
+            self._sidebar_override = None
+            self._was_narrow = narrow
+        self.set_class(narrow, "-narrow")
+        self.set_class(size.height < 30, "-short")
+        self.set_class(size.width < MIN_WIDTH or size.height < MIN_HEIGHT, "-too-small")
+        sidebar = self.query("#sidebar")
+        if sidebar:
+            sidebar.first().display = (
+                self._sidebar_override
+                if self._sidebar_override is not None
+                else not narrow
+            )
+
+    @on(OptionList.OptionSelected, "#sidebar")
+    def _sidebar_selected(self, event: OptionList.OptionSelected) -> None:
+        if event.option.id is not None:
+            self.show(event.option.id)
 
     def get_system_commands(self, screen: Screen) -> Iterable[SystemCommand]:
         """Add every view to the command palette."""
@@ -192,6 +224,8 @@ class WommApp(App[None]):
         parameters: tuple[object, ...],  # noqa: ARG002 - Textual's signature
     ) -> bool | None:
         """Show run and re-run only on the views that have them."""
+        if action == "run_view" and self.has_class("-too-small"):
+            return False
         method = {
             "run_view": "action_run",
             "refresh_view": "action_refresh",
@@ -219,6 +253,9 @@ class WommApp(App[None]):
         self._open(view_id)
         sidebar = self.query_one("#sidebar", OptionList)
         sidebar.highlighted = sidebar.get_option_index(view_id)
+        if self.has_class("-narrow"):
+            self._sidebar_override = False
+            sidebar.display = False
 
     def action_show(self, view_id: str) -> None:
         """Key binding form of :meth:`show`."""
@@ -232,7 +269,8 @@ class WommApp(App[None]):
 
     def action_run_view(self) -> None:
         """Run the operation of the current view."""
-        getattr(self.current_view, "action_run", lambda: None)()
+        if allow_submit(self):
+            getattr(self.current_view, "action_run", lambda: None)()
 
     def action_refresh_view(self) -> None:
         """Run the check of the current view again."""
@@ -242,10 +280,12 @@ class WommApp(App[None]):
         """Expand or restore the active view's journal."""
         getattr(self.current_view, "action_toggle_log", lambda: None)()
 
+    @on(Button.Pressed, "#nav-toggle")
     def action_toggle_sidebar(self) -> None:
         """Show or hide the sidebar."""
         sidebar = self.query_one("#sidebar")
-        sidebar.display = not sidebar.display
+        self._sidebar_override = not sidebar.display
+        sidebar.display = self._sidebar_override
 
     # ------------------------------------------------
     # PRIVATE METHODS

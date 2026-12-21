@@ -34,7 +34,9 @@
 - [x] **System:** System info (key 9) runs detection and confirmed Windows
   process PATH refresh. TUI and CLI share literal report rows with `--plain`.
   Unix refresh is an explicit no-op; the parent terminal is never refreshed.
-- [ ] **Small terminals:** adapt layouts below 100 × 30.
+- [x] **Small terminals:** responsive layouts down to 60 × 18, collapsed
+  navigation, scrollable forms and fixed confirmation buttons. Smaller windows
+  show a resize hint; answers, running tasks and journals survive resizing.
 - [ ] **Windows Terminal:** manually validate mouse input, colors, glyphs,
   and real PATH / context-menu operations on Windows.
 - [ ] **Browser mode:** decide whether to support `textual serve` or another

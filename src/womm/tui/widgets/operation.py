@@ -25,7 +25,7 @@ from collections.abc import Callable, Sequence
 from rich.text import Text
 from textual import on, work
 from textual.app import ComposeResult
-from textual.containers import Vertical
+from textual.containers import Vertical, VerticalScroll
 from textual.message import Message
 from textual.widgets import Label, ProgressBar, RichLog, Select
 
@@ -88,7 +88,7 @@ class OperationPanel(Vertical):
             self.result = result
 
     def compose(self) -> ComposeResult:
-        with Vertical(id="plan"):
+        with VerticalScroll(id="plan"):
             yield ProgressBar(total=1, show_eta=False)
             yield StepList()
             yield Label("", classes="summary")
@@ -134,6 +134,7 @@ class OperationPanel(Vertical):
         execute: Callable[[SetupRequest, ProgressSink], ProjectSetupResult],
     ) -> None:
         """Run the real interface off the event loop."""
+        self.app.call_from_thread(self.reveal)
         try:
             result = execute(request, OperationProgress(self))
         except Exception as error:
@@ -147,11 +148,19 @@ class OperationPanel(Vertical):
         execute: Callable[[CreateRequest, ProgressSink], ProjectCreationResult],
     ) -> None:
         """Render the project off the event loop."""
+        self.app.call_from_thread(self.reveal)
         try:
             result = execute(request, OperationProgress(self))
         except Exception as error:
             result = ProjectCreationResult(success=False, error=str(error))
         self.app.call_from_thread(self._creation_done, result)
+
+    def reveal(self) -> None:
+        """Bring progress into view after stacking a narrow form above it."""
+        if self.app.has_class("-narrow") or self.app.has_class("-short"):
+            self.call_after_refresh(
+                lambda: self.scroll_visible(top=True, animate=False)
+            )
 
     def _creation_done(self, result: ProjectCreationResult) -> None:
         self._operation_done(result)

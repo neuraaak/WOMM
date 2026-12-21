@@ -130,7 +130,9 @@ class SetupView(View):
 
     def action_toggle_log(self) -> None:
         """Give the retained command journal the whole view height."""
-        self.query_one(OperationPanel).toggle_class("-log-expanded")
+        panel = self.query_one(OperationPanel)
+        panel.toggle_class("-log-expanded")
+        panel.reveal()
 
     def _set_busy(self, busy: bool) -> None:
         self._busy = busy

@@ -136,7 +136,8 @@ not a rewrite of the rendering, but an application shell around it.
 
 - **Layout.** Header with the version, sidebar of the command groups
   (Project, System), one view per entry, footer with the live key bindings.
-  `ctrl+b` hides the sidebar on narrow terminals.
+  Below 100 columns the sidebar is collapsed; Menu or `ctrl+b` toggles it.
+  Forms stack and remain scrollable, with fixed actions in review dialogs.
 - **Keyboard first.** `tab` moves between sidebar and view, `ctrl+p` opens
   the palette, `ctrl+r` runs the view's operation, `r` re-runs a check, `q`
   quits. The footer shows `Run` and `Re-run` only on views that have them.
@@ -263,6 +264,23 @@ is a no-op; shell profiles are never sourced by this action.
 
 ![Environment refresh confirmation](screens/17-system-confirm.svg)
 
+### Small terminals
+
+The layout is tested at 96 × 26, 80 × 24, 60 × 18 and 120 × 24, including
+resizing during a running operation, retained values and journal output,
+review-dialog buttons and native CLI forms. Setup/Create plans scroll when
+needed so their command journal remains within the viewport.
+
+![Create at 80 × 24](screens/18-small-create.svg)
+
+![Setup progress at 80 × 24](screens/19-small-setup.svg)
+
+![Review at 80 × 24](screens/20-small-confirm.svg)
+
+![Minimum-size hint](screens/21-too-small.svg)
+
+![Template review at 60 × 18](screens/22-small-template.svg)
+
 ## 9. Current limits
 
 - Setup and create **change the selected destination after confirmation**.
@@ -282,7 +300,9 @@ is a no-op; shell profiles are never sourced by this action.
 - JavaScript computed tooling choices and scoped package names are covered
   by real rendering tests. Full native Windows validation remains.
 - The Copier validators are mirrored for `project_name` only.
-- Terminal sizes below 100 × 30 are not laid out yet.
+- Layouts adapt below 100 × 30, down to 60 × 18. Smaller windows show a
+  resize hint and cannot submit confirmations; ongoing work and form state
+  are preserved. Native Windows Terminal validation remains.
 
 ## Running it
 

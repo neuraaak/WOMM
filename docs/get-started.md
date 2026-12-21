@@ -56,6 +56,24 @@ git repository already in place.
     the options of the template. `--setup` prepares the environment once the
     files are written: virtual environment, dependencies, git repository.
 
+## Terminal interface and window size
+
+Run `womm` without arguments to open the TUI. Keys `1`–`9` open its views;
+`ctrl+p` opens the command palette. The recommended size is **120 × 36**,
+with layouts supported down to **60 × 18**.
+
+Below 100 columns the sidebar collapses automatically: use **Menu** or `ctrl+b`
+to toggle it. Forms and action bars stack vertically, and Create puts its
+progress below the form. `Tab` moves to fields and scrolls them into view;
+scroll the view to reach the remaining fields, results or journal. `l` expands
+the Create/Setup journal. Confirm and Cancel stay outside the scrolling content
+of review dialogs and native CLI forms.
+
+Below 60 columns or 18 rows, the TUI shows a resize hint and blocks new
+confirmations. Existing tasks keep running and inputs, selections and logs
+are retained when the window grows again. Escape still cancels an open dialog.
+Explicit inline commands and `--plain` remain available in smaller shells.
+
 ## ✅ Result
 
 `./hello-womm` holds a complete Python project: `pyproject.toml` with ruff and

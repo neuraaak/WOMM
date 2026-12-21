@@ -7,8 +7,11 @@ from textual import on
 from textual.app import ComposeResult
 from textual.binding import Binding
 from textual.containers import Horizontal, Vertical, VerticalScroll
+from textual.events import Resize
 from textual.screen import ModalScreen
 from textual.widgets import Button, Label, Static
+
+from ...ui.common.terminal_size import MIN_HEIGHT, MIN_WIDTH, SIZE_HINT, allow_submit
 
 
 class ConfirmScreen(ModalScreen[bool]):
@@ -31,9 +34,15 @@ class ConfirmScreen(ModalScreen[bool]):
         padding: 1 2;
     }
     ConfirmScreen VerticalScroll { height: auto; max-height: 65vh; }
-    ConfirmScreen .question { text-style: bold; margin-bottom: 1; }
+    ConfirmScreen .question { height: auto; text-style: bold; margin-bottom: 1; }
     ConfirmScreen Horizontal { height: auto; align-horizontal: right; margin-top: 1; }
     ConfirmScreen Button { margin-left: 2; }
+    ConfirmScreen.-compact > Vertical { height: 90%; padding: 0 1; }
+    ConfirmScreen.-compact VerticalScroll { height: 1fr; min-height: 1; max-height: 100%; }
+    ConfirmScreen > .modal-size-warning { display: none; height: auto; max-width: 90%; }
+    ConfirmScreen.-too-small { background: $background; }
+    ConfirmScreen.-too-small > Vertical { display: none; }
+    ConfirmScreen.-too-small > .modal-size-warning { display: block; }
     """
 
     def __init__(self, question: str, summary: RenderableType = "") -> None:
@@ -42,6 +51,7 @@ class ConfirmScreen(ModalScreen[bool]):
         self._summary = summary
 
     def compose(self) -> ComposeResult:
+        yield Label(SIZE_HINT, classes="modal-size-warning")
         with Vertical():
             yield Label(self._question, classes="question")
             with VerticalScroll():
@@ -50,10 +60,18 @@ class ConfirmScreen(ModalScreen[bool]):
                 yield Button("Cancel", id="no")
                 yield Button("Confirm", variant="primary", id="yes")
 
+    def on_resize(self, event: Resize) -> None:
+        self.set_class(event.size.width < 100 or event.size.height < 30, "-compact")
+        self.set_class(
+            event.size.width < MIN_WIDTH or event.size.height < MIN_HEIGHT, "-too-small"
+        )
+
     def action_answer(self, value: bool) -> None:
         """Close the dialog with ``value``."""
+        if value and not allow_submit(self.app):
+            return
         self.dismiss(value)
 
     @on(Button.Pressed)
     def _pressed(self, event: Button.Pressed) -> None:
-        self.dismiss(event.button.id == "yes")
+        self.action_answer(event.button.id == "yes")
