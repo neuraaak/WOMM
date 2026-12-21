@@ -61,11 +61,18 @@ def _template_group(ctx: typer.Context) -> None:
 
 @template_group.command("list")
 def template_list(
+    ctx: typer.Context,
+    plain: Annotated[
+        bool, typer.Option("--plain", help="Plain output without colors.")
+    ] = False,
     verbose: Annotated[
         bool, typer.Option("-v", "--verbose", help="Show detailed output.")
     ] = False,
 ) -> None:
     """List every known template."""
+    from ...ui.project.templates.template_store_display import set_plain
+
+    set_plain(plain, ctx)
     from ...interfaces.project.template_store_interface import TemplateStoreInterface
     from ...ui.project import render_template_list
 
@@ -77,12 +84,19 @@ def template_list(
 
 @template_group.command("show", no_args_is_help=True)
 def template_show(
+    ctx: typer.Context,
     identifier: Annotated[str, typer.Argument(metavar="IDENTIFIER")],
+    plain: Annotated[
+        bool, typer.Option("--plain", help="Plain output without colors.")
+    ] = False,
     verbose: Annotated[
         bool, typer.Option("-v", "--verbose", help="Show detailed output.")
     ] = False,
 ) -> None:
     """Show a single catalog entry."""
+    from ...ui.project.templates.template_store_display import set_plain
+
+    set_plain(plain, ctx)
     from ...interfaces.project.template_store_interface import TemplateStoreInterface
     from ...ui.project import render_template_result
 
@@ -97,18 +111,25 @@ INTERACTIVE_HELP = "Ask for missing arguments and confirm before writing."
 
 @template_group.command("add", no_args_is_help=True)
 def template_add(
+    ctx: typer.Context,
     identifier: Annotated[str | None, typer.Argument(metavar="IDENTIFIER")] = None,
     source: Annotated[Path | None, typer.Argument(metavar="SOURCE")] = None,
     interactive: Annotated[
         bool, typer.Option("-I", "--interactive", help=INTERACTIVE_HELP)
+    ] = False,
+    plain: Annotated[
+        bool, typer.Option("--plain", help="Plain output without colors.")
     ] = False,
     verbose: Annotated[
         bool, typer.Option("-v", "--verbose", help="Show detailed output.")
     ] = False,
 ) -> None:
     """Register a local template under the user namespace."""
+    from ...ui.project.templates.template_store_display import set_plain
+
+    set_plain(plain, ctx)
     from ...interfaces.project.template_store_interface import TemplateStoreInterface
-    from ...ui.common import ezprinter
+    from ...ui.common.machine_display import print_notice
     from ...ui.project import ask_text, confirm_action, render_template_result
 
     store = TemplateStoreInterface()
@@ -120,7 +141,7 @@ def template_add(
         if not preview.success or preview.entry is None:
             raise SystemExit(1)
         if not confirm_action(f"Register {preview.entry.qualified_id}?"):
-            ezprinter.info("Cancelled, nothing was registered")
+            print_notice("Cancelled, nothing was registered")
             return
     identifier = _require(identifier, "IDENTIFIER")
     source = _require(source, "SOURCE")
@@ -133,17 +154,24 @@ def template_add(
 
 @template_group.command("remove", no_args_is_help=True)
 def template_remove(
+    ctx: typer.Context,
     identifier: Annotated[str | None, typer.Argument(metavar="IDENTIFIER")] = None,
     interactive: Annotated[
         bool, typer.Option("-I", "--interactive", help=INTERACTIVE_HELP)
+    ] = False,
+    plain: Annotated[
+        bool, typer.Option("--plain", help="Plain output without colors.")
     ] = False,
     verbose: Annotated[
         bool, typer.Option("-v", "--verbose", help="Show detailed output.")
     ] = False,
 ) -> None:
     """Unregister a user template."""
+    from ...ui.project.templates.template_store_display import set_plain
+
+    set_plain(plain, ctx)
     from ...interfaces.project.template_store_interface import TemplateStoreInterface
-    from ...ui.common import ezprinter
+    from ...ui.common.machine_display import print_notice
     from ...ui.project import confirm_action, render_template_result
 
     store = TemplateStoreInterface()
@@ -152,7 +180,7 @@ def template_remove(
         if not confirm_action(
             f"Unregister {identifier}? Its directory stays on disk.", default=False
         ):
-            ezprinter.info("Cancelled, nothing was removed")
+            print_notice("Cancelled, nothing was removed")
             return
     identifier = _require(identifier, "IDENTIFIER")
 
@@ -164,10 +192,14 @@ def template_remove(
 
 @template_group.command("rollback", no_args_is_help=True)
 def template_rollback(
+    ctx: typer.Context,
     identifier: Annotated[str | None, typer.Argument(metavar="IDENTIFIER")] = None,
     version: Annotated[str | None, typer.Argument(metavar="VERSION")] = None,
     interactive: Annotated[
         bool, typer.Option("-I", "--interactive", help=INTERACTIVE_HELP)
+    ] = False,
+    plain: Annotated[
+        bool, typer.Option("--plain", help="Plain output without colors.")
     ] = False,
     verbose: Annotated[
         bool, typer.Option("-v", "--verbose", help="Show detailed output.")
@@ -179,8 +211,11 @@ def template_rollback(
     version is deleted: name a newer one to move forward again. Use ID@vN
     with womm create to render a version once, without changing the current.
     """
+    from ...ui.project.templates.template_store_display import set_plain
+
+    set_plain(plain, ctx)
     from ...interfaces.project.template_store_interface import TemplateStoreInterface
-    from ...ui.common import ezprinter
+    from ...ui.common.machine_display import print_notice
     from ...ui.project import (
         choose_stored_version,
         confirm_action,
@@ -196,13 +231,13 @@ def template_rollback(
             raise SystemExit(1)
         if version is None:
             if len(current.entry.store_history) < 2:
-                ezprinter.error("This template has a single version")
+                print_notice("This template has a single version")
                 raise SystemExit(1)
             version = choose_stored_version(current.entry, "Version to render from")
         if not confirm_action(
             f"Render {current.entry.qualified_id} from {version} from now on?"
         ):
-            ezprinter.info("Cancelled, nothing was changed")
+            print_notice("Cancelled, nothing was changed")
             return
     identifier = _require(identifier, "IDENTIFIER")
 
@@ -214,6 +249,7 @@ def template_rollback(
 
 @template_group.command("update", no_args_is_help=True)
 def template_update(
+    ctx: typer.Context,
     target: Annotated[str | None, typer.Argument(metavar="TARGET")] = None,
     source: Annotated[Path | None, typer.Argument(metavar="SOURCE")] = None,
     project: Annotated[
@@ -228,6 +264,12 @@ def template_update(
     interactive: Annotated[
         bool, typer.Option("-I", "--interactive", help=INTERACTIVE_HELP)
     ] = False,
+    dry_run: Annotated[
+        bool, typer.Option("--dry-run", help="Show the update diff without writing.")
+    ] = False,
+    plain: Annotated[
+        bool, typer.Option("--plain", help="Plain output without colors.")
+    ] = False,
     verbose: Annotated[
         bool, typer.Option("-v", "--verbose", help="Show detailed output.")
     ] = False,
@@ -241,8 +283,11 @@ def template_update(
     asked with -I, left pending without it. WOMM's copy is then refreshed,
     from SOURCE if given.
     """
+    from ...ui.project.templates.template_store_display import set_plain
+
+    set_plain(plain, ctx)
     from ...interfaces.project.template_store_interface import TemplateStoreInterface
-    from ...ui.common import ezprinter
+    from ...ui.common.machine_display import print_notice
     from ...ui.project import (
         ask_text,
         ask_update_question,
@@ -261,7 +306,13 @@ def template_update(
         _report_update_error(preview.error)
         raise SystemExit(1)
     store_only = preview.report is None
-    if interactive and store_only and preview.entry is not None and source is None:
+    if (
+        interactive
+        and not dry_run
+        and store_only
+        and preview.entry is not None
+        and source is None
+    ):
         origin = preview.template or preview.entry.copied_from or preview.entry.source
         source = Path(ask_text("Copy it from", default=str(origin)))
         preview = store.plan_update(target, source, project)
@@ -269,6 +320,8 @@ def template_update(
             _report_update_error(preview.error)
             raise SystemExit(1)
     render_update_preview(preview, verbose=verbose)
+    if dry_run:
+        return
 
     decisions = {}
     publish = True
@@ -287,7 +340,7 @@ def template_update(
                 )
             question = "Apply this update?"
         if not confirm_action(question):
-            ezprinter.info("Cancelled, nothing was updated")
+            print_notice("Cancelled, nothing was updated")
             return
 
     result = store.apply_update(preview, decisions, publish=publish)
@@ -298,13 +351,14 @@ def template_update(
 
 def _report_update_error(error: str) -> None:
     """Report a refused update before anything was planned."""
-    from ...ui.common import ezprinter
+    from ...ui.common.machine_display import print_notice
 
-    ezprinter.error(error or "Template update failed")
+    print_notice(error or "Template update failed")
 
 
 @template_group.command("init", no_args_is_help=True)
 def template_init(
+    ctx: typer.Context,
     destination: Annotated[Path | None, typer.Argument(metavar="DESTINATION")] = None,
     data: Annotated[
         list[str] | None,
@@ -348,18 +402,26 @@ def template_init(
             help="Ask for the destination, then offer to register the skeleton.",
         ),
     ] = False,
+    plain: Annotated[
+        bool, typer.Option("--plain", help="Plain output without colors.")
+    ] = False,
     verbose: Annotated[
         bool, typer.Option("-v", "--verbose", help="Show detailed output.")
     ] = False,
 ) -> None:
     """Scaffold a new Copier template skeleton, or extract one with --from."""
+    from ...ui.project.templates.template_store_display import set_plain
+
+    set_plain(plain, ctx)
     from ...interfaces.project.template_store_interface import TemplateStoreInterface
     from ...ui.project import (
         ask_text,
         confirm_action,
         render_extraction_report,
-        render_project_creation_result,
         render_template_result,
+    )
+    from ...ui.project.templates.template_store_display import (
+        render_template_creation_result,
     )
 
     if excludes and source is None:
@@ -378,7 +440,7 @@ def template_init(
         source=source,
         excludes=excludes or (),
     )
-    render_project_creation_result(result, verbose=verbose)
+    render_template_creation_result(result, verbose=verbose)
     if not result.success:
         raise SystemExit(1)
     if result.extraction is not None:
@@ -407,7 +469,7 @@ def _require[T](value: T | None, name: str) -> T:
 def _pick_user_template(store: TemplateStoreInterface, message: str) -> str:
     """Let the user pick a registered user template; exit when there is none."""
     from ...shared.models.template_source import TemplateOrigin
-    from ...ui.common import ezprinter
+    from ...ui.common.machine_display import print_notice
     from ...ui.project import choose_template, render_template_list
 
     listing = store.list_templates()
@@ -416,7 +478,7 @@ def _pick_user_template(store: TemplateStoreInterface, message: str) -> str:
         raise SystemExit(1)
     entries = [e for e in listing.entries or [] if e.origin is TemplateOrigin.USER]
     if not entries:
-        ezprinter.error("No user template registered")
+        print_notice("No user template registered")
         raise SystemExit(1)
     return choose_template(entries, message).qualified_id
 

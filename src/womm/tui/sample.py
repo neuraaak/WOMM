@@ -28,6 +28,7 @@ from ..shared.results.project_results import (
 )
 from .backend import CREATION_STEPS, Backend, CreateRequest, SetupRequest
 from .sample_machine import SampleMachine
+from .sample_templates import SampleTemplates
 
 # ///////////////////////////////////////////////////////////////
 # FUNCTIONS
@@ -154,6 +155,7 @@ def sample_backend(demo_speed: float = 0.0) -> Backend:
         setup_project=setup,
         path_actions=SampleMachine(),
         context_actions=SampleMachine(context=True),
+        template_actions=SampleTemplates(),
         cwd=Path(r"E:\dev\acme-api"),
     )
 

@@ -23,8 +23,10 @@
   and backup selections use native Textual forms. InquirerPy and pfzy are
   removed (resolves #26 when PR #64 merges). Copier retains its own template
   questionnaire for direct CLI creation and template initialization.
-- [ ] **Templates:** implement list, show, add, remove, rollback, update with
-  a diff preview, and init in the new TUI / inline flow.
+- [x] **Templates:** real catalog/details/history, add/remove/rollback, update
+  with unified diff and per-file decisions, and skeleton/extraction init. TUI
+  writes are confirmed and stale-checked; CLI output is compact with `--plain`
+  and `template update --dry-run`.
 - [ ] **Context menu:** expose the remaining CLI registration scopes in the
   TUI form; directory/background actions and backup workflows are connected.
 - [ ] **System:** add the TUI view for detect and refresh-env, and harmonize

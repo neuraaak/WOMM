@@ -10,6 +10,43 @@ are kept. Interactive forms require a terminal; scripts should use positional
 arguments and options. Copier still handles its own skeleton-template questions
 unless `--defaults` is supplied.
 
+## Terminal interface
+
+Run `womm`, then open **Templates** (key `4`). The catalog shows official and
+user templates. Select a row to fill the identifier and inspect its source,
+original directory and stored version history. **Show** also accepts a typed
+identifier.
+
+Choose **Add**, **Remove**, **Rollback**, **Update** or **Init**, fill the visible
+fields, then choose **Preview** (`ctrl+r`). Escape cancels the preview. Inputs
+remain frozen until the preview is cancelled or the operation finishes.
+Official templates are read-only; a changed source, destination or catalog
+requires a new preview before writing.
+
+- **Add** copies a local template into WOMM's versioned store.
+- **Remove** unregisters the entry and deletes WOMM's copies and kept versions;
+  its original directory stays on disk.
+- **Rollback** accepts a kept version (`vN`), or leaves the field empty to select
+  the version before the current one. No versions are deleted.
+- **Update** previews a unified text diff (or a binary-change summary). For
+  extracted templates, select the optional new files, removals and conflicts
+  whose project version you want to take. Unselected optional changes preserve
+  the template; automatic project-only changes still apply. The checkbox
+  controls whether to refresh the catalog copy afterward. **Source** changes
+  the template origin; **Project** changes the extraction origin.
+- **Init** creates a skeleton in a new or empty destination, optionally extracted
+  from a git project supplied as Source. Exclusions are comma-separated.
+  The form provides the name and description; it never overwrites an occupied
+  destination or registers the skeleton automatically. Use Add afterward.
+
+## Inline output
+
+Every `template` subcommand accepts `--plain`; pipes and CI use plain output
+automatically. Catalog entries, versions, extraction reports and update results
+print compact literal rows. `template update TARGET --dry-run` prints its diff
+without writing or asking update questions. Existing non-interactive update
+behavior still applies automatic changes unless `--dry-run` is supplied.
+
 ## 🔧 Prerequisites
 
 - WOMM installed — see [Get started](../get-started.md).

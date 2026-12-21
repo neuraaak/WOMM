@@ -80,7 +80,7 @@ not a rewrite of the rendering, but an application shell around it.
 | 8 | Dependencies: runtimes and package managers, versions on demand | built, real data |
 | 9 | PATH: inventory, add/remove and backups | real data; confirmed before/after previews |
 | 11 | Context menu: tree, register/unregister, quick setup and backups | real Windows interfaces; confirmed previews |
-| — | Templates | placeholder |
+| 13–14 | Templates: catalog, history and confirmed operations | real list/show/add/remove/rollback/update diff/init |
 | 10 | Command palette | built |
 
 ### 1. Overview: logo, runtime and dependency cards, shortcuts
@@ -225,7 +225,10 @@ table and its summary remain in the scrollback.
    CLI progress, `l` toggles a bounded recent-output panel; full output stays in
    scrollback. Pipes, CI, plain output and Copier questionnaires do not read keys. The
    activity panel for general application records remains.
-4. Templates view with the `setup --update` diff preview.
+4. **Done:** Templates catalog and version history, add/remove/rollback,
+   update with a unified diff and per-file decisions, and skeleton/extraction
+   init. Writes are confirmed and stale previews refused; the CLI has compact
+   output, `--plain` and `template update --dry-run`.
 5. **Done:** PATH inventory, add/remove and backups; Windows menu tree,
    registration for directory/background, unregister, quick setup and backup
    workflows, including cherry-pick. Writes require a confirmed preview and
@@ -236,6 +239,12 @@ table and its summary remain in the scrollback.
    its own direct-CLI template questionnaire (and its Questionary dependency).
    Interactive forms require a terminal; scripts use explicit options.
 7. Bump to 6.0.0 and document the interface in the user docs.
+
+### Templates
+
+![Template catalog and history](screens/13-templates.svg)
+
+![Template update confirmation and diff](screens/14-template-update.svg)
 
 ## 9. Current limits
 

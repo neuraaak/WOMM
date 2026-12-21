@@ -38,9 +38,10 @@ from textual.widgets.option_list import Option
 
 # Local imports
 from .backend import Backend
-from .views import CreateView, DepsView, DoctorView, HomeView, PlannedView, SetupView
+from .views import CreateView, DepsView, DoctorView, HomeView, SetupView
 from .views.base import View
 from .views.machine import ContextView, PathView
+from .views.templates import TemplatesView
 
 # ///////////////////////////////////////////////////////////////
 # CONSTANTS
@@ -61,12 +62,6 @@ WOMM_THEME = Theme(
     panel="#1b242d",
     dark=True,
 )
-
-_TEMPLATES_PLAN = """\
-Template store: source (official, user), version, update status.
-
-- `setup --update`: text diff of every file before applying.
-"""
 
 # ///////////////////////////////////////////////////////////////
 # CLASSES
@@ -103,7 +98,9 @@ DESTINATIONS = (
     Destination("home", "Overview", "", "Status of this machine and directory"),
     Destination("create", "Create", "PROJECT", "Render a template into a new project"),
     Destination("setup", "Setup", "PROJECT", "Prepare an existing project"),
-    Destination("templates", "Templates", "PROJECT", "Template store (planned)"),
+    Destination(
+        "templates", "Templates", "PROJECT", "Template catalog, versions and updates"
+    ),
     Destination("doctor", "Doctor", "SYSTEM", "Runtime diagnostic"),
     Destination("deps", "Dependencies", "SYSTEM", "Runtimes and package managers"),
     Destination("path", "PATH", "SYSTEM", "User PATH and backups"),
@@ -281,9 +278,7 @@ class WommApp(App[None]):
             HomeView(backend, id="home"),
             CreateView(backend, id="create"),
             SetupView(backend, id="setup"),
-            PlannedView(
-                backend, id="templates", title="Templates", plan=_TEMPLATES_PLAN
-            ),
+            TemplatesView(backend, id="templates"),
             DoctorView(backend, id="doctor"),
             DepsView(backend, id="deps"),
             PathView(backend, id="path"),

@@ -131,6 +131,24 @@ async def capture() -> None:
         save("12-path-confirm")
         await pilot.press("escape")
 
+        app.show("templates")
+        await app.workers.wait_for_complete()
+        await pilot.pause(0.3)
+        view = app.current_view
+        view.query_one("#template-action", Select).value = "show"
+        view.query_one("#template-target", Input).value = "user/acme"
+        app.action_run_view()
+        await app.workers.wait_for_complete()
+        await pilot.pause(0.3)
+        save("13-templates")
+        view.query_one("#template-action", Select).value = "update"
+        await pilot.pause(0.2)
+        app.action_run_view()
+        await app.workers.wait_for_complete()
+        await pilot.pause(0.3)
+        save("14-template-update")
+        await pilot.press("escape")
+
         await pilot.press("ctrl+p")
         await pilot.pause(0.3)
         await pilot.press(*"set")

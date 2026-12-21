@@ -47,6 +47,7 @@ from ..shared.results.project_results import (
 )
 from .context_backend import ContextActions
 from .path_backend import PathActions
+from .template_backend import TemplateActions
 
 # ///////////////////////////////////////////////////////////////
 # CONSTANTS
@@ -181,6 +182,7 @@ class Backend:
     )
     path_actions: MachineActions = field(default_factory=PathActions)
     context_actions: MachineActions = field(default_factory=ContextActions)
+    template_actions: TemplateActions = field(default_factory=TemplateActions)
     cwd: Path = field(default_factory=Path.cwd)
 
 
