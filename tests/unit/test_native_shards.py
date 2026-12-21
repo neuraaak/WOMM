@@ -1,5 +1,7 @@
 """Native partitions are explicit, exhaustive and required by the release gate."""
 
+import re
+import shlex
 from pathlib import Path
 
 import pytest
@@ -48,3 +50,33 @@ def test_ci_runs_all_windows_shards_on_separate_serial_runners_before_tagging():
     release = yaml.safe_load((root / ".github/workflows/02-tag-sync.yml").read_text())
     assert release["jobs"]["ci"]["with"]["full-native"] is True
     assert release["jobs"]["tag-sync"]["needs"] == "ci"
+
+
+@pytest.mark.parametrize("mode", ["full", "smoke"])
+@pytest.mark.parametrize("shard", NATIVE_SHARDS)
+def test_rendered_windows_command_keeps_shard_arguments_on_the_same_line(mode, shard):
+    root = Path(__file__).parents[2]
+    ci = yaml.safe_load((root / ".github/workflows/01-ci.yml").read_text())
+    template = next(
+        s["run"]
+        for s in ci["jobs"]["windows-native"]["steps"]
+        if "--native-shard" in s.get("run", "")
+    )
+    expression = re.search(r"\$\{\{.*?\}\}", template, re.DOTALL)
+    assert expression is not None
+    commands = re.findall(r"(?:&&|\|\|) '([^']+)'", expression[0])
+    assert len(commands) == 2
+    command = commands[0 if mode == "full" else 1]
+    rendered = (
+        template.replace(expression[0], command)
+        .replace("${{ matrix.shard }}", shard)
+        .strip()
+    )
+    # YAML preserves a newline after a more-indented folded expression.
+    # PowerShell then parses --native-shard as a new unary-operator statement.
+    assert "\n" not in rendered
+    arguments = shlex.split(rendered)
+    assert arguments[:5] == ["uv", "run", "--no-sync", "poe", "test"]
+    assert arguments[arguments.index("--native-shard") + 1] == shard
+    assert arguments[arguments.index("-m") + 1] == ("slow" if mode == "full" else "e2e")
+    assert arguments[arguments.index("-n") + 1] == "0"

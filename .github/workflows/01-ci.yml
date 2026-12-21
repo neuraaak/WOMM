@@ -240,8 +240,7 @@ jobs:
       - run: >-
           uv run --no-sync ${{ (github.event_name == 'schedule' || inputs.full-native)
             && 'poe test -m slow --no-cov --capture=tee-sys'
-            || 'poe test -m e2e --no-cov --capture=tee-sys tests/unit/test_official_template_tooling.py::test_python_toolchain_executes[none-ty-ruff] tests/unit/test_official_template_tooling.py::test_javascript_toolchain_executes[True-none-biome] tests/unit/test_tooling_update.py::test_real_pip_update_uses_only_project_local_tools tests/unit/test_create_setup_matrix.py::test_python_profile_is_ready_after_create_setup[none-ty-ruff] tests/unit/test_create_setup_matrix.py::test_javascript_profile_is_ready_after_create_setup[True-none-biome]' }}
-          --native-shard ${{ matrix.shard }} -n 0 --durations=0 --junitxml=test-results.xml
+            || 'poe test -m e2e --no-cov --capture=tee-sys tests/unit/test_official_template_tooling.py::test_python_toolchain_executes[none-ty-ruff] tests/unit/test_official_template_tooling.py::test_javascript_toolchain_executes[True-none-biome] tests/unit/test_tooling_update.py::test_real_pip_update_uses_only_project_local_tools tests/unit/test_create_setup_matrix.py::test_python_profile_is_ready_after_create_setup[none-ty-ruff] tests/unit/test_create_setup_matrix.py::test_javascript_profile_is_ready_after_create_setup[True-none-biome]' }} --native-shard ${{ matrix.shard }} -n 0 --durations=0 --junitxml=test-results.xml
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
