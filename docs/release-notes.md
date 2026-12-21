@@ -49,7 +49,11 @@ Native Windows Terminal validation and final release approval are pending.
 
 - The documentation site now builds with Zensical. Versioned GitHub Pages
   deployment uses the Zensical-compatible Mike fork; existing published
-  versions and the `latest` / `dev` routes are retained (#24).
+  releases and `latest` remain available; the between-release snapshot is
+  now named `unreleased` (replacing `dev`) (#24).
+- Release publishing runs in its own dispatched workflow, verifies the
+  selected tag and commit, and enables PyPI attestations. Release docs wait
+  for upload success; preview mode builds without publishing.
 
 ### Fixed
 

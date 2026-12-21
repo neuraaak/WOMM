@@ -44,6 +44,9 @@
   the pinned Zensical-compatible Mike fork keeps versioned docs and aliases.
   Search, section indexes, changelog rendering and local deployment verified
   (resolves #24 when PR #64 merges).
+- [x] **Release workflows:** align with ezplog: separately dispatched OIDC
+  publication, tag/commit checks, attestations and docs after upload; isolate
+  Mike in the deploy group and replace the dev snapshot with unreleased.
 - [x] **Release preparation:** bump package/runtime/lock versions to 6.0.0,
   record official tool versions and prepare release notes.
 - [ ] **Release 6.0.0:** complete native Windows Terminal validation, review

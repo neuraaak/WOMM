@@ -2078,12 +2078,14 @@ dependencies = [
 ]
 
 [package.dev-dependencies]
+deploy = [
+    { name = "mike" },
+]
 dev = [
     { name = "bandit" },
     { name = "git-cliff" },
     { name = "grimp" },
     { name = "import-linter" },
-    { name = "mike" },
     { name = "pip-audit" },
     { name = "poethepoet" },
     { name = "pre-commit" },
@@ -2102,7 +2104,6 @@ dev = [
 docs = [
     { name = "git-cliff" },
     { name = "grimp" },
-    { name = "mike" },
     { name = "poethepoet" },
     { name = "pymdown-extensions" },
     { name = "zensical" },
@@ -2133,12 +2134,12 @@ requires-dist = [
 ]
 
 [package.metadata.requires-dev]
+deploy = [{ name = "mike", git = "https://github.com/squidfunk/mike.git?rev=c6935e99fd13a3a4e752393febf08f69940e337c" }]
 dev = [
     { name = "bandit", specifier = ">=1.9,<2" },
     { name = "git-cliff", specifier = ">=2.12,<3" },
     { name = "grimp", specifier = ">=3.20,<4" },
     { name = "import-linter", specifier = ">=2.17,<3" },
-    { name = "mike", git = "https://github.com/squidfunk/mike.git?rev=c6935e99fd13a3a4e752393febf08f69940e337c" },
     { name = "pip-audit", specifier = ">=2.10,<3" },
     { name = "poethepoet", specifier = ">=0.49,<0.50" },
     { name = "pre-commit", specifier = ">=4.7.0,<5" },
@@ -2157,7 +2158,6 @@ dev = [
 docs = [
     { name = "git-cliff", specifier = ">=2.12,<3" },
     { name = "grimp", specifier = ">=3.20,<4" },
-    { name = "mike", git = "https://github.com/squidfunk/mike.git?rev=c6935e99fd13a3a4e752393febf08f69940e337c" },
     { name = "poethepoet", specifier = ">=0.49,<0.50" },
     { name = "pymdown-extensions", specifier = ">=14.0,<15" },
     { name = "zensical", specifier = ">=0.0.74,<0.2" },

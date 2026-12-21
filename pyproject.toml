@@ -84,14 +84,16 @@ test = [
 docs = [
     # Zensical reads mkdocs.yml; search and section indexes are built in.
     "zensical>=0.0.74,<0.2",
-    # Zensical-compatible Mike fork, pinned below and in uv.lock.
-    "mike>=2.2.0,<3",
     "pymdown-extensions>=14.0,<15",
     "git-cliff>=2.12,<3",
     "grimp>=3.20,<4",
 
     # 04-docs runs Poe's docs-build and read-version tasks with this group.
     "poethepoet>=0.49,<0.50",
+]
+deploy = [
+    # Deployment only: git-sourced Zensical-compatible Mike fork.
+    "mike>=2.2.0,<3",
 ]
 dev = [
     # Tests (single source of truth, no duplication)
