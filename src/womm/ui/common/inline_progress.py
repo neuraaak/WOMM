@@ -195,6 +195,55 @@ class PlainProgress(_BaseProgress):
         self.console.print(f"{status}: {message} · {self.summary()}", markup=False)
 
 
+class SequentialProgress:
+    """Render creation and setup as successive phases, retaining both plans."""
+
+    def __init__(
+        self, subject: str, *, plain: bool = False, console: Console | None = None
+    ) -> None:
+        self.subject = subject
+        self.plain = plain
+        self.console = console
+        self._phase: LiveProgress | PlainProgress | None = None
+        self._phase_count = 0
+
+    def __enter__(self) -> SequentialProgress:
+        return self
+
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc: BaseException | None,
+        traceback: TracebackType | None,
+    ) -> None:
+        if self._phase is not None:
+            self._phase.__exit__(exc_type, exc, traceback)
+
+    def plan(self, steps: Sequence[tuple[str, str]]) -> None:
+        """Close the preceding live display before opening the next one."""
+        if self._phase is not None:
+            self._phase.__exit__(None, None, None)
+        title = "Create project" if self._phase_count == 0 else "Setup project"
+        self._phase_count += 1
+        self._phase = open_progress(
+            title, self.subject, plain=self.plain, console=self.console
+        )
+        self._phase.plan(steps)
+        self._phase.__enter__()
+
+    def start(self, key: str, detail: str = "") -> None:
+        if self._phase is not None:
+            self._phase.start(key, detail)
+
+    def log(self, key: str, line: str, stream: LogStream = "stdout") -> None:
+        if self._phase is not None:
+            self._phase.log(key, line, stream)
+
+    def finish(self, key: str, outcome: StepOutcome = "ok", detail: str = "") -> None:
+        if self._phase is not None:
+            self._phase.finish(key, outcome, detail)
+
+
 # ///////////////////////////////////////////////////////////////
 # FUNCTIONS
 # ///////////////////////////////////////////////////////////////
@@ -231,6 +280,7 @@ def open_progress(
 __all__ = [
     "LiveProgress",
     "PlainProgress",
+    "SequentialProgress",
     "open_progress",
     "wants_plain",
 ]

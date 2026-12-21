@@ -93,27 +93,65 @@ def create_command(
             help="Prepare the environment after rendering (virtualenv, dependencies, git).",
         ),
     ] = False,
+    plain: Annotated[
+        bool,
+        typer.Option(
+            "--plain", help="Print plain step output (automatic in pipes or CI)."
+        ),
+    ] = False,
     verbose: Annotated[
         bool, typer.Option("-v", "--verbose", help="Show detailed output.")
     ] = False,
 ) -> None:
     """Create a project from a catalog template."""
     from ...interfaces.project.create_interface import ProjectCreateInterface
-    from ...ui.project import render_project_creation_result
+    from ...ui.common import ezconsole
+    from ...ui.common.command_log import command_log_text
+    from ...ui.common.inline_progress import SequentialProgress, wants_plain
 
     answers = parse_data_options(data)
-    result = ProjectCreateInterface().create_project(
-        template=template,
-        destination=destination,
-        answers=answers,
-        force=force,
-        pretend=pretend,
-        defaults=defaults,
-        setup=setup,
+    # Copier owns the terminal while asking questions: avoid a competing Live.
+    plain_output = wants_plain(plain, ezconsole)
+    with SequentialProgress(
+        str(destination.resolve()),
+        plain=plain_output or not defaults,
+        console=ezconsole,
+    ) as progress:
+        result = ProjectCreateInterface().create_project(
+            template=template,
+            destination=destination,
+            answers=answers,
+            force=force,
+            pretend=pretend,
+            defaults=defaults,
+            setup=setup,
+            progress=progress,
+        )
+    status = "failed" if not result.success else "warning" if result.warnings else "ok"
+    message = result.error if not result.success else result.message
+    ezconsole.print(
+        command_log_text(
+            status, message or "Project creation finished", plain=plain_output
+        )
     )
-    render_project_creation_result(
-        result, verbose=verbose, suggest_setup=not (setup or pretend)
-    )
+    for warning in result.warnings or []:
+        ezconsole.print(command_log_text("warning", warning, plain=plain_output))
+    if result.success:
+        ezconsole.print(
+            command_log_text("path", str(destination.resolve()), plain=plain_output)
+        )
+        if verbose and result.project_type:
+            ezconsole.print(
+                command_log_text("template", result.project_type, plain=plain_output)
+            )
+        if not (setup or pretend):
+            ezconsole.print(
+                command_log_text(
+                    "hint",
+                    f'Prepare the environment with womm setup detect -p "{destination}"',
+                    plain=plain_output,
+                )
+            )
     if not result.success:
         raise SystemExit(1)
 

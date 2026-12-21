@@ -13,8 +13,9 @@
 > Based on the original TUI / inline roadmap. Remove this section when the
 > PR is finalized; move any deferred work to GitHub issues first.
 
-- [ ] **Create inline:** connect CLI creation and chained setup to the shared
-  step progress renderer. Real creation and setup handoff already work in the TUI.
+- [x] **Create inline:** CLI creation and chained setup use the shared step
+  progress renderer, with command logs, compact results and `--plain`.
+  Copier questionnaires retain plain progress while prompting.
 - [ ] **Inline journal:** implement the `l` shortcut to inspect command output.
   Command capture and the TUI step journal are already connected.
 - [ ] **Interactive prompts:** migrate the remaining CLI questionnaires to

@@ -211,9 +211,9 @@ table and its summary remain in the scrollback.
 1. **Done:** interface shell, compact layout, overview, doctor, deps,
    create form with path completion, setup plan and log. Both operations
    now run their real interfaces; captures use a fixed sample backend.
-2. Progress protocol: **done for setup** (CLI inline + `--plain`) and
-   real creation in the TUI. The direct create command retains its Copier
-   questionnaire and existing result rendering. `womm doctor` and `womm deps check|status|list`
+2. Progress protocol: **done for setup and create** (TUI, CLI inline +
+   `--plain`), including chained setup. The direct create command retains its
+   Copier questionnaire with plain progress while prompting. `womm doctor` and `womm deps check|status|list`
    print one marked line per finding and a footer
    (`womm.ui.system.compact_display`, shared with the TUI doctor view),
    plain words with `--plain`, in a pipe or in CI.

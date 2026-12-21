@@ -23,6 +23,16 @@ failed setup leaves the created project in place so you can retry in **Setup**.
 The creation journal remains available in **Create**; `l` expands either view's
 journal.
 
+## Inline progress
+
+The CLI displays destination validation, template resolution and Copier rendering
+as steps, followed by a separate setup plan when `--setup` is requested. Command
+output stays in the terminal, tagged with its step. With `--defaults`, a terminal
+uses the live renderer; the Copier questionnaire uses plain progress to keep its
+prompts usable. `--plain`, a pipe or CI selects plain output without colors or
+cursor movement. Setup problems are reported as warnings and keep the rendered
+project; creation failures exit with status 1.
+
 ## 🔧 Prerequisites
 
 - WOMM installed — see [Get started](../get-started.md).
@@ -62,6 +72,7 @@ journal.
 | `--defaults`       | Take the template defaults instead of prompting.                |
 | `--force`          | Render into a destination that is not empty. Merges, see below. |
 | `--pretend`        | Simulate: show what would be written, write nothing.            |
+| `--plain`          | Print plain steps without colors or cursor movement.           |
 | `--setup`          | Prepare the environment after rendering.                        |
 | `-v, --verbose`    | Show the detailed output.                                       |
 

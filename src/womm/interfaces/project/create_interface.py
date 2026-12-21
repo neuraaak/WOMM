@@ -85,7 +85,7 @@ class ProjectCreateInterface:
             pretend: Simulate without writing.
             defaults: Use template defaults instead of prompting.
             setup: Run the setup vertical after a successful render.
-            progress: Optional sink for destination checks and Copier rendering.
+            progress: Optional sink for creation and the subsequent setup plan.
 
         Returns:
             ProjectCreationResult: Typed outcome, never raises.
@@ -131,7 +131,9 @@ class ProjectCreateInterface:
             )
 
         if setup and not pretend:
-            warnings += self._run_setup(destination, entry.qualified_id, answers)
+            warnings += self._run_setup(
+                destination, entry.qualified_id, answers, progress=progress
+            )
 
         return ProjectCreationResult(
             success=True,
@@ -152,6 +154,8 @@ class ProjectCreateInterface:
         destination: Path,
         project_type: str,
         template_answers: Mapping[str, object],
+        *,
+        progress: ProgressSink | None = None,
     ) -> list[str]:
         """Delegate environment setup to the setup vertical.
 
@@ -163,6 +167,7 @@ class ProjectCreateInterface:
             project_type: Qualified template id, used to select the setup
                 path (e.g. "official/python").
             template_answers: Answers used to render the project.
+            progress: Optional sink for setup steps and command output.
 
         Returns:
             list[str]: Warnings to surface, empty when setup succeeded.
@@ -177,6 +182,7 @@ class ProjectCreateInterface:
             install_deps=True,
             setup_git_hooks=True,
             setup_vscode=True,
+            progress=progress,
         )
         if result and result.success:
             return list(result.warnings or [])
