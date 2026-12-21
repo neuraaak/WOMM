@@ -129,6 +129,7 @@ def test_live_phases_keep_both_plans(monkeypatch):
     from womm.ui.common.inline_progress import SequentialProgress
 
     monkeypatch.delenv("CI", raising=False)
+    monkeypatch.setenv("TERM", "xterm-256color")
     output = StringIO()
     console = Console(file=output, force_terminal=True, width=100)
     with SequentialProgress("acme", console=console) as progress:

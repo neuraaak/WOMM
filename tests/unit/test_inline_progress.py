@@ -41,6 +41,7 @@ def test_open_progress_prints_plain_lines_outside_a_terminal(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.delenv("CI", raising=False)
+    monkeypatch.setenv("TERM", "xterm-256color")
     piped = Console(file=io.StringIO())
     terminal = _terminal(io.StringIO())
 
