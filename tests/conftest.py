@@ -24,7 +24,14 @@ from time import perf_counter
 # Third-party imports
 import pytest
 
-from tests.native_runner import NATIVE_TIMEOUT, native_profile, native_step, run_native
+from tests.native_runner import (
+    NATIVE_SHARDS,
+    NATIVE_TIMEOUT,
+    native_profile,
+    native_shard,
+    native_step,
+    run_native,
+)
 
 # ///////////////////////////////////////////////////////////////
 # DATA DIRECTORY ISOLATION
@@ -132,8 +139,17 @@ def pytest_runtest_makereport(item: pytest.Item, call: pytest.CallInfo):
     return report
 
 
+def pytest_addoption(parser: pytest.Parser) -> None:
+    parser.addoption(
+        "--native-shard",
+        choices=NATIVE_SHARDS,
+        help="Run only the selected native partition (combine with -m slow or explicit smoke nodes)",
+    )
+
+
+@pytest.hookimpl(tryfirst=True)
 def pytest_collection_modifyitems(
-    config: pytest.Config,  # noqa: ARG001
+    config: pytest.Config,
     items: list[pytest.Item],
 ) -> None:
     """
@@ -143,14 +159,29 @@ def pytest_collection_modifyitems(
         config: Pytest configuration object (required by pytest hook signature)
         items: List of collected test items
     """
+    selected_shard = config.getoption("--native-shard")
+    deselected = []
     for item in items:
         # Keep `slow` as the CI selection alias for native E2E tests.
         # Never infer installation or runtime cost from the test's name.
         is_e2e = item.get_closest_marker("e2e") is not None
-        if is_e2e:
+        if is_e2e or item.get_closest_marker("slow") is not None:
+            try:
+                group = native_shard(
+                    name
+                    for marker in item.iter_markers("native_shard")
+                    for name in (marker.args or ("",))
+                )
+            except ValueError as error:
+                raise pytest.UsageError(f"{item.nodeid}: {error}") from error
+            if selected_shard and selected_shard != group:
+                deselected.append(item)
             item.add_marker(pytest.mark.slow)
             if item.get_closest_marker("timeout") is None:
                 item.add_marker(pytest.mark.timeout(NATIVE_TIMEOUT))
+
+        elif selected_shard:
+            deselected.append(item)
 
         # Mixed files retain their paths, but native tests are not unit tests.
         if "unit" in item.path.parts and not is_e2e:
@@ -167,3 +198,8 @@ def pytest_collection_modifyitems(
         # Add security marker to security-related tests
         if "security" in item.name.lower():
             item.add_marker(pytest.mark.security)
+
+    if deselected:
+        rejected = set(deselected)
+        items[:] = [item for item in items if item not in rejected]
+        config.hook.pytest_deselected(items=deselected)

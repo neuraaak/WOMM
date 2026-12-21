@@ -5,7 +5,7 @@ from __future__ import annotations
 import os
 import signal
 import subprocess
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
 from pathlib import Path
@@ -16,6 +16,19 @@ _ORIGINAL_RUN = subprocess.run
 _REPORT: ContextVar[Callable[[str, float], None] | None] = ContextVar(
     "native_report", default=None
 )
+NATIVE_SHARDS = ("python", "javascript-templates", "javascript-setup", "updates")
+
+
+def native_shard(names: Iterable[str]) -> str:
+    """Require an explicit, unique CI partition for every native test."""
+    names = tuple(names)
+    if len(names) != 1 or names[0] not in NATIVE_SHARDS:
+        raise ValueError(
+            f"Expected exactly one native_shard from {NATIVE_SHARDS}: {names}"
+        )
+    return names[0]
+
+
 COMMAND_TIMEOUT = 300
 NATIVE_TIMEOUT = 600
 

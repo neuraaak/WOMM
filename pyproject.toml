@@ -441,6 +441,7 @@ python_files = ["test_*.py", "*_test.py"]
 python_classes = ["Test*"]
 python_functions = ["test_*"]
 markers = [
+    "native_shard(name): required native CI partition (python, javascript-templates, javascript-setup, updates)",
     "e2e: runs real package managers or installs native tools (also selected by slow)",
     "slow: marks tests as slow (deselect with '-m \"not slow\"')",
     "integration: marks tests as integration tests",

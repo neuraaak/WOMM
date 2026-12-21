@@ -103,14 +103,15 @@ Fast tests run on every Linux/Windows × Python 3.13/3.14 pair, with the
 60% coverage gate. Native slow tests run separately on both Linux and Windows,
 using only the minimum supported Python (3.13).
 
-On pull requests, each native job runs three smoke cases: a generated Python
-Ruff/Ty project, a generated JavaScript/TypeScript Biome project, and a real
-pip tooling update. Both native jobs run the complete slow suite daily at
-03:17 UTC, on manual runs by default, and through `02-tag-sync.yml` with
-`full-native: true`. Tagging and publishing wait for full native validation
-on both OSes on the same commit. A manual run can set `full-native: false`
-to reproduce PR validation. Nightly runs validate only; they do not tag,
-publish, or deploy.
+Pull requests run the same five native smoke cases on each OS: direct Python
+and JavaScript toolchains, those two profiles through `create --setup`, and
+one real pip tooling update. Windows distributes those cases across four
+isolated runners (2/1/1/1); Linux runs them together with two workers.
+Nightly runs at 03:17 UTC, manual runs by default, and `02-tag-sync.yml` with
+`full-native: true` execute the full suite. Tagging waits for the entire
+reusable CI, including every Windows shard. No failing, cancelled or skipped
+partition can be replaced by a successful sibling. Nightly runs validate
+only; they do not tag, publish or deploy.
 
 | OS | Python | Suite |
 | --- | --- | --- |
@@ -119,15 +120,22 @@ publish, or deploy.
 | Windows | 3.13 | fast |
 | Windows | 3.14 | fast |
 | Ubuntu 24.04 | 3.13 | slow (smoke on PRs, full nightly/before release) |
-| Windows | 3.13 | slow (smoke on PRs, full nightly/before release) |
+| Windows | 3.13 | slow-python (26 full-suite cases) |
+| Windows | 3.13 | slow-javascript-templates (20 full-suite cases) |
+| Windows | 3.13 | slow-javascript-setup (10 full-suite cases) |
+| Windows | 3.13 | slow-updates (12 full-suite cases) |
 
-Native jobs explicitly install the additional package managers used by the
-full suite and fail if required executables are missing. Every test cell
-uploads a JUnit report and prints all test durations. Coverage remains gated
-at 60%; native slow cells run without coverage. The former Ubuntu `all` check is
-replaced by separate `fast` and `slow` checks; update branch protection if it
-requires the old name. The other test check names remain unchanged. `slow`
-describes the test category, not whether the full or smoke selection ran.
+Native jobs explicitly install additional package managers where needed and
+fail if required executables are missing. Every test cell uploads its own
+JUnit report and prints all durations; Windows artifact names include the
+shard to prevent collisions. Native cells run without coverage; the four
+fast checks retain the 60% gate.
+
+The former `Tests (windows-latest, slow, Python 3.13)` check becomes four
+checks with `slow-python`, `slow-javascript-templates`,
+`slow-javascript-setup` and `slow-updates`. Update branch protection if it
+requires the old name. Fast checks and the Linux slow check keep their names.
+`slow` describes the test category, not whether smoke or full selection ran.
 
 Compare several PR runs against the original Windows slow baseline of
 20m23s (run 47714560976). The initial target is under five minutes for PR CI;
@@ -145,7 +153,9 @@ Native npm downloads are cached against the template manifest/version inputs
 and workflow setup. Native uv caches use separate smoke/full suffixes and
 retain downloads; they cannot be pre-empted by the dependency-only cache
 primer. These caches never store generated projects, venvs or node_modules.
-The six OS/Python jobs, their names and release gating are unchanged.
+Windows uv and npm caches are partitioned by shard as well, so an earlier,
+smaller job cannot prevent a larger one from saving its downloads. The Python
+shard does not restore/save npm downloads. No generated environments are shared.
 
 Successful native workspaces are removed after each test, so the complete
 profile matrix does not retain gigabytes of generated environments at once.
@@ -156,6 +166,23 @@ The full native setup pins Bun 1.2.23, a patch within the declared 1.2 line:
 1.2.0 stalled during a cold install in the Cloud verification environment,
 while the same package installed immediately with 1.2.23.
 
-Linux native jobs use two workers; Windows native jobs remain sequential,
-where concurrent installations were already measured as unhelpful. Test
-workspaces are isolated per worker and the six matrix/check names are stable.
+Linux native jobs use two workers. Each Windows runner uses `-n 0`; the four
+runners execute concurrently without competing for the same filesystem or
+package-manager state. On the preceding full Windows run (50683942780), 68
+cases took 29m51s; JavaScript accounted for about 19 minutes of test calls.
+Splitting templates and `create --setup` avoids keeping that bottleneck in
+one shard. Measure the first complete four-shard run before promising a new
+release duration.
+
+Every `e2e`/`slow` test must declare exactly one `native_shard` marker:
+`python`, `javascript-templates`, `javascript-setup` or `updates`. Collection
+fails on a missing, invalid or ambiguous assignment, even during fast CI.
+Use `--native-shard` to reproduce a partition locally; without it the full
+suite remains unchanged:
+
+```sh
+uv run pytest -m slow --native-shard javascript-setup --no-cov -n 0
+```
+
+The initial partition is disjoint and covers all 68 existing native cases.
+The five existing PR smoke cases are also covered exactly once per OS.
