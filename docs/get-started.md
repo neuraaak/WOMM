@@ -59,7 +59,13 @@ git repository already in place.
 ## Terminal interface and window size
 
 Run `womm` without arguments to open the TUI. Keys `1`–`9` open its views;
-`ctrl+p` opens the command palette. The recommended size is **120 × 36**,
+`ctrl+p` opens the command palette. Outside a text field, press `/`, type
+`doctor` or `create`, then Enter to open that view. Available shortcuts are
+`/home`, `/create`, `/setup`, `/template`, `/doctor`, `/deps`, `/path`,
+`/context` and `/system`. They navigate without running an operation; Escape
+closes the palette. Slashes in text fields remain ordinary input.
+
+The recommended size is **120 × 36**,
 with layouts supported down to **60 × 18**.
 
 Below 100 columns the sidebar collapses automatically: use **Menu** or `ctrl+b`

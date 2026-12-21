@@ -29,13 +29,14 @@ from functools import partial
 from textual import on
 from textual.app import App, ComposeResult, SystemCommand
 from textual.binding import Binding
+from textual.command import CommandPalette
 from textual.containers import Horizontal
 from textual.css.query import NoMatches
 from textual.events import Resize
 from textual.geometry import Size
-from textual.screen import Screen
+from textual.screen import ModalScreen, Screen
 from textual.theme import Theme
-from textual.widgets import Button, ContentSwitcher, Footer, Label, OptionList
+from textual.widgets import Button, ContentSwitcher, Footer, Input, Label, OptionList
 from textual.widgets.option_list import Option
 
 # Local imports
@@ -93,6 +94,11 @@ class Destination:
     help: str
 
     @property
+    def command(self) -> str:
+        """Slash shortcut, matching the CLI group name where applicable."""
+        return "/template" if self.id == "templates" else f"/{self.id}"
+
+    @property
     def crumb(self) -> str:
         """Where the person is, as shown in the status line."""
         return f"{self.group.title()} › {self.label}" if self.group else self.label
@@ -140,6 +146,7 @@ class WommApp(App[None]):
     CSS_PATH = "app.tcss"
     BINDINGS = [
         Binding("q", "quit", "quit"),
+        Binding("slash", "slash_commands", "commands", key_display="/"),
         *_go_bindings(),
         Binding("ctrl+r", "run_view", "run"),
         Binding("r", "refresh_view", "re-run"),
@@ -215,8 +222,20 @@ class WommApp(App[None]):
         yield from super().get_system_commands(screen)
         for destination in DESTINATIONS:
             yield SystemCommand(
-                destination.crumb, destination.help, partial(self.show, destination.id)
+                f"{destination.command} · {destination.crumb}",
+                destination.help,
+                partial(self.show, destination.id),
             )
+
+    async def action_slash_commands(self) -> None:
+        """Open navigation shortcuts; text fields keep their ordinary slash key."""
+        if isinstance(self.screen, ModalScreen):
+            return
+        palette = CommandPalette(
+            placeholder="/doctor, /create, /setup…", id="--command-palette"
+        )
+        await self.push_screen(palette)
+        palette.query_one(Input).value = "/"
 
     def check_action(
         self,

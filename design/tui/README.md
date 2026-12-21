@@ -139,7 +139,9 @@ not a rewrite of the rendering, but an application shell around it.
   Below 100 columns the sidebar is collapsed; Menu or `ctrl+b` toggles it.
   Forms stack and remain scrollable, with fixed actions in review dialogs.
 - **Keyboard first.** `tab` moves between sidebar and view, `ctrl+p` opens
-  the palette, `ctrl+r` runs the view's operation, `r` re-runs a check, `q`
+  the palette. Outside text fields, `/` opens slash navigation shortcuts
+  (`/doctor`, `/create`, `/setup`, `/template`, `/home`, `/deps`, `/path`,
+  `/context`, `/system`); Enter opens the view and Escape cancels. `ctrl+r` runs the view's operation, `r` re-runs a check, `q`
   quits. The footer shows `Run` and `Re-run` only on views that have them.
 - **Plan before run.** A view that writes shows its whole plan before
   anything happens; changing an option updates the plan. Real setup lists

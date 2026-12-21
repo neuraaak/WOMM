@@ -24,7 +24,7 @@ Native Windows Terminal validation and final release approval are pending.
 
 - A keyboard-driven TUI with project creation/setup, Templates, Doctor,
   dependencies, PATH, Windows context menu and System info views; use keys
-  `1`–`9` or the command palette to navigate.
+  `1`–`9`, the command palette or `/doctor`-style TUI shortcuts to navigate.
 - Real Copier creation and setup with confirmed destinations/options, shared
   step progress and command journals. Failed setup retains the created project.
 - Template catalog/details/history, add/remove/rollback, update previews with

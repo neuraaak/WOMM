@@ -47,6 +47,8 @@
 - [x] **Release workflows:** align with ezplog: separately dispatched OIDC
   publication, tag/commit checks, attestations and docs after upload; isolate
   Mike in the deploy group and replace the dev snapshot with unreleased.
+- [x] **TUI slash navigation:** `/` opens view shortcuts in the palette;
+  text fields retain literal slashes and confirmations stay in control.
 - [x] **Versioned documentation command:** `womm docs` opens the installed
   version's numbered documentation, with a printed URL when no browser opens.
 - [x] **Release preparation:** bump package/runtime/lock versions to 6.0.0,
