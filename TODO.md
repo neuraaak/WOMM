@@ -19,8 +19,10 @@
 - [x] **Inline journal:** `l` toggles recent command output during live CLI
   progress; full output stays in scrollback. Plain output, pipes, CI and Copier
   questionnaires do not read keys. Native Windows Terminal validation remains.
-- [ ] **Interactive prompts:** migrate the remaining CLI questionnaires to
-  native Textual forms, then remove InquirerPy (related to #26 below).
+- [x] **Interactive prompts:** WOMM setup/context wizards, template prompts
+  and backup selections use native Textual forms. InquirerPy and pfzy are
+  removed (resolves #26 when PR #64 merges). Copier retains its own template
+  questionnaire for direct CLI creation and template initialization.
 - [ ] **Templates:** implement list, show, add, remove, rollback, update with
   a diff preview, and init in the new TUI / inline flow.
 - [ ] **Context menu:** expose the remaining CLI registration scopes in the
@@ -47,10 +49,3 @@
   configuration, docs dependencies, workflow and Poe tasks. Until then,
   keep `mkdocs>=1.6.1,<2`
   ([#24](https://github.com/neuraaak/WOMM/issues/24)).
-
-## Dependencies
-
-- [ ] Track InquirerPy, unmaintained since 2022. Watch for breakage on new
-  Python and prompt_toolkit releases, and evaluate a maintained replacement
-  for the interactive prompts
-  ([#26](https://github.com/neuraaak/WOMM/issues/26)).

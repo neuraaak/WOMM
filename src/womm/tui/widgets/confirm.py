@@ -1,4 +1,4 @@
-"""Modal confirmation, the Textual counterpart of an InquirerPy confirm."""
+"""Native modal confirmation for actions in the terminal interface."""
 
 from __future__ import annotations
 

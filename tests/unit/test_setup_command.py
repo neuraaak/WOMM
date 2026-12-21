@@ -152,50 +152,49 @@ def test_create_points_to_setup_only_when_it_did_not_run(
 
 
 @pytest.mark.parametrize("write_vscode", [True, False])
-@pytest.mark.parametrize("use_inquirer", [True, False])
 def test_interactive_setup_vscode_question_controls_written_files(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
     write_vscode: bool,
-    use_inquirer: bool,
 ) -> None:
-    from types import SimpleNamespace
-
     from womm.ui.project import project_wizard
 
     project = _python_project(tmp_path)
-    questions: list[str] = []
-    answers = {
-        "Create virtual environment?": False,
-        "Install dependencies?": False,
-        "Setup Git hooks?": False,
-        "Write VS Code settings?": write_vscode,
-        "Proceed with setup?": True,
-    }
-    monkeypatch.setattr(project_wizard, "INQUIRERPY_AVAILABLE", use_inquirer)
-    if use_inquirer:
+    snapshots = []
 
-        def confirm(*, message: str, **_kwargs):
-            questions.append(message)
-            return SimpleNamespace(execute=lambda: answers[message])
+    def collect(_title, fields, **_kwargs):
+        snapshots.append(fields)
+        return {
+            "virtual_env": False,
+            "install_deps": False,
+            "setup_git_hooks": False,
+            "setup_vscode": write_vscode,
+        }
 
-        monkeypatch.setattr(project_wizard.inquirer, "confirm", confirm)
-    else:
-
-        def answer(prompt: str) -> str:
-            message = prompt.split(" (")[0]
-            questions.append(message)
-            return "y" if answers[message] else "n"
-
-        monkeypatch.setattr("builtins.input", answer)
-
+    monkeypatch.setattr(project_wizard, "run_form", collect)
     result = CliRunner().invoke(womm, ["setup", "python", "-I", "--path", str(project)])
 
     assert result.exit_code == 0, result.output
-    assert questions == list(answers)
+    assert [field.key for field in snapshots[0]] == [
+        "virtual_env",
+        "install_deps",
+        "setup_git_hooks",
+        "setup_vscode",
+    ]
+    assert all(field.kind == "bool" for field in snapshots[0])
     assert (project / ".vscode").exists() is write_vscode
     if write_vscode:
         assert (project / ".vscode/settings.json").is_file()
         assert (project / ".vscode/extensions.json").is_file()
     else:
         assert sorted(path.name for path in project.iterdir()) == ["pyproject.toml"]
+
+
+def test_cancelled_interactive_setup_writes_nothing(tmp_path, monkeypatch):
+    from womm.ui.project import project_wizard
+
+    project = _python_project(tmp_path)
+    monkeypatch.setattr(project_wizard, "run_form", lambda *_args, **_kwargs: None)
+    result = CliRunner().invoke(womm, ["setup", "python", "-I", "--path", str(project)])
+    assert result.exit_code == 1
+    assert sorted(path.name for path in project.iterdir()) == ["pyproject.toml"]

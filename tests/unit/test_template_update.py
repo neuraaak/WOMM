@@ -355,13 +355,22 @@ def test_an_unregistered_template_is_updated_but_never_registered(
     ]
 
 
-def test_interactive_update_asks_and_can_be_cancelled(project: Path, template: Path):
+def test_interactive_update_asks_and_can_be_cancelled(
+    project: Path, template: Path, monkeypatch
+):
     _write(project / "extra.txt", "extra\n")
     _track(project)
 
-    result = CliRunner().invoke(
-        template_group, ["update", str(template), "-I"], input="y\nn\n"
-    )
+    from womm.ui.common import forms
+
+    confirmations = iter([True, False])
+
+    def collect(_title, fields, **_kwargs):
+        assert not (template / "template" / "extra.txt").exists()
+        return {fields[0].key: next(confirmations)}
+
+    monkeypatch.setattr(forms, "run_form", collect)
+    result = CliRunner().invoke(template_group, ["update", str(template), "-I"])
 
     assert result.exit_code == 0, result.output
     assert "Cancelled" in result.output

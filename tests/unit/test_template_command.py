@@ -85,24 +85,34 @@ def _pick(monkeypatch: pytest.MonkeyPatch, answer: str) -> None:
     monkeypatch.setattr(template_wizard, "prompt_choice", lambda _msg, _ids: answer)
 
 
-def test_add_interactive_asks_previews_and_registers(tmp_path: Path):
-    source = _source(tmp_path)
+def _answer_forms(monkeypatch, *answers):
+    from womm.ui.common import forms
 
-    result = CliRunner().invoke(
-        template_group, ["add", "-I"], input=f"mine\n{source}\ny\n"
-    )
+    responses = iter(answers)
+
+    def collect(_title, fields, **_kwargs):
+        answer = next(responses)
+        return {fields[0].key: fields[0].default if answer == "" else answer}
+
+    monkeypatch.setattr(forms, "run_form", collect)
+
+
+def test_add_interactive_asks_previews_and_registers(tmp_path: Path, monkeypatch):
+    source = _source(tmp_path)
+    _answer_forms(monkeypatch, "mine", str(source), True)
+
+    result = CliRunner().invoke(template_group, ["add", "-I"])
 
     assert result.exit_code == 0, result.output
     assert "from wizard" in result.output
     assert _user_ids() == {"user/mine"}
 
 
-def test_add_interactive_declined_registers_nothing(tmp_path: Path):
+def test_add_interactive_declined_registers_nothing(tmp_path: Path, monkeypatch):
     source = _source(tmp_path)
+    _answer_forms(monkeypatch, False)
 
-    result = CliRunner().invoke(
-        template_group, ["add", "mine", str(source), "-I"], input="n\n"
-    )
+    result = CliRunner().invoke(template_group, ["add", "mine", str(source), "-I"])
 
     assert result.exit_code == 0, result.output
     assert _user_ids() == set()
@@ -121,7 +131,8 @@ def test_remove_interactive_picks_and_confirms(
     CliRunner().invoke(template_group, ["add", "mine", str(_source(tmp_path))])
     _pick(monkeypatch, "user/mine")
 
-    result = CliRunner().invoke(template_group, ["remove", "-I"], input="y\n")
+    _answer_forms(monkeypatch, True)
+    result = CliRunner().invoke(template_group, ["remove", "-I"])
 
     assert result.exit_code == 0, result.output
     assert _user_ids() == set()
@@ -141,7 +152,8 @@ def test_update_interactive_asks_the_new_source(
     moved = _source(tmp_path, "moved")
     _pick(monkeypatch, "user/mine")
 
-    result = CliRunner().invoke(template_group, ["update", "-I"], input=f"{moved}\ny\n")
+    _answer_forms(monkeypatch, str(moved), True)
+    result = CliRunner().invoke(template_group, ["update", "-I"])
 
     from womm.services.project.template_store_service import TemplateStoreService
 
@@ -149,13 +161,13 @@ def test_update_interactive_asks_the_new_source(
     assert TemplateStoreService().resolve("user/mine").copied_from == moved.resolve()
 
 
-def test_init_interactive_scaffolds_then_registers(tmp_path: Path):
+def test_init_interactive_scaffolds_then_registers(tmp_path: Path, monkeypatch):
     destination = tmp_path / "skeleton"
+    _answer_forms(monkeypatch, str(destination), True, "")
 
     result = CliRunner().invoke(
         template_group,
         ["init", "-I", "--defaults"],
-        input=f"{destination}\ny\n\n",
     )
 
     assert result.exit_code == 0, result.output

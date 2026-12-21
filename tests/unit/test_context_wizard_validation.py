@@ -1,97 +1,96 @@
-"""The context wizard rejects unsupported files before creating menu entries."""
-
-from types import SimpleNamespace
-from unittest.mock import Mock
+"""Context registration forms validate files and cancellation before writes."""
 
 import pytest
-from prompt_toolkit.document import Document
-from prompt_toolkit.validation import ValidationError
 
+from womm.services.context import ContextType
 from womm.ui.context import wizard
 
 
-@pytest.mark.parametrize(
-    "kind,extension",
-    [("script", suffix) for suffix in (".py", ".BAT", ".ps1", ".exe", ".cmd", ".msi")]
-    + [
-        ("icon", suffix)
-        for suffix in (".ico", ".EXE", ".dll", ".png", ".jpg", ".jpeg", ".bmp")
-    ],
-)
-def test_browser_accepts_supported_file(tmp_path, monkeypatch, kind, extension):
+def _answers(script):
+    return {
+        "script": str(script),
+        "label": "Run script",
+        "icon": "auto",
+        "icon-path": "",
+        "scope": "default",
+        "category": "image",
+        "extensions": "",
+    }
+
+
+@pytest.mark.parametrize("extension", [".py", ".BAT", ".ps1", ".exe", ".cmd", ".msi"])
+def test_form_accepts_supported_script(tmp_path, extension):
     path = tmp_path / f"supported{extension}"
     path.touch()
-    validator = _browser_validator(monkeypatch, kind)
-    assert validator.validate(Document(str(path))) is None
+    assert wizard._validate_registration(_answers(path)) is None
+
+
+@pytest.mark.parametrize(
+    "extension", [".ico", ".EXE", ".dll", ".png", ".jpg", ".jpeg", ".bmp"]
+)
+def test_form_accepts_supported_icon(tmp_path, extension):
+    script = tmp_path / "script.py"
+    script.touch()
+    icon = tmp_path / f"icon{extension}"
+    icon.touch()
+    answers = {**_answers(script), "icon": "custom", "icon-path": str(icon)}
+    assert wizard._validate_registration(answers) is None
 
 
 @pytest.mark.parametrize("kind", ["script", "icon"])
 @pytest.mark.parametrize("invalid", ["unsupported.txt", "missing.py", "directory.exe"])
-def test_browser_rejects_unsupported_missing_and_directory_paths(
-    tmp_path, monkeypatch, kind, invalid
-):
+def test_form_rejects_unsupported_missing_and_directory_paths(tmp_path, kind, invalid):
+    script = tmp_path / "script.py"
+    script.touch()
     path = tmp_path / invalid
     if invalid.startswith("directory"):
         path.mkdir()
     elif invalid.startswith("unsupported"):
         path.touch()
-    validator = _browser_validator(monkeypatch, kind)
-    with pytest.raises(ValidationError):
-        validator.validate(Document(str(path)))
-
-
-def _browser_validator(monkeypatch, kind):
-    filepath = Mock(return_value=SimpleNamespace(execute=lambda: None))
-    monkeypatch.setattr(wizard.inquirer, "filepath", filepath)
+    answers = _answers(script)
     if kind == "script":
-        wizard.ContextMenuWizard._select_script_with_inquirer()
+        answers["script"] = str(path)
     else:
-        monkeypatch.setattr(
-            wizard.inquirer,
-            "select",
-            lambda **_kwargs: SimpleNamespace(execute=lambda: "browse"),
-        )
-        wizard.ContextMenuWizard._select_icon_with_inquirer()
-    return filepath.call_args.kwargs["validate"]
+        answers.update(icon="custom", **{"icon-path": str(path)})
+    assert wizard._validate_registration(answers)
 
 
-@pytest.mark.parametrize("kind,extension", [("script", ".py"), ("icon", ".ico")])
-@pytest.mark.parametrize("accepted", [True, False])
-def test_manual_fallback_validates_file(
-    tmp_path, monkeypatch, kind, extension, accepted
+@pytest.mark.parametrize(
+    "scope,expected",
+    [
+        ("default", {ContextType.DIRECTORY, ContextType.BACKGROUND}),
+        ("file", {ContextType.FILE}),
+        ("files", {ContextType.FILES}),
+        ("directory", {ContextType.DIRECTORY}),
+        ("background", {ContextType.BACKGROUND}),
+        ("root", {ContextType.ROOT}),
+        ("category", {ContextType.FILE}),
+        ("custom", {ContextType.FILE}),
+    ],
+)
+def test_confirmed_context_form_preserves_scopes(
+    tmp_path, monkeypatch, scope, expected
 ):
-    path = tmp_path / ("file" + (extension if accepted else ".txt"))
-    path.touch()
-    monkeypatch.setattr("builtins.input", lambda _prompt: str(path))
-    monkeypatch.setattr(
-        wizard.InteractiveMenu,
-        "select_from_list",
-        lambda *_args, **_kwargs: {"value": "manual"},
-    )
-    select = (
-        wizard.ContextMenuWizard._select_script_fallback
-        if kind == "script"
-        else wizard.ContextMenuWizard._select_icon_fallback
-    )
-    assert select() == (str(path) if accepted else None)
+    script = tmp_path / "script.py"
+    script.touch()
+    answers = {
+        **_answers(script),
+        "scope": scope,
+        "extensions": ".py .js",
+        "icon": "none",
+    }
+    monkeypatch.setattr(wizard, "run_form", lambda *_args, **_kwargs: answers)
+    target, label, icon, params = wizard.ContextMenuWizard.run_setup()
+    assert target == str(script.resolve())
+    assert label == "Run script"
+    assert icon == "none"
+    assert params.context_types == expected
+    if scope == "custom":
+        assert params.custom_extensions == {".py", ".js"}
+    if scope == "category":
+        assert params.file_types == {"image"}
 
 
-def test_manual_icon_prompt_validates_file_and_allows_automatic(tmp_path, monkeypatch):
-    valid = tmp_path / "icon.ico"
-    invalid = tmp_path / "notes.txt"
-    valid.touch()
-    invalid.touch()
-    monkeypatch.setattr(
-        wizard.inquirer,
-        "select",
-        lambda **_kwargs: SimpleNamespace(execute=lambda: "manual"),
-    )
-    text = Mock(return_value=SimpleNamespace(execute=lambda: ""))
-    monkeypatch.setattr(wizard.inquirer, "text", text)
-    assert wizard.ContextMenuWizard._select_icon_with_inquirer() == "auto"
-    validate = text.call_args.kwargs["validate"]
-    assert validate(str(valid))
-    assert validate("")
-    assert not validate(str(invalid))
-    assert not validate(str(tmp_path / "missing.ico"))
-    assert not validate(str(tmp_path))
+def test_cancelled_context_form_returns_no_request(monkeypatch):
+    monkeypatch.setattr(wizard, "run_form", lambda *_args, **_kwargs: None)
+    assert wizard.ContextMenuWizard.run_setup() == (None, None, None, None)

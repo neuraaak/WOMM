@@ -3,6 +3,13 @@
 Inspect the template catalog, register a template of your own, or scaffold a new
 one from scratch.
 
+With `-I`, WOMM uses native Textual forms for names, paths, template/version
+selection and approval. Escape or Ctrl+C cancels the pending action. Operations
+already completed, such as a skeleton created before registration is offered,
+are kept. Interactive forms require a terminal; scripts should use positional
+arguments and options. Copier still handles its own skeleton-template questions
+unless `--defaults` is supplied.
+
 ## 🔧 Prerequisites
 
 - WOMM installed — see [Get started](../get-started.md).

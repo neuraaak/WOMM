@@ -231,7 +231,10 @@ table and its summary remain in the scrollback.
    workflows, including cherry-pick. Writes require a confirmed preview and
    a safety backup; stale previews are refused. Direct commands print compact
    rows with `--plain`. Native Windows validation remains.
-6. Inline rendering of the other direct commands; drop InquirerPy.
+6. **Done:** replace WOMM questionnaires, selection menus and setup/context
+   wizards with native Textual forms; remove InquirerPy and pfzy. Copier keeps
+   its own direct-CLI template questionnaire (and its Questionary dependency).
+   Interactive forms require a terminal; scripts use explicit options.
 7. Bump to 6.0.0 and document the interface in the user docs.
 
 ## 9. Current limits

@@ -57,7 +57,11 @@ Choose where the entry appears with the scope options:
 | `--extension`  | Only for given extensions, such as `.py`, `.js`     |
 
 `--icon` takes a path or `auto` (the default) to pick the icon from the target.
-`-I, --interactive` walks you through the same choices. The wizard accepts
+`-I, --interactive` opens a native Textual form with the target, label, icon
+and scope choices. Script and icon paths offer completion. Confirm the form
+to use its options; Escape or Ctrl+C cancels the pending registration.
+Interactive mode requires a terminal; scripts should use explicit flags.
+The wizard accepts
 existing script files ending in `.py`, `.ps1`, `.bat`, `.cmd`, `.exe` or `.msi`,
 and icon files ending in `.ico`, `.exe`, `.dll`, `.png`, `.jpg`, `.jpeg` or `.bmp`.
 Extensions are case-insensitive; directories and unsupported files are refused.
