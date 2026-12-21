@@ -57,6 +57,8 @@ Native Windows Terminal validation and final release approval are pending.
 
 ### Fixed
 
+- Compact TUI dropdowns use an opaque panel and visible border so options
+  remain distinct from tables and trees behind them.
 - `womm docs` opens the documentation for the installed version instead of
   the site root; when no browser is available, it prints that versioned URL.
 - Command-level `-v` enables DEBUG without the "Ezpl configuration is locked"

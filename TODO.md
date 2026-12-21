@@ -47,6 +47,8 @@
 - [x] **Release workflows:** align with ezplog: separately dispatched OIDC
   publication, tag/commit checks, attestations and docs after upload; isolate
   Mike in the deploy group and replace the dev snapshot with unreleased.
+- [x] **Selection popup contrast:** compact dropdowns retain an opaque panel,
+  accent border and spacing; keyboard selection works down to 60 × 18.
 - [x] **TUI slash navigation:** `/` opens view shortcuts in the palette;
   text fields retain literal slashes and confirmations stay in control.
 - [x] **Versioned documentation command:** `womm docs` opens the installed

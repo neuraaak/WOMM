@@ -308,6 +308,15 @@ needed so their command journal remains within the viewport.
   resize hint and cannot submit confirmations; ongoing work and form state
   are preserved. Native Windows Terminal validation remains.
 
+## Selection popups
+
+Compact Select controls keep their one-line closed layout. Open menus use an
+opaque panel background, an accent border and horizontal spacing to separate
+them from tables and trees underneath. The minimum popup width is 24 columns;
+Textual constrains it inside the screen and scrolls longer lists.
+
+![Framed PATH action menu](screens/23-select-popup.svg)
+
 ## Running it
 
 ```bash

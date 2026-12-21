@@ -112,3 +112,13 @@ RichLog { scrollbar-size-vertical: 1; }
 
 .-narrow OperationPanel > #plan, .-short OperationPanel > #plan { max-height: 50%; overflow-y: auto; }
 .-narrow OperationPanel > RichLog, .-short OperationPanel > RichLog { min-height: 3; }
+
+/* Compact controls keep a framed, opaque popup above the view content. */
+Select > SelectOverlay {
+    min-width: 24;
+    border: round $accent !important;
+    padding: 0 1;
+    background: $panel;
+    background-tint: transparent;
+    color: $foreground;
+}

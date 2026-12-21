@@ -205,6 +205,14 @@ async def capture() -> None:
         await pilot.pause(0.3)
         save("22-small-template")
         await pilot.press("escape")
+        await pilot.resize_terminal(110, 30)
+        app.show("path")
+        await pilot.pause(0.3)
+        app.current_view.query_one(Select).focus()
+        await pilot.press("enter")
+        await pilot.pause(0.3)
+        save("23-select-popup")
+        await pilot.press("escape")
 
 
 
