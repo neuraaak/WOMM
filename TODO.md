@@ -40,8 +40,11 @@
   show a resize hint; answers, running tasks and journals survive resizing.
 - [ ] **Windows Terminal:** manually validate mouse input, colors, glyphs,
   and real PATH / context-menu operations on Windows.
-- [ ] **Release 6.0.0:** bump the version, write release notes, finish user
-  documentation and captures, and finalize PR #64.
+- [x] **Release preparation:** bump package/runtime/lock versions to 6.0.0,
+  record official tool versions and prepare release notes.
+- [ ] **Release 6.0.0:** complete native Windows Terminal validation, review
+  final documentation/captures, date the release notes and finalize PR #64.
+  Publication remains pending these checks.
 - [x] **Existing verbose-mode bug:** `-v` now enables DEBUG through the
   application-owned configuration lock, without the "Ezpl configuration is
   locked" warning. The lock is restored even when a level change fails.

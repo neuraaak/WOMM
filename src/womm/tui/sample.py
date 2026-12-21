@@ -45,7 +45,7 @@ def sample_doctor() -> DoctorResult:
     return DoctorResult(
         success=True,
         message="Runtime diagnostic completed successfully",
-        version="5.11.0",
+        version="6.0.0",
         executable=r"C:\Users\dev\.local\bin\womm.exe",
         data_dir=r"C:\Users\dev\.womm",
         data_dir_writable=True,
@@ -191,7 +191,7 @@ def sample_backend(demo_speed: float = 0.0) -> Backend:
         )
 
     return Backend(
-        version="5.11.0",
+        version="6.0.0",
         diagnose=sample_doctor,
         check_dependencies=sample_dependencies,
         detect_project=sample_detection,
