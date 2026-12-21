@@ -327,6 +327,7 @@ def test_pip_workflow_used_when_uv_disabled(tmp_path: Path):
     assert "entry: uv run" not in precommit
 
 
+@pytest.mark.native_shard("python")
 @pytest.mark.e2e
 @pytest.mark.skipif(shutil.which("uv") is None, reason="uv is not installed")
 def test_uv_setup_leaves_the_lockfile_the_generated_ci_requires(tmp_path: Path):

@@ -37,6 +37,12 @@ Mark a test `@pytest.mark.e2e` when it installs dependencies, invokes a native
 package manager, or runs a generated project's toolchain. The collection hook
 also marks it `slow` for the CI selectors. Test names never determine this
 classification: mocked install/build tests belong in the fast suite.
+Each native/slow test also needs exactly one explicit partition marker:
+`@pytest.mark.native_shard("python")`, `"javascript-templates"`,
+`"javascript-setup"` or `"updates"`. Missing or ambiguous assignments fail
+collection. Windows runs each partition serially on a separate runner;
+`uv run pytest -m slow --native-shard python --no-cov -n 0` reproduces one.
+Without `--native-shard`, native selection still includes all tests.
 
 Use `uv run poe test-e2e` for native checks and `uv run poe test-all` for the
 complete suite. `tests/unit/test_create_setup_matrix.py` runs every official
@@ -66,7 +72,7 @@ with `python .scripts/dev/summarize_native_tests.py native-results.xml`.
 Reuse downloaded packages, not writable environments: npm's cache is keyed on
 the JavaScript template's manifest/version declarations and CI setup. uv's
 native cache is separate from the dependency primer and has distinct smoke
-and full-suite keys. Every test keeps its own generated files, virtual
+and full-suite keys, plus separate Windows shard keys. Every test keeps its own generated files, virtual
 environment and `node_modules`. All generated profiles still install and run
 their toolchains; `npm ci` reinstallation is checked once in a dedicated
 lockfile test, and locked uv sync remains covered by the existing lockfile

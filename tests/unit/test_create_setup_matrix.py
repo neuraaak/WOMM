@@ -134,6 +134,7 @@ def _venv_tool(project: Path, name: str) -> str:
 # ///////////////////////////////////////////////////////////////
 
 
+@pytest.mark.native_shard("python")
 @pytest.mark.e2e
 @pytest.mark.skipif(shutil.which("uv") is None, reason="uv is not installed")
 @pytest.mark.parametrize(
@@ -175,6 +176,7 @@ def test_python_profile_is_ready_after_create_setup(
         _run([_venv_tool(project, "python"), "manage.py", "check"], project, env)
 
 
+@pytest.mark.native_shard("javascript-setup")
 @pytest.mark.e2e
 @pytest.mark.skipif(shutil.which("npm") is None, reason="npm is not installed")
 @pytest.mark.parametrize(("framework", "tooling", "typescript"), JAVASCRIPT_PROFILES)

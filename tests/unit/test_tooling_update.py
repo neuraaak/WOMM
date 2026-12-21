@@ -362,6 +362,7 @@ def test_cli_preview_and_confirmation_render_without_installing(project):
     assert snapshot(out) == before and "synchronize" not in calls
 
 
+@pytest.mark.native_shard("updates")
 @pytest.mark.e2e
 def test_real_pip_update_uses_only_project_local_tools(tmp_path):
     project = tmp_path / "pip-project"
@@ -383,6 +384,7 @@ def test_real_pip_update_uses_only_project_local_tools(tmp_path):
     assert not (project / "uv.lock").exists()
 
 
+@pytest.mark.native_shard("updates")
 @pytest.mark.e2e
 def test_real_biome_legacy_transition_requires_consent(tmp_path):
     project = tmp_path / "biome-legacy"
@@ -426,6 +428,7 @@ def test_real_biome_legacy_transition_requires_consent(tmp_path):
     assert not ConfigDocument(project / "biome.json").has(["organizeImports"])
 
 
+@pytest.mark.native_shard("updates")
 @pytest.mark.e2e
 @pytest.mark.parametrize(
     "language,answers",
@@ -478,6 +481,7 @@ def test_generated_profiles_validate_with_real_target_tools(
     assert snapshot(project) == before
 
 
+@pytest.mark.native_shard("updates")
 @pytest.mark.e2e
 @pytest.mark.parametrize(
     "language,package_manager",

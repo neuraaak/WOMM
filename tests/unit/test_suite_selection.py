@@ -49,12 +49,14 @@ def test_simulated_command(operation, request):
     assert request.node.get_closest_marker('slow') is None
 
 @pytest.mark.e2e
+@pytest.mark.native_shard("python")
 def test_native_tool(request):
     assert request.node.get_closest_marker('slow') is not None
     assert request.node.get_closest_marker('timeout').args == (600,)
     assert request.node.get_closest_marker('unit') is None
 
 @pytest.mark.slow
+@pytest.mark.native_shard("updates")
 def test_other_explicitly_slow_case():
     assert True
 """,
@@ -86,6 +88,7 @@ def test_native_workspace_cleanup_preserves_failed_cases(
     (isolated_suite / "test_workspace.py").write_text(
         "import pytest\n"
         "@pytest.mark.e2e\n"
+        "@pytest.mark.native_shard('python')\n"
         "def test_workspace(tmp_path, request):\n"
         "    (tmp_path / 'installed.txt').write_text('test package')\n"
         "    request.node.user_properties.append(('workspace', str(tmp_path)))\n"
@@ -102,3 +105,42 @@ def test_native_workspace_cleanup_preserves_failed_cases(
     assert workspace is not None
     assert Path(workspace.attrib["value"]).exists() is not success
     assert (report.find(".//property[@name='native.cleanup']") is not None) is success
+
+
+def test_native_shards_partition_real_pytest_collection(pytester, isolated_suite):
+    from tests.native_runner import NATIVE_SHARDS
+
+    (isolated_suite / "test_partitions.py").write_text(
+        "import pytest\n\ndef test_fast(): pass\n"
+        + "\n".join(
+            f"@pytest.mark.e2e\n@pytest.mark.native_shard({name!r})\n"
+            f"def test_native_{index}(): pass\n"
+            for index, name in enumerate(NATIVE_SHARDS)
+        ),
+        encoding="utf-8",
+    )
+    for name in NATIVE_SHARDS:
+        result = pytester.runpytest_subprocess(
+            "--no-cov", "-m", "slow", "--native-shard", name, "-q"
+        )
+        result.assert_outcomes(passed=1, deselected=4)
+
+
+@pytest.mark.parametrize(
+    "marker",
+    [
+        "",
+        "@pytest.mark.native_shard('unknown')",
+        "@pytest.mark.native_shard('python', 'updates')",
+    ],
+)
+def test_native_partition_errors_fail_even_fast_collection(
+    pytester, isolated_suite, marker
+):
+    (isolated_suite / "test_missing_partition.py").write_text(
+        f"import pytest\n@pytest.mark.e2e\n{marker}\ndef test_native(): pass\n",
+        encoding="utf-8",
+    )
+    result = pytester.runpytest_subprocess("--no-cov", "-q")
+    assert result.ret == pytest.ExitCode.USAGE_ERROR
+    assert "exactly one native_shard" in result.stderr.str()
