@@ -1,0 +1,3560 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Documentation for WOMM, a CLI that scaffolds and manages development environments for Python and JavaScript projects.">
+      
+      
+        <meta name="author" content="Neuraaak">
+      
+      
+        <link rel="canonical" href="https://neuraaak.github.io/WOMM/unreleased/changelog/">
+      
+      
+      
+      
+        <link rel="prev" href="../release-notes/">
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/favicon.ico">
+      <meta name="generator" content="zensical-0.1.7">
+    
+    
+      
+        <title>Changelog - WOMM Documentation</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../assets/stylesheets/modern/main.eb881c21.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="./.." title="WOMM Documentation" class="md-header__button md-logo" aria-label="WOMM Documentation" data-md-component="logo">
+      
+  <img src="../assets/logo.png" alt="WOMM Documentation">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            WOMM Documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Changelog
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="None" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="None" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/neuraaak/WOMM" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5v52c0 15 12.5 23.5 27.5 17.5C441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5v-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21"/></svg>
+  </div>
+  <div class="md-source__repository">
+    neuraaak/WOMM
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+    
+      
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="./.." class="md-tabs__link">
+        
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../get-started/" class="md-tabs__link">
+        
+  
+  Get started
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../tasks/" class="md-tabs__link">
+          
+  
+  Guides
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../concepts/template-catalog/" class="md-tabs__link">
+          
+  
+  Concepts
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../reference/commands/" class="md-tabs__link">
+          
+  
+  Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../troubleshooting/" class="md-tabs__link">
+        
+  
+  Troubleshooting
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../faq/" class="md-tabs__link">
+        
+  
+  FAQ
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../release-notes/" class="md-tabs__link">
+        
+  
+  Release notes
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    <li class="md-tabs__item md-tabs__item--active">
+      <a href="././" class="md-tabs__link">
+        
+  
+  Changelog
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+    
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="./.." title="WOMM Documentation" class="md-nav__button md-logo" aria-label="WOMM Documentation" data-md-component="logo">
+      
+  <img src="../assets/logo.png" alt="WOMM Documentation">
+
+    </a>
+    WOMM Documentation
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/neuraaak/WOMM" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5v52c0 15 12.5 23.5 27.5 17.5C441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5v-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21"/></svg>
+  </div>
+  <div class="md-source__repository">
+    neuraaak/WOMM
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Home
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../get-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Get started
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../tasks/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Guides
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Guides
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tasks/create-a-project/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Create a project
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tasks/configure-an-existing-project/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Configure an existing project
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tasks/manage-templates/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Manage templates
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tasks/check-dependencies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Check what WOMM needs
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tasks/manage-your-path/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Manage your PATH
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tasks/use-the-windows-context-menu/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Use the Windows context menu
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tasks/diagnose-your-installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Diagnose your installation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Concepts
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Concepts
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../concepts/template-catalog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  The template catalog
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../concepts/dependencies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Dependencies
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../concepts/your-womm-data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Your WOMM data
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Reference
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_5">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Reference
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/commands/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Commands
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/files-and-variables/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Files and variables
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Troubleshooting
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../faq/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  FAQ
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../release-notes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Release notes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Changelog
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Changelog
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#unreleased" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Unreleased
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Unreleased">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#maintenance" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Maintenance
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#600-2026-12-21" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        6.0.0 — 2026-12-21
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6.0.0 — 2026-12-21">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#features" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Features
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bug-fixes" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Bug Fixes
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#documentation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Documentation
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#style" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Style
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Tests
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#maintenance_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Maintenance
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5110-2026-12-20" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        5.11.0 — 2026-12-20
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5.11.0 — 2026-12-20">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#features_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Features
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#documentation_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Documentation
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tests_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Tests
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#build" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Build
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5100-2026-12-20" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        5.10.0 — 2026-12-20
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5.10.0 — 2026-12-20">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#features_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Features
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#documentation_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Documentation
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tests_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Tests
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#590-2026-12-20" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        5.9.0 — 2026-12-20
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5.9.0 — 2026-12-20">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#bug-fixes_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Bug Fixes
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#documentation_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Documentation
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tests_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Tests
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#build_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Build
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#maintenance_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Maintenance
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#merge" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Merge
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#560-2026-11-27" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        5.6.0 — 2026-11-27
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5.6.0 — 2026-11-27">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#features_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Features
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#550-2026-11-26" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        5.5.0 — 2026-11-26
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5.5.0 — 2026-11-26">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#features_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Features
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#540-2026-11-26" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        5.4.0 — 2026-11-26
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5.4.0 — 2026-11-26">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#bug-fixes_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Bug Fixes
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#530-2026-11-26" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        5.3.0 — 2026-11-26
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5.3.0 — 2026-11-26">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#maintenance_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Maintenance
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#511-2026-11-26" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        5.1.1 — 2026-11-26
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5.1.1 — 2026-11-26">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#documentation_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Documentation
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#500-2026-11-24" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        5.0.0 — 2026-11-24
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5.0.0 — 2026-11-24">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#features_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Features
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#documentation_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Documentation
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#maintenance_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Maintenance
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#400-2026-10-29" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.0.0 — 2026-10-29
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4.0.0 — 2026-10-29">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#bug-fixes_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Bug Fixes
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#324-2026-10-25" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3.2.4 — 2026-10-25
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3.2.4 — 2026-10-25">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#bug-fixes_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Bug Fixes
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#323-2026-10-25" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3.2.3 — 2026-10-25
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3.2.3 — 2026-10-25">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#documentation_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Documentation
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#maintenance_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Maintenance
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#security" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Security
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#272-2026-01-06" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2.7.2 — 2026-01-06
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2.7.2 — 2026-01-06">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#features_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Features
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#maintenance_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Maintenance
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#270-2026-01-06" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2.7.0 — 2026-01-06
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2.7.0 — 2026-01-06">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#features_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Features
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2611-2025-08-28" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2.6.11 — 2025-08-28
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2.6.11 — 2025-08-28">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#bug-fixes_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Bug Fixes
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2610-2025-08-28" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2.6.10 — 2025-08-28
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2.6.10 — 2025-08-28">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#features_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Features
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#267-2025-08-27" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2.6.7 — 2025-08-27
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2.6.7 — 2025-08-27">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#features_9" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Features
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#266-2025-08-26" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2.6.6 — 2025-08-26
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2.6.6 — 2025-08-26">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#features_10" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Features
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#265-2025-08-25" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2.6.5 — 2025-08-25
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2.6.5 — 2025-08-25">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#features_11" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Features
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#264-2025-08-25" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2.6.4 — 2025-08-25
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2.6.4 — 2025-08-25">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#features_12" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Features
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#160-2025-08-03" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        1.6.0 — 2025-08-03
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1.6.0 — 2025-08-03">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#features_13" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Features
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bug-fixes_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Bug Fixes
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#refactoring" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Refactoring
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#documentation_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Documentation
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#v021" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        V0.2.1
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#v132" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        V1.3.2
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#v150" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        V1.5.0
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#-refactor-spell-command-with-improved-cspell-detection-and-ui-consistency-f554fbb" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        - Refactor spell command with improved CSpell detection and UI consistency (f554fbb)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#unreleased" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Unreleased
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Unreleased">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#maintenance" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Maintenance
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#600-2026-12-21" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        6.0.0 — 2026-12-21
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6.0.0 — 2026-12-21">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#features" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Features
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bug-fixes" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Bug Fixes
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#documentation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Documentation
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#style" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Style
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Tests
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#maintenance_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Maintenance
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5110-2026-12-20" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        5.11.0 — 2026-12-20
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5.11.0 — 2026-12-20">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#features_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Features
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#documentation_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Documentation
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tests_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Tests
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#build" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Build
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5100-2026-12-20" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        5.10.0 — 2026-12-20
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5.10.0 — 2026-12-20">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#features_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Features
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#documentation_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Documentation
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tests_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Tests
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#590-2026-12-20" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        5.9.0 — 2026-12-20
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5.9.0 — 2026-12-20">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#bug-fixes_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Bug Fixes
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#documentation_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Documentation
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tests_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Tests
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#build_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Build
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#maintenance_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Maintenance
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#merge" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Merge
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#560-2026-11-27" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        5.6.0 — 2026-11-27
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5.6.0 — 2026-11-27">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#features_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Features
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#550-2026-11-26" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        5.5.0 — 2026-11-26
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5.5.0 — 2026-11-26">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#features_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Features
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#540-2026-11-26" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        5.4.0 — 2026-11-26
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5.4.0 — 2026-11-26">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#bug-fixes_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Bug Fixes
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#530-2026-11-26" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        5.3.0 — 2026-11-26
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5.3.0 — 2026-11-26">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#maintenance_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Maintenance
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#511-2026-11-26" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        5.1.1 — 2026-11-26
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5.1.1 — 2026-11-26">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#documentation_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Documentation
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#500-2026-11-24" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        5.0.0 — 2026-11-24
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5.0.0 — 2026-11-24">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#features_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Features
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#documentation_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Documentation
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#maintenance_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Maintenance
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#400-2026-10-29" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.0.0 — 2026-10-29
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4.0.0 — 2026-10-29">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#bug-fixes_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Bug Fixes
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#324-2026-10-25" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3.2.4 — 2026-10-25
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3.2.4 — 2026-10-25">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#bug-fixes_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Bug Fixes
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#323-2026-10-25" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3.2.3 — 2026-10-25
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3.2.3 — 2026-10-25">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#documentation_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Documentation
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#maintenance_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Maintenance
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#security" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Security
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#272-2026-01-06" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2.7.2 — 2026-01-06
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2.7.2 — 2026-01-06">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#features_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Features
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#maintenance_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Maintenance
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#270-2026-01-06" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2.7.0 — 2026-01-06
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2.7.0 — 2026-01-06">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#features_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Features
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2611-2025-08-28" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2.6.11 — 2025-08-28
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2.6.11 — 2025-08-28">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#bug-fixes_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Bug Fixes
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2610-2025-08-28" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2.6.10 — 2025-08-28
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2.6.10 — 2025-08-28">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#features_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Features
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#267-2025-08-27" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2.6.7 — 2025-08-27
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2.6.7 — 2025-08-27">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#features_9" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Features
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#266-2025-08-26" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2.6.6 — 2025-08-26
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2.6.6 — 2025-08-26">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#features_10" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Features
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#265-2025-08-25" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2.6.5 — 2025-08-25
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2.6.5 — 2025-08-25">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#features_11" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Features
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#264-2025-08-25" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2.6.4 — 2025-08-25
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2.6.4 — 2025-08-25">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#features_12" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Features
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#160-2025-08-03" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        1.6.0 — 2025-08-03
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1.6.0 — 2025-08-03">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#features_13" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Features
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bug-fixes_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Bug Fixes
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#refactoring" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Refactoring
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#documentation_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Documentation
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#v021" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        V0.2.1
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#v132" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        V1.3.2
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#v150" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        V1.5.0
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#-refactor-spell-command-with-improved-cspell-detection-and-ui-consistency-f554fbb" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        - Refactor spell command with improved CSpell detection and UI consistency (f554fbb)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+  
+
+
+<h1 id="changelog">Changelog<a class="headerlink" href="#changelog" title="Anchor link to this section">&para;</a></h1>
+<p>All notable changes to this project are documented here.</p>
+<p>This changelog is automatically generated from <a href="https://www.conventionalcommits.org/">Conventional Commits</a>.</p>
+<h2 id="unreleased"><a href="https://github.com/neuraaak/works-on-my-machine/compare/v6.0.0...HEAD">Unreleased</a><a class="headerlink" href="#unreleased" title="Anchor link to this section">&para;</a></h2>
+<h3 id="maintenance">Maintenance<a class="headerlink" href="#maintenance" title="Anchor link to this section">&para;</a></h3>
+<ul>
+<li>Align README and docs badges with ezplog (<a href="https://github.com/neuraaak/works-on-my-machine/commit/c23a82fd4b183ccb0f2f1c72e1a3a907e1284db9">c23a82f</a>)</li>
+</ul>
+<h2 id="600-2026-12-21"><a href="https://github.com/neuraaak/works-on-my-machine/releases/tag/v6.0.0">6.0.0</a> — 2026-12-21<a class="headerlink" href="#600-2026-12-21" title="Anchor link to this section">&para;</a></h2>
+<h3 id="features">Features<a class="headerlink" href="#features" title="Anchor link to this section">&para;</a></h3>
+<ul>
+<li><strong>tui</strong>: Add slash shortcuts for view navigation (<a href="https://github.com/neuraaak/works-on-my-machine/commit/ac00ae593579c37a18e3a44b4bfb8437f4acd13b">ac00ae5</a>)</li>
+<li><strong>tui</strong>: Adapt layouts and forms to small terminals (<a href="https://github.com/neuraaak/works-on-my-machine/commit/23c2561a7497053812498fc05156dd0406cb9c5d">23c2561</a>)</li>
+<li><strong>system</strong>: Connect detection and process environment refresh to the TUI (<a href="https://github.com/neuraaak/works-on-my-machine/commit/7316095e263e2d76a1ced9eafaf0abd96ed1f7bd">7316095</a>)</li>
+<li><strong>context</strong>: Connect all registration scopes and preserve scoped backups (<a href="https://github.com/neuraaak/works-on-my-machine/commit/e83fae32d76bcf127f98aee6a8e28cd6a69bebbd">e83fae3</a>)</li>
+<li><strong>templates</strong>: Connect catalog workflows to TUI and compact inline output (<a href="https://github.com/neuraaak/works-on-my-machine/commit/35ea4e53c48c0a7e5949e2a317f12aee46cc7e26">35ea4e5</a>)</li>
+<li><strong>cli</strong>: Replace InquirerPy questionnaires with native Textual forms (<a href="https://github.com/neuraaak/works-on-my-machine/commit/99a0c6e96a1bd623a26d766c0a26ad0121c9ee36">99a0c6e</a>)</li>
+<li><strong>cli</strong>: Toggle the inline command journal with a terminal hotkey (<a href="https://github.com/neuraaak/works-on-my-machine/commit/2ea8d8029c775af28e55545be4623bfc86240ef6">2ea8d80</a>)</li>
+<li><strong>cli</strong>: Connect project creation and chained setup to inline progress (<a href="https://github.com/neuraaak/works-on-my-machine/commit/6327fdd953d97a10195d45c36a7015162a13fc13">6327fdd</a>)</li>
+<li><strong>tui</strong>: Create real Copier projects and hand confirmed answers to setup (<a href="https://github.com/neuraaak/works-on-my-machine/commit/12206bbaca37d270687758a7f9039416e146932a">12206bb</a>)</li>
+<li><strong>tui</strong>: Connect PATH and context menu workflows with compact CLI output (<a href="https://github.com/neuraaak/works-on-my-machine/commit/5d54258602be523d3e8430d426bb501ef75f1385">5d54258</a>)</li>
+<li><strong>progress</strong>: Stream command output by setup step (<a href="https://github.com/neuraaak/works-on-my-machine/commit/efe7d6150b116fb2a97a694a6b3f4768034d72de">efe7d61</a>)</li>
+<li><strong>tui</strong>: Run real setup with confirmed options and shared progress (<a href="https://github.com/neuraaak/works-on-my-machine/commit/5e928b1718d6c824913513a2e179ef8892083b5b">5e928b1</a>)</li>
+<li><strong>cli</strong>: Print doctor and deps as compact inline lines (<a href="https://github.com/neuraaak/works-on-my-machine/commit/507749e1f928544578db15bb2e73843d3b310378">507749e</a>)</li>
+<li><strong>setup</strong>: Draw the setup steps inline in the shell (<a href="https://github.com/neuraaak/works-on-my-machine/commit/ac864c6a08541e8b25e1613ec5fc299c81bb7e8b">ac864c6</a>)</li>
+<li><strong>tui</strong>: Lay the interface out for a 120x36 console (<a href="https://github.com/neuraaak/works-on-my-machine/commit/a25831c0b64a17df1f0769fecdb8a5401b959397">a25831c</a>)</li>
+<li><strong>cli</strong>: Open the Textual interface when womm runs alone (<a href="https://github.com/neuraaak/works-on-my-machine/commit/749f6923f308afa2b955cf5972ed8c4f4b17fc0b">749f692</a>)</li>
+<li><strong>tui</strong>: Prototype a Textual interface beside the Typer CLI (<a href="https://github.com/neuraaak/works-on-my-machine/commit/134315d2be5cd274f57cfed73e4ea6118a6a34a5">134315d</a>)</li>
+</ul>
+<h3 id="bug-fixes">Bug Fixes<a class="headerlink" href="#bug-fixes" title="Anchor link to this section">&para;</a></h3>
+<ul>
+<li><strong>ci</strong>: Keep Windows shard arguments on the command line (<a href="https://github.com/neuraaak/works-on-my-machine/commit/ebbd7d3521ab5a91f8e8247819ab4e519318ffb1">ebbd7d3</a>)</li>
+<li><strong>templates</strong>: Keep large update previews responsive (<a href="https://github.com/neuraaak/works-on-my-machine/commit/c6faf49322e9282b1ab74c20a00238780e491a92">c6faf49</a>)</li>
+<li><strong>tui</strong>: Frame selection popups above underlying content (<a href="https://github.com/neuraaak/works-on-my-machine/commit/3176cb56597b0eac8e286c42a7dd9c5424ffa0d5">3176cb5</a>)</li>
+<li><strong>cli</strong>: Open documentation for the installed WOMM version (<a href="https://github.com/neuraaak/works-on-my-machine/commit/dd5fc2c5bd427ebc89bbae3266d127b2d5630721">dd5fc2c</a>)</li>
+<li><strong>context</strong>: Model native registry enumeration errors across platforms (<a href="https://github.com/neuraaak/works-on-my-machine/commit/e641687107bb6706df4c95c3c66b81da6d4adf76">e641687</a>)</li>
+<li><strong>cli</strong>: Apply verbose logging through the owned configuration lock (<a href="https://github.com/neuraaak/works-on-my-machine/commit/bbc7c39671fa4cd03ba9e6e555325b85524150b6">bbc7c39</a>)</li>
+</ul>
+<h3 id="documentation">Documentation<a class="headerlink" href="#documentation" title="Anchor link to this section">&para;</a></h3>
+<ul>
+<li>Migrate the versioned documentation site to Zensical (<a href="https://github.com/neuraaak/works-on-my-machine/commit/17452d22d6edd587715f3a85d633236d611b10f0">17452d2</a>)</li>
+<li>Defer browser mode to long-term issue 65 (<a href="https://github.com/neuraaak/works-on-my-machine/commit/94b3604460e393553032e5e078ba878080c5c7c5">94b3604</a>)</li>
+<li><strong>design</strong>: Record the interface decisions and refresh the captures (<a href="https://github.com/neuraaak/works-on-my-machine/commit/7badc7f7d51d997f84612b671eb2d943fdea3e56">7badc7f</a>)</li>
+<li><strong>design</strong>: Add the design note of the Textual interface (<a href="https://github.com/neuraaak/works-on-my-machine/commit/8685609c1db8283d04687df57d8b2e960f963217">8685609</a>)</li>
+</ul>
+<h3 id="style">Style<a class="headerlink" href="#style" title="Anchor link to this section">&para;</a></h3>
+<ul>
+<li><strong>tests</strong>: Format UTF-8 workflow reads (<a href="https://github.com/neuraaak/works-on-my-machine/commit/8f5e5407d7ede462a50fef90296e5613b7590c09">8f5e540</a>)</li>
+</ul>
+<h3 id="tests">Tests<a class="headerlink" href="#tests" title="Anchor link to this section">&para;</a></h3>
+<ul>
+<li><strong>ci</strong>: Read workflow files as UTF-8 on Windows (<a href="https://github.com/neuraaak/works-on-my-machine/commit/2865db2c87299362c90761cb5b196db137c05d91">2865db2</a>)</li>
+<li><strong>cli</strong>: Isolate terminal rendering from CI environment (<a href="https://github.com/neuraaak/works-on-my-machine/commit/ae6d2989bb37143a925fa7e2d6a8d5fdb75fc898">ae6d298</a>)</li>
+</ul>
+<h3 id="maintenance_1">Maintenance<a class="headerlink" href="#maintenance_1" title="Anchor link to this section">&para;</a></h3>
+<ul>
+<li>Split Windows native tests across isolated runners (<a href="https://github.com/neuraaak/works-on-my-machine/commit/1a2a8c8fb09b8e82ce4acf6e54bb4f159879ce4b">1a2a8c8</a>)</li>
+<li>Align publishing and versioned docs with ezplog (<a href="https://github.com/neuraaak/works-on-my-machine/commit/0cf890517c52a7152dec81a567edd358ce42be66">0cf8905</a>)</li>
+<li>Track temporary TUI and inline work for PR 64 (<a href="https://github.com/neuraaak/works-on-my-machine/commit/889a1c61867d83695b7e638cd072f12423041ede">889a1c6</a>)</li>
+<li>Update TODO with remaining open issues (<a href="https://github.com/neuraaak/works-on-my-machine/commit/85c0461474a0001eaf619f0603ff9ebe7af4d317">85c0461</a>)</li>
+</ul>
+<h2 id="5110-2026-12-20"><a href="https://github.com/neuraaak/works-on-my-machine/releases/tag/v5.11.0">5.11.0</a> — 2026-12-20<a class="headerlink" href="#5110-2026-12-20" title="Anchor link to this section">&para;</a></h2>
+<h3 id="features_1">Features<a class="headerlink" href="#features_1" title="Anchor link to this section">&para;</a></h3>
+<ul>
+<li><strong>setup</strong>: Guard release tool moves and refuse workspace updates (#37) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/f25da2094e47ed18bd757ddb1d239d70d72f54a6">f25da20</a>)</li>
+</ul>
+<h3 id="documentation_1">Documentation<a class="headerlink" href="#documentation_1" title="Anchor link to this section">&para;</a></h3>
+<ul>
+<li><strong>templates</strong>: Keep setup --update as the update path of official projects (#38) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/914a3633e7de3049674becd9b60815d725737840">914a363</a>)</li>
+</ul>
+<h3 id="tests_1">Tests<a class="headerlink" href="#tests_1" title="Anchor link to this section">&para;</a></h3>
+<ul>
+<li><strong>path</strong>: Skip the shell file mode check on Windows (#43) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/477f009fed71f993a0eeb1f2d4add9db8c128467">477f009</a>)</li>
+<li><strong>setup</strong>: Validate every official profile through create --setup (#36) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/bcefd706b60f90981c856bbdd459f14dfa24a430">bcefd70</a>)</li>
+<li><strong>context</strong>: Cover the registry writes of the context services (#44) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/c1f3583a30fcf67f1892d0fd6a48aa42025d60c0">c1f3583</a>)</li>
+<li><strong>path</strong>: Cover every user PATH write and its failure path (#43) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/aea7405b106329096054456843065aa8d3b7c421">aea7405</a>)</li>
+</ul>
+<h3 id="build">Build<a class="headerlink" href="#build" title="Anchor link to this section">&para;</a></h3>
+<ul>
+<li><strong>tooling</strong>: Propose updates of the centralised tool versions (#42) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/1787adc569c8600c3b06d09a38237a5564373c25">1787adc</a>)</li>
+</ul>
+<h2 id="5100-2026-12-20"><a href="https://github.com/neuraaak/works-on-my-machine/releases/tag/v5.10.0">5.10.0</a> — 2026-12-20<a class="headerlink" href="#5100-2026-12-20" title="Anchor link to this section">&para;</a></h2>
+<h3 id="features_2">Features<a class="headerlink" href="#features_2" title="Anchor link to this section">&para;</a></h3>
+<ul>
+<li><strong>setup</strong>: Preview tooling diffs and explain failure recovery (#39) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/21b766ad838ba8efe10e3601a299a4c73c948f07">21b766a</a>)</li>
+</ul>
+<h3 id="documentation_2">Documentation<a class="headerlink" href="#documentation_2" title="Anchor link to this section">&para;</a></h3>
+<ul>
+<li><strong>setup</strong>: Explain pip locking limits and recommend uv (#41) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/5336b879178975596060843118f69b9454ec4f22">5336b87</a>)</li>
+<li><strong>tooling</strong>: Define one supported target minor per tool (#40) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/0863c641cd8587cf77af0d98aac774a66782767a">0863c64</a>)</li>
+</ul>
+<h3 id="tests_2">Tests<a class="headerlink" href="#tests_2" title="Anchor link to this section">&para;</a></h3>
+<ul>
+<li><strong>setup</strong>: Cover interactive VS Code configuration choices (#33) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/6417de6707647f22b7fa05ea32ff215af5724c65">6417de6</a>)</li>
+</ul>
+<h2 id="590-2026-12-20"><a href="https://github.com/neuraaak/works-on-my-machine/releases/tag/v5.9.0">5.9.0</a> — 2026-12-20<a class="headerlink" href="#590-2026-12-20" title="Anchor link to this section">&para;</a></h2>
+<h3 id="bug-fixes_1">Bug Fixes<a class="headerlink" href="#bug-fixes_1" title="Anchor link to this section">&para;</a></h3>
+<ul>
+<li><strong>context</strong>: Enforce script and icon file extensions in wizard (#32) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/3b9b822880e8dfc208febe3e947d789d51380b9d">3b9b822</a>)</li>
+<li><strong>javascript</strong>: Isolate standalone projects from parent workspaces (#27) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/d5e4cac8ae3a8d1aadbeafc7ff0394c81be75258">d5e4cac</a>)</li>
+<li><strong>templates</strong>: Align setup-node pin with CI v7.2.0 (<a href="https://github.com/neuraaak/works-on-my-machine/commit/7df9bbcc34fe88c30483d69d18761575b9170295">7df9bbc</a>)</li>
+</ul>
+<h3 id="documentation_3">Documentation<a class="headerlink" href="#documentation_3" title="Anchor link to this section">&para;</a></h3>
+<ul>
+<li><strong>badges</strong>: Set cache duration to 15 minutes (<a href="https://github.com/neuraaak/works-on-my-machine/commit/0cb38a5ddcc83f4d4dd668cf3737a7d8fa1f525b">0cb38a5</a>)</li>
+<li>Add contribution guidelines (#52) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/53eae7762a5d301c2c6c8ebbe7c4f75b3b39ff6d">53eae77</a>)</li>
+</ul>
+<h3 id="tests_3">Tests<a class="headerlink" href="#tests_3" title="Anchor link to this section">&para;</a></h3>
+<ul>
+<li>Bound and profile native commands, cache downloads and clean workspaces (<a href="https://github.com/neuraaak/works-on-my-machine/commit/d88eb5a0bbc727bfbd273fc0a2578b026f5b0011">d88eb5a</a>)</li>
+<li>Classify native E2E cases explicitly and default to fast checks (<a href="https://github.com/neuraaak/works-on-my-machine/commit/408fee3fe29aa7a2c98ce49b0ffa73b40a7796d1">408fee3</a>)</li>
+</ul>
+<h3 id="build_1">Build<a class="headerlink" href="#build_1" title="Anchor link to this section">&para;</a></h3>
+<ul>
+<li>Remove unused requirements files (<a href="https://github.com/neuraaak/works-on-my-machine/commit/fb369b93b405c289f3198c9eb23e3d1305002aab">fb369b9</a>)</li>
+</ul>
+<h3 id="maintenance_2">Maintenance<a class="headerlink" href="#maintenance_2" title="Anchor link to this section">&para;</a></h3>
+<ul>
+<li><strong>deps-dev</strong>: Update pyright requirement (<a href="https://github.com/neuraaak/works-on-my-machine/commit/70ac0a22e2c342ec3bcae8f6df8de0303858d155">70ac0a2</a>)</li>
+<li><strong>deps-dev</strong>: Update mike requirement from &lt;3,&gt;=2.1 to &gt;=2.2.0,&lt;3 (<a href="https://github.com/neuraaak/works-on-my-machine/commit/6cc916e5c3977d01bca418800439855d9f0552d9">6cc916e</a>)</li>
+<li><strong>deps</strong>: Bump actions/setup-node from 7.1.0 to 7.2.0 (<a href="https://github.com/neuraaak/works-on-my-machine/commit/397f4e864cf922803035a7ec3e050b851c8c724b">397f4e8</a>)</li>
+<li><strong>deps-dev</strong>: Update pymdown-extensions requirement (<a href="https://github.com/neuraaak/works-on-my-machine/commit/79c5184135a2fb0bb3bde53b15739ba498edf8e7">79c5184</a>)</li>
+<li><strong>deps-dev</strong>: Update mkdocs-material requirement (<a href="https://github.com/neuraaak/works-on-my-machine/commit/32ecafd26b1329be462137a7aaff4b82249f4315">32ecafd</a>)</li>
+<li><strong>deps-dev</strong>: Update pytest-mock requirement (<a href="https://github.com/neuraaak/works-on-my-machine/commit/7ba79e757e7e175de35575aaf9a497d361bd8328">7ba79e7</a>)</li>
+<li>Test every OS/Python pair fast and native profiles on Python 3.13 (<a href="https://github.com/neuraaak/works-on-my-machine/commit/42ef12d09ba0f6a9b772759f06aca3d0530dda49">42ef12d</a>)</li>
+<li>Keep Windows native smoke tests on PRs and gate releases with full suite (<a href="https://github.com/neuraaak/works-on-my-machine/commit/b83981eefd59ff734552fca69793b341eea89eb4">b83981e</a>)</li>
+<li><strong>deps-dev</strong>: Update pre-commit requirement (<a href="https://github.com/neuraaak/works-on-my-machine/commit/cea024df0ee3179689b0e59478bd570117803184">cea024d</a>)</li>
+<li><strong>deps</strong>: Update rich requirement from &lt;16,&gt;=14.0 to &gt;=15.0.0,&lt;16 (<a href="https://github.com/neuraaak/works-on-my-machine/commit/2bc565f576361d831f6944b4fd4b89312910f6fb">2bc565f</a>)</li>
+<li><strong>deps-dev</strong>: Update mkdocs-section-index requirement (<a href="https://github.com/neuraaak/works-on-my-machine/commit/e7d6d469b6d6d1934c3441df259b55c68cbf42f3">e7d6d46</a>)</li>
+<li><strong>deps</strong>: Update packaging requirement from &gt;=25 to &gt;=26.4 (<a href="https://github.com/neuraaak/works-on-my-machine/commit/22477c0d5a21f464a032dd7019128b5f7df3af2b">22477c0</a>)</li>
+<li><strong>maintenance</strong>: Adopt ezplog 2.6 and test python 3.14 (#46) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/47ec93371e403c7e7a93bce42328eaace99f4d06">47ec933</a>)</li>
+<li>Add the test suite speed-up to the backlog (<a href="https://github.com/neuraaak/works-on-my-machine/commit/85628ab8e12233070dab216e62dfe26628ddb505">85628ab</a>)</li>
+<li>Refresh the backlog and link it to GitHub issues (<a href="https://github.com/neuraaak/works-on-my-machine/commit/e9531492cf512b91587ba0edc90319c7892aa601">e953149</a>)</li>
+<li><strong>deps</strong>: Bump setup-uv to 10.4.2 in workflows and template (#31) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/a19c8a75f3a280e5d9be5389468a230325a8ed7f">a19c8a7</a>)</li>
+<li>Add security policy (#30) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/90f6b859ef91ee109a3ec0abd6a924dd142f7f86">90f6b85</a>)</li>
+<li><strong>deps</strong>: Bump astral-sh/setup-uv from 10.4.0 to 10.4.2 (<a href="https://github.com/neuraaak/works-on-my-machine/commit/02b9c1851511379c1d3bb87c7c0c50c4bb4450ff">02b9c18</a>)</li>
+</ul>
+<h3 id="merge">Merge<a class="headerlink" href="#merge" title="Anchor link to this section">&para;</a></h3>
+<ul>
+<li>Resolve docs dependency conflicts with main (<a href="https://github.com/neuraaak/works-on-my-machine/commit/a0f6cd76b363126a1de19b5c0f765c1c4e918272">a0f6cd7</a>)</li>
+<li>Resolve main conflicts and refresh dependency lock (<a href="https://github.com/neuraaak/works-on-my-machine/commit/a54df722ddbf5454d60575d68d63af80d70a3c63">a54df72</a>)</li>
+</ul>
+<h2 id="560-2026-11-27"><a href="https://github.com/neuraaak/works-on-my-machine/releases/tag/v5.6.0">5.6.0</a> — 2026-11-27<a class="headerlink" href="#560-2026-11-27" title="Anchor link to this section">&para;</a></h2>
+<h3 id="features_3">Features<a class="headerlink" href="#features_3" title="Anchor link to this section">&para;</a></h3>
+<ul>
+<li><strong>templates</strong>: Build, update and version templates from a project (#21) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/a906c25c13f75caf35dddac7b3008f9cdcb3c87c">a906c25</a>)</li>
+</ul>
+<h2 id="550-2026-11-26"><a href="https://github.com/neuraaak/works-on-my-machine/releases/tag/v5.5.0">5.5.0</a> — 2026-11-26<a class="headerlink" href="#550-2026-11-26" title="Anchor link to this section">&para;</a></h2>
+<h3 id="features_4">Features<a class="headerlink" href="#features_4" title="Anchor link to this section">&para;</a></h3>
+<ul>
+<li><strong>templates</strong>: Keep a copy of user templates in ~/.womm (#20) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/e59008dd73251de537fd5b56280a8a26136f720d">e59008d</a>)</li>
+</ul>
+<h2 id="540-2026-11-26"><a href="https://github.com/neuraaak/works-on-my-machine/releases/tag/v5.4.0">5.4.0</a> — 2026-11-26<a class="headerlink" href="#540-2026-11-26" title="Anchor link to this section">&para;</a></h2>
+<h3 id="bug-fixes_2">Bug Fixes<a class="headerlink" href="#bug-fixes_2" title="Anchor link to this section">&para;</a></h3>
+<ul>
+<li><strong>templates</strong>: Render user templates from their working copy (#19) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/51aa7d1d0d8428f0fae9bc960c1913652414b7c5">51aa7d1</a>)</li>
+</ul>
+<h2 id="530-2026-11-26"><a href="https://github.com/neuraaak/works-on-my-machine/releases/tag/v5.3.0">5.3.0</a> — 2026-11-26<a class="headerlink" href="#530-2026-11-26" title="Anchor link to this section">&para;</a></h2>
+<h3 id="maintenance_3">Maintenance<a class="headerlink" href="#maintenance_3" title="Anchor link to this section">&para;</a></h3>
+<ul>
+<li><strong>tests</strong>: Run the CI test suite in parallel (#18) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/b597e06da6f2f03098f7c075136708987613b7e3">b597e06</a>)</li>
+</ul>
+<h2 id="511-2026-11-26"><a href="https://github.com/neuraaak/works-on-my-machine/releases/tag/v5.1.1">5.1.1</a> — 2026-11-26<a class="headerlink" href="#511-2026-11-26" title="Anchor link to this section">&para;</a></h2>
+<h3 id="documentation_4">Documentation<a class="headerlink" href="#documentation_4" title="Anchor link to this section">&para;</a></h3>
+<ul>
+<li><strong>todo</strong>: Refresh the backlog after the 5.1.0 release (#14) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/683e5fdba343fc3edca73ebfa7420faa8ed75a72">683e5fd</a>)</li>
+</ul>
+<h2 id="500-2026-11-24"><a href="https://github.com/neuraaak/works-on-my-machine/releases/tag/v5.0.0">5.0.0</a> — 2026-11-24<a class="headerlink" href="#500-2026-11-24" title="Anchor link to this section">&para;</a></h2>
+<h3 id="features_5">Features<a class="headerlink" href="#features_5" title="Anchor link to this section">&para;</a></h3>
+<ul>
+<li><strong>docs</strong>: Publish versioned docs with mike after release (<a href="https://github.com/neuraaak/works-on-my-machine/commit/598c10c0044acd8ddd04951048eb933e26126bb9">598c10c</a>)</li>
+</ul>
+<h3 id="documentation_5">Documentation<a class="headerlink" href="#documentation_5" title="Anchor link to this section">&para;</a></h3>
+<ul>
+<li><strong>readme</strong>: Add PyPI badges to the README and docs (<a href="https://github.com/neuraaak/works-on-my-machine/commit/650a04fb4aa2f7a0c4437d1e5a260dac50779e89">650a04f</a>)</li>
+</ul>
+<h3 id="maintenance_4">Maintenance<a class="headerlink" href="#maintenance_4" title="Anchor link to this section">&para;</a></h3>
+<ul>
+<li><strong>deps</strong>: Bump astral-sh/setup-uv from 10.3.3 to 10.4.0 (#11) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/4d275f1e44e7d9ce81ee8e246a65f132f817314e">4d275f1</a>)</li>
+<li><strong>deps</strong>: Bump actions/upload-artifact from 7.0.1 to 7.0.2 (#10) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/3c2207e7db13bc8b1fd07900c77c05d6aa2d0423">3c2207e</a>)</li>
+<li><strong>deps</strong>: Bump astral-sh/setup-uv from 10.3.1 to 10.3.3 (#9) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/dd118cf0b24b38e9a9a66b024e69a4f2f1fd772c">dd118cf</a>)</li>
+<li><strong>deps</strong>: Bump actions/setup-python from 5.6.0 to 7.1.0 (#8) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/1a423755c2df9d78a43024dffcae8422b6a66fc9">1a42375</a>)</li>
+</ul>
+<h2 id="400-2026-10-29"><a href="https://github.com/neuraaak/works-on-my-machine/releases/tag/v4.0.0">4.0.0</a> — 2026-10-29<a class="headerlink" href="#400-2026-10-29" title="Anchor link to this section">&para;</a></h2>
+<h3 id="bug-fixes_3">Bug Fixes<a class="headerlink" href="#bug-fixes_3" title="Anchor link to this section">&para;</a></h3>
+<ul>
+<li><strong>ci</strong>: Grant id-token: write to the publish job (#7) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/51a35cf55327daae15bab402c2b25981a925e0ec">51a35cf</a>)</li>
+</ul>
+<h2 id="324-2026-10-25"><a href="https://github.com/neuraaak/works-on-my-machine/releases/tag/v3.2.4">3.2.4</a> — 2026-10-25<a class="headerlink" href="#324-2026-10-25" title="Anchor link to this section">&para;</a></h2>
+<h3 id="bug-fixes_4">Bug Fixes<a class="headerlink" href="#bug-fixes_4" title="Anchor link to this section">&para;</a></h3>
+<ul>
+<li><strong>pre-commit</strong>: Correct Ruff and Bandit hook arguments (<a href="https://github.com/neuraaak/works-on-my-machine/commit/3886e2b993c051038b5ab3ef0fc6258759d05956">3886e2b</a>)</li>
+</ul>
+<h2 id="323-2026-10-25"><a href="https://github.com/neuraaak/works-on-my-machine/releases/tag/v3.2.3">3.2.3</a> — 2026-10-25<a class="headerlink" href="#323-2026-10-25" title="Anchor link to this section">&para;</a></h2>
+<h3 id="documentation_6">Documentation<a class="headerlink" href="#documentation_6" title="Anchor link to this section">&para;</a></h3>
+<ul>
+<li>Improving documentation, dummy tests and workflows (<a href="https://github.com/neuraaak/works-on-my-machine/commit/2e98d987a460cac02767ec18dcd6b22aadb2219f">2e98d98</a>)</li>
+</ul>
+<h3 id="maintenance_5">Maintenance<a class="headerlink" href="#maintenance_5" title="Anchor link to this section">&para;</a></h3>
+<ul>
+<li><strong>deps-dev</strong>: Update pyright requirement from &gt;=1.1.0 to &gt;=1.1.414 (#5) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/df4abc6959a73e988730b5ceb2a17447522c01c7">df4abc6</a>)</li>
+<li><strong>deps</strong>: Bump actions/setup-python from 5 to 7 (#4) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/25fd551cc3c3f8c514e0aa5eb1d27fb0e6c8c3b0">25fd551</a>)</li>
+<li><strong>deps</strong>: Bump actions/checkout from 4 to 7 (#3) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/1f6886c4c5c183761f14019e9d92d25067f66d83">1f6886c</a>)</li>
+</ul>
+<h3 id="security">Security<a class="headerlink" href="#security" title="Anchor link to this section">&para;</a></h3>
+<ul>
+<li>Complete architectural refactoring with 4-layer standardized architecture (<a href="https://github.com/neuraaak/works-on-my-machine/commit/68e9f651185b7fe8060a0df415cbd24ce15e1dd6">68e9f65</a>)</li>
+</ul>
+<h2 id="272-2026-01-06"><a href="https://github.com/neuraaak/works-on-my-machine/releases/tag/v2.7.2">2.7.2</a> — 2026-01-06<a class="headerlink" href="#272-2026-01-06" title="Anchor link to this section">&para;</a></h2>
+<h3 id="features_6">Features<a class="headerlink" href="#features_6" title="Anchor link to this section">&para;</a></h3>
+<ul>
+<li>Update project structure and enhance build scripts (<a href="https://github.com/neuraaak/works-on-my-machine/commit/5c2ddb324f0ce889fd0bd2c622a6be2bee652798">5c2ddb3</a>)</li>
+</ul>
+<h3 id="maintenance_6">Maintenance<a class="headerlink" href="#maintenance_6" title="Anchor link to this section">&para;</a></h3>
+<ul>
+<li>Bump version to 2.7.2 and enhance release workflow (<a href="https://github.com/neuraaak/works-on-my-machine/commit/76a927364eda16197a3e544a965017a3ee09f10b">76a9273</a>)</li>
+</ul>
+<h2 id="270-2026-01-06"><a href="https://github.com/neuraaak/works-on-my-machine/releases/tag/v2.7.0">2.7.0</a> — 2026-01-06<a class="headerlink" href="#270-2026-01-06" title="Anchor link to this section">&para;</a></h2>
+<h3 id="features_7">Features<a class="headerlink" href="#features_7" title="Anchor link to this section">&para;</a></h3>
+<ul>
+<li>Enhance project structure and add comprehensive exception handling (<a href="https://github.com/neuraaak/works-on-my-machine/commit/cf867c73eda7ce154d3783b138b5fbe81e4feb59">cf867c7</a>)</li>
+</ul>
+<h2 id="2611-2025-08-28"><a href="https://github.com/neuraaak/works-on-my-machine/releases/tag/v2.6.11">2.6.11</a> — 2025-08-28<a class="headerlink" href="#2611-2025-08-28" title="Anchor link to this section">&para;</a></h2>
+<h3 id="bug-fixes_5">Bug Fixes<a class="headerlink" href="#bug-fixes_5" title="Anchor link to this section">&para;</a></h3>
+<ul>
+<li>Simplify execution messages and update push options in post-commit script (<a href="https://github.com/neuraaak/works-on-my-machine/commit/97b32fb5a727abbf5d60410d19813aa5b061116e">97b32fb</a>)</li>
+</ul>
+<h2 id="2610-2025-08-28"><a href="https://github.com/neuraaak/works-on-my-machine/releases/tag/v2.6.10">2.6.10</a> — 2025-08-28<a class="headerlink" href="#2610-2025-08-28" title="Anchor link to this section">&para;</a></h2>
+<h3 id="features_8">Features<a class="headerlink" href="#features_8" title="Anchor link to this section">&para;</a></h3>
+<ul>
+<li>Update version to 2.6.10 and improve execution messages (<a href="https://github.com/neuraaak/works-on-my-machine/commit/1f1ea128f0d0247326b4168efa0e5e453b5ac34e">1f1ea12</a>)</li>
+<li>Bump version to 2.6.9 and enhance documentation (<a href="https://github.com/neuraaak/works-on-my-machine/commit/8136bcf5331b361497093e5f6171768e75aa9572">8136bcf</a>)</li>
+<li>Add an automated release workflow and executable installer (<a href="https://github.com/neuraaak/works-on-my-machine/commit/b9c8f1f665cc8099f96943071ba3a0a849e6f691">b9c8f1f</a>)</li>
+<li>V2.6.8 - Refactor exception handling and improve progress display (<a href="https://github.com/neuraaak/works-on-my-machine/commit/920eab1e213b76a271c33a8e9c12863f03897ea9">920eab1</a>)</li>
+</ul>
+<h2 id="267-2025-08-27"><a href="https://github.com/neuraaak/works-on-my-machine/releases/tag/v2.6.7">2.6.7</a> — 2025-08-27<a class="headerlink" href="#267-2025-08-27" title="Anchor link to this section">&para;</a></h2>
+<h3 id="features_9">Features<a class="headerlink" href="#features_9" title="Anchor link to this section">&para;</a></h3>
+<ul>
+<li>Add automated release workflow with executable installer (<a href="https://github.com/neuraaak/works-on-my-machine/commit/959ed60c478f2a88e6ea07eb23b80a09249fbfc7">959ed60</a>)</li>
+</ul>
+<h2 id="266-2025-08-26"><a href="https://github.com/neuraaak/works-on-my-machine/releases/tag/v2.6.6">2.6.6</a> — 2025-08-26<a class="headerlink" href="#266-2025-08-26" title="Anchor link to this section">&para;</a></h2>
+<h3 id="features_10">Features<a class="headerlink" href="#features_10" title="Anchor link to this section">&para;</a></h3>
+<ul>
+<li>Refactor installation system to use pyproject.toml (v2.6.6) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/ae910ccb7cb1d765195888abeb91c51d6d4bfdbe">ae910cc</a>)</li>
+</ul>
+<h2 id="265-2025-08-25"><a href="https://github.com/neuraaak/works-on-my-machine/releases/tag/v2.6.5">2.6.5</a> — 2025-08-25<a class="headerlink" href="#265-2025-08-25" title="Anchor link to this section">&para;</a></h2>
+<h3 id="features_11">Features<a class="headerlink" href="#features_11" title="Anchor link to this section">&para;</a></h3>
+<ul>
+<li><strong>uninstall</strong>: Harmonize uninstallation manager with installation patterns - v2.6.5 (<a href="https://github.com/neuraaak/works-on-my-machine/commit/f6bc9fda61e79abdccbeb580c6a02663ca61fc5d">f6bc9fd</a>)</li>
+</ul>
+<h2 id="264-2025-08-25"><a href="https://github.com/neuraaak/works-on-my-machine/releases/tag/v2.6.4">2.6.4</a> — 2025-08-25<a class="headerlink" href="#264-2025-08-25" title="Anchor link to this section">&para;</a></h2>
+<h3 id="features_12">Features<a class="headerlink" href="#features_12" title="Anchor link to this section">&para;</a></h3>
+<ul>
+<li>Major refactoring - v2.6.4 (<a href="https://github.com/neuraaak/works-on-my-machine/commit/99e30ec24cd1089290d6796409cd5af8a2bb868c">99e30ec</a>)</li>
+</ul>
+<h2 id="160-2025-08-03"><a href="https://github.com/neuraaak/works-on-my-machine/releases/tag/v1.6.0">1.6.0</a> — 2025-08-03<a class="headerlink" href="#160-2025-08-03" title="Anchor link to this section">&para;</a></h2>
+<h3 id="features_13">Features<a class="headerlink" href="#features_13" title="Anchor link to this section">&para;</a></h3>
+<ul>
+<li>V1.6.0 - PyPI packaging configuration and installation exclusions (<a href="https://github.com/neuraaak/works-on-my-machine/commit/6bc8d83d3718f286279462af1c9ff0e1d0b66ccc">6bc8d83</a>)</li>
+<li>Refactor linting system to v1.4.0 - Centralize linting logic with LintManager and UI modules - Add structured results (LintResult, LintSummary) for better error handling - Implement consistent UI display with shared/ui/lint.py - Refactor womm/commands/lint.py as pure orchestrator - Support Python and WOMM project linting with ruff, black, isort, bandit - Add automatic tool availability checking and security exclusions - Provide detailed fix suggestions and progress reporting - Maintain backward compatibility with existing linting workflows (<a href="https://github.com/neuraaak/works-on-my-machine/commit/69c7043d336b982866006261026ece563e28669e">69c7043</a>)</li>
+<li><strong>security</strong>: Comprehensive security improvements and code quality enhancements [v1.3.1] - Add SecurityValidator and SecureCLIManager for enhanced security - Resolve Ruff S604 warnings in cspell_manager.py with proper validation - Implement comprehensive test suite with pytest and coverage - Restructure project with modular architecture (core, security, tools, installation) - Add CSpell integration with French and technical dictionaries - Improve documentation with hierarchical navigation and English standards - Update pyproject.toml with modern tooling configuration (Black, isort, ruff, mypy) - Add pre-commit hooks and development workflow improvements - Implement proper error handling and logging throughout the codebase - Follow PEP 8 style guide and maintain type hints - Version bump to 1.3.1 for security and quality improvements (<a href="https://github.com/neuraaak/works-on-my-machine/commit/86fbc7fb954b499eff53f8db8cb22d95a507c194">86fbc7f</a>)</li>
+<li><strong>cli</strong>: Migrate to full Click CLI with 'womm' command and .womm directory (<a href="https://github.com/neuraaak/works-on-my-machine/commit/59bb05a58669966c9c443cb1328e2f8f6451024a">59bb05a</a>)</li>
+<li><strong>installer</strong>: Add npm support to dev-tools-install (<a href="https://github.com/neuraaak/works-on-my-machine/commit/0adeb48974a12425feee09775b60a581b664da6e">0adeb48</a>)</li>
+<li><strong>cli</strong>: Implement Click-based CLI architecture (<a href="https://github.com/neuraaak/works-on-my-machine/commit/547f262abe23abdea937280278cd53431ce8125c">547f262</a>)</li>
+<li>Release v1.0.0 - comprehensive multi-language development environment (<a href="https://github.com/neuraaak/works-on-my-machine/commit/1b9656d76f8c0cda710fa6459f7cfb249829941e">1b9656d</a>)</li>
+</ul>
+<h3 id="bug-fixes_6">Bug Fixes<a class="headerlink" href="#bug-fixes_6" title="Anchor link to this section">&para;</a></h3>
+<ul>
+<li><strong>cli</strong>: Migrate system_detector.py to use cli_manager (<a href="https://github.com/neuraaak/works-on-my-machine/commit/16a914e26840118dcd028bf376d0d0d43fdc6981">16a914e</a>)</li>
+</ul>
+<h3 id="refactoring">Refactoring<a class="headerlink" href="#refactoring" title="Anchor link to this section">&para;</a></h3>
+<ul>
+<li>Remove obsolete deploy command - Remove womm/commands/deploy.py (obsolete wrapper) - Remove shared/installation/deploy-devtools.py (referenced non-existent scripts) - Clean up imports and CLI registration - deploy functionality redundant with install command - Scripts referenced by deploy-devtools.py never existed (new-project.py, etc.) - Modern CLI architecture with womm command replaces global command deployment (<a href="https://github.com/neuraaak/works-on-my-machine/commit/a4b8b2cd40365577a7b6a5aedfdba16ad7b32ade">a4b8b2c</a>)</li>
+<li>Major CLI architecture overhaul and documentation update (<a href="https://github.com/neuraaak/works-on-my-machine/commit/a8f9cd85d8906b49dcbd1ee20a1bfe42b4a4939b">a8f9cd8</a>)</li>
+<li><strong>cli</strong>: Improve wom.py formatting and imports (<a href="https://github.com/neuraaak/works-on-my-machine/commit/4d02fe94c5c70aabe5ef8025044edc400ee6536b">4d02fe9</a>)</li>
+</ul>
+<h3 id="documentation_7">Documentation<a class="headerlink" href="#documentation_7" title="Anchor link to this section">&para;</a></h3>
+<ul>
+<li>Update CLI manager docstring to English for consistency (<a href="https://github.com/neuraaak/works-on-my-machine/commit/e1cb6a372aac163c577e63b88e792d5be30ec75a">e1cb6a3</a>)</li>
+</ul>
+<h3 id="v021">V0.2.1<a class="headerlink" href="#v021" title="Anchor link to this section">&para;</a></h3>
+<ul>
+<li>Fix installation and executable issues - Fix womm.bat creation with correct relative path - Add ~/.womm to security validator allowed directories - Remove bin directory and wrapper scripts - Simplify installation process - Fix command execution from installed directory (<a href="https://github.com/neuraaak/works-on-my-machine/commit/3b0e7586e624e8c27c3eb9a232c741b21e324bee">3b0e758</a>)</li>
+</ul>
+<h3 id="v132">V1.3.2<a class="headerlink" href="#v132" title="Anchor link to this section">&para;</a></h3>
+<ul>
+<li>Fix installation/uninstallation process and improve business logic architecture - Fix Windows PATH configuration with direct registry verification - Remove complex PATH counting logic and use simple reg query validation - Remove context menu management from uninstallation process - Improve installation verification by removing problematic executable tests - Fix Unicode encoding issues with subprocess.run and Rich UI - Simplify _verify_installation to only check file existence - Add proper error handling and rollback mechanisms - Ensure consistent business logic pattern across install/uninstall commands - Clean up code architecture and remove deprecated functionality - Improve reliability and reduce installation failures (<a href="https://github.com/neuraaak/works-on-my-machine/commit/eb3fb3c885fd56c0f324ee970fdb5ef785245cc7">eb3fb3c</a>)</li>
+</ul>
+<h3 id="v150">V1.5.0<a class="headerlink" href="#v150" title="Anchor link to this section">&para;</a></h3>
+<h2 id="-refactor-spell-command-with-improved-cspell-detection-and-ui-consistency-f554fbb">- Refactor spell command with improved CSpell detection and UI consistency (<a href="https://github.com/neuraaak/works-on-my-machine/commit/f554fbb4f55346be6b37e54c0a255eb93b1c9866">f554fbb</a>)<a class="headerlink" href="#-refactor-spell-command-with-improved-cspell-detection-and-ui-consistency-f554fbb" title="Anchor link to this section">&para;</a></h2>
+<p><em>Automatically generated by <a href="https://git-cliff.org/">git-cliff</a></em></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../release-notes/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Release notes">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Release notes
+              </div>
+            </div>
+          </a>
+        
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2026 Neuraaak - <a href="https://github.com/neuraaak/WOMM/blob/main/LICENSE">MIT License</a>
+
+    </div>
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+    <a href="https://github.com/neuraaak/WOMM" target="_blank" rel="noopener" title="GitHub Repository" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5v52c0 15 12.5 23.5 27.5 17.5C441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5v-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://pypi.org/project/womm-cli/" target="_blank" rel="noopener" title="PyPI Package" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.8 200.5c-7.7-30.9-22.3-54.2-53.4-54.2h-40.1v47.4c0 36.8-31.2 67.8-66.8 67.8H172.7c-29.2 0-53.4 25-53.4 54.3v101.8c0 29 25.2 46 53.4 54.3 33.8 9.9 66.3 11.7 106.8 0 26.9-7.8 53.4-23.5 53.4-54.3v-40.7H226.2v-13.6h160.2c31.1 0 42.6-21.7 53.4-54.2 11.2-33.5 10.7-65.7 0-108.6M286.2 444.7a20.4 20.4 0 1 1 0-40.7 20.4 20.4 0 1 1 0 40.7M167.8 248.1h106.8c29.7 0 53.4-24.5 53.4-54.3V91.9c0-29-24.4-50.7-53.4-55.6-35.8-5.9-74.7-5.6-106.8.1-45.2 8-53.4 24.7-53.4 55.6v40.7h106.9v13.6h-147c-31.1 0-58.3 18.7-66.8 54.2-9.8 40.7-10.2 66.1 0 108.6 7.6 31.6 25.7 54.2 56.8 54.2H101v-48.8c0-35.3 30.5-66.4 66.8-66.4m-6.6-183.4a20.4 20.4 0 1 1 0 40.8 20.4 20.4 0 1 1 0-40.8"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["navigation.tabs","navigation.tabs.sticky","navigation.sections","navigation.path","navigation.top","navigation.footer","navigation.indexes","search.suggest","search.highlight","search.share","content.code.copy","content.code.annotate","content.tabs.link","toc.follow"],"redirect":null,"search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"provider":"mike"}}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.40ef154a.min.js"></script>
+      
+      
+    
+  </body>
+</html>
