@@ -235,8 +235,9 @@ def test_create_without_arguments_shows_its_help() -> None:
 
 @pytest.mark.parametrize("opened", [True, False])
 def test_docs_opens_the_documentation_or_prints_its_url(monkeypatch, opened) -> None:
-    from womm.commands.core.docs import DOCS_URL
+    from womm._version import __version__
 
+    expected_url = f"https://neuraaak.github.io/WOMM/{__version__}/"
     calls = []
 
     def open_browser(url, *, new):
@@ -247,8 +248,8 @@ def test_docs_opens_the_documentation_or_prints_its_url(monkeypatch, opened) -> 
     result = CliRunner().invoke(womm, ["docs"])
 
     assert result.exit_code == 0
-    assert calls == [(DOCS_URL, 2)]
-    assert DOCS_URL in result.output
+    assert calls == [(expected_url, 2)]
+    assert expected_url in result.output
     assert ("Opened documentation:" in result.output) is opened
 
 

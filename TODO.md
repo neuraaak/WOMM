@@ -47,6 +47,8 @@
 - [x] **Release workflows:** align with ezplog: separately dispatched OIDC
   publication, tag/commit checks, attestations and docs after upload; isolate
   Mike in the deploy group and replace the dev snapshot with unreleased.
+- [x] **Versioned documentation command:** `womm docs` opens the installed
+  version's numbered documentation, with a printed URL when no browser opens.
 - [x] **Release preparation:** bump package/runtime/lock versions to 6.0.0,
   record official tool versions and prepare release notes.
 - [ ] **Release 6.0.0:** complete native Windows Terminal validation, review

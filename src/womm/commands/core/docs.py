@@ -6,11 +6,13 @@ import webbrowser
 
 import typer
 
-DOCS_URL = "https://neuraaak.github.io/WOMM/"
+from ..._version import __version__
+
+DOCS_URL = f"https://neuraaak.github.io/WOMM/{__version__}/"
 
 
 def docs_command() -> None:
-    """Open the online documentation."""
+    """Open documentation for the installed WOMM version."""
     try:
         opened = webbrowser.open(DOCS_URL, new=2)
     except (OSError, RuntimeError, webbrowser.Error) as error:

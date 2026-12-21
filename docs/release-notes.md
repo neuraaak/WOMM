@@ -57,6 +57,8 @@ Native Windows Terminal validation and final release approval are pending.
 
 ### Fixed
 
+- `womm docs` opens the documentation for the installed version instead of
+  the site root; when no browser is available, it prints that versioned URL.
 - Command-level `-v` enables DEBUG without the "Ezpl configuration is locked"
   warning and restores the configuration lock after failed changes.
 - Context-menu inventories, backups, restore and cherry-pick preserve
