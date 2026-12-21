@@ -1,95 +1,53 @@
-#!/usr/bin/env python3
-# ///////////////////////////////////////////////////////////////
-# PROMPTS - Interactive Prompt Components
-# Project: works-on-my-machine
-# ///////////////////////////////////////////////////////////////
-
-"""
-Interactive prompt components for user input.
-
-This module provides convenient wrappers for common prompt scenarios,
-including confirmations, path input, and choice selection.
-"""
+"""Native Textual prompt adapters for CLI selections and confirmations."""
 
 from __future__ import annotations
 
-# ///////////////////////////////////////////////////////////////
-# IMPORTS
-# ///////////////////////////////////////////////////////////////
-# Third-party imports
-# InquirerPy pulls prompt_toolkit (~200 ms): it is imported where a prompt runs.
-from rich.prompt import Confirm, Prompt
-
-# ///////////////////////////////////////////////////////////////
-# PUBLIC API
-# ///////////////////////////////////////////////////////////////
-
 
 def confirm(prompt_text: str, **kwargs) -> bool:
-    """
-    Show a confirmation prompt.
+    from .forms import FormField, run_form
 
-    Args:
-        prompt_text: The confirmation message to display
-        **kwargs: Additional arguments passed to Confirm.ask()
-
-    Returns:
-        bool: True if user confirms, False otherwise
-    """
-    return Confirm.ask(prompt_text, **kwargs)
+    result = run_form(
+        prompt_text,
+        [FormField("confirmed", "Confirm", "bool", kwargs.get("default", False))],
+        approve="Confirm",
+    )
+    if result is None:
+        raise KeyboardInterrupt("Confirmation cancelled")
+    return bool(result["confirmed"])
 
 
 def prompt_path(message: str = "Enter path", **kwargs) -> str:
-    """
-    Prompt for a file path.
+    from .forms import FormField, run_form
 
-    Args:
-        message: The prompt message to display
-        **kwargs: Additional arguments passed to Prompt.ask()
-
-    Returns:
-        str: The entered path as a string
-    """
-    return Prompt.ask(message, **kwargs)
+    result = run_form(
+        message,
+        [FormField("value", message, default=kwargs.get("default", ""), required=True)],
+    )
+    if result is None:
+        raise KeyboardInterrupt("Input cancelled")
+    return str(result["value"]).strip()
 
 
 def prompt_choice(message: str, choices: list[str], **kwargs) -> str:
-    """
-    Show a selection prompt with multiple choices.
-
-    Args:
-        message: The prompt message to display
-        choices: List of string choices to present to user
-        **kwargs: Additional arguments passed to InquirerPy select
-
-    Returns:
-        str: The selected choice string
-
-    Raises:
-        KeyboardInterrupt: If user cancels the prompt
-        ValueError: If choices list is empty
-    """
     if not choices:
         raise ValueError("Choices list cannot be empty")
+    from .forms import FormField, run_form
 
-    from InquirerPy import inquirer  # pyright: ignore[reportPrivateImportUsage]
-    from InquirerPy.base.control import Choice
-
-    choice_objects = [Choice(value=choice, name=choice) for choice in choices]
-    result = inquirer.select(  # pyright: ignore[reportPrivateImportUsage]
-        message=message,
-        choices=choice_objects,
-        **kwargs,
-    ).execute()
-
+    result = run_form(
+        message,
+        [
+            FormField(
+                "choice",
+                "Select an item",
+                "select",
+                kwargs.get("default", choices[0]),
+                tuple((choice, choice) for choice in choices),
+            )
+        ],
+    )
     if result is None:
         raise KeyboardInterrupt("Selection cancelled")
+    return str(result["choice"])
 
-    return result
-
-
-# ///////////////////////////////////////////////////////////////
-# PUBLIC API
-# ///////////////////////////////////////////////////////////////
 
 __all__ = ["confirm", "prompt_choice", "prompt_path"]

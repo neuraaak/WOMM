@@ -22,7 +22,10 @@ uv run poe check
 
 Add a regression test for a bug fix. Update examples and documentation when
 behavior changes. Run `uv run poe check` again before submitting code and
-`uv run poe docs-build` when you change the documentation site.
+`uv run poe docs-build` when you change the documentation site. Zensical reads
+`mkdocs.yml`; `uv run poe docs` serves the site locally. Versioned deployment
+uses the pinned Zensical-compatible Mike fork (see
+[workflow documentation](.github/workflows/README.md)).
 
 Run project generation in a temporary directory. Mock changes to the user
 profile and system settings. Include the CLI invocation and expected exit code.

@@ -144,6 +144,24 @@ class SystemPathInterface:
             operation=operation,
         )
 
+    def validate_add(self, entry: Path) -> PathOperationResult:
+        """Validate an addition without backing up or writing the PATH."""
+        expanded = entry.expanduser()
+        entry_path = str(expanded.resolve())
+
+        if not expanded.exists():
+            return self._reject_add(entry_path, "Directory does not exist")
+        if not expanded.is_dir():
+            return self._reject_add(entry_path, "Not a directory")
+        if not self._contains_executable(expanded):
+            return self._reject_add(
+                entry_path,
+                "Directory holds no executable — check the nesting level "
+                "(a 'bin' subdirectory is often the one to add)",
+            )
+
+        return PathOperationResult(success=True, entry_path=entry_path, operation="add")
+
     def add_to_path(self, entry: Path) -> PathOperationResult:
         """
         Add an explicit entry to PATH environment variable.
@@ -160,19 +178,10 @@ class SystemPathInterface:
             PathOperationResult: success/failure; failure carries the error.
             Adding an entry that is already present succeeds without writing.
         """
-        expanded = entry.expanduser()
-        entry_path = str(expanded.resolve())
-
-        if not expanded.exists():
-            return self._reject_add(entry_path, "Directory does not exist")
-        if not expanded.is_dir():
-            return self._reject_add(entry_path, "Not a directory")
-        if not self._contains_executable(expanded):
-            return self._reject_add(
-                entry_path,
-                "Directory holds no executable — check the nesting level "
-                "(a 'bin' subdirectory is often the one to add)",
-            )
+        validation = self.validate_add(entry)
+        if not validation.success:
+            return validation
+        entry_path = validation.entry_path
 
         snapshot_failure = self._snapshot_before_write("add")
         if snapshot_failure is not None:
@@ -395,6 +404,7 @@ class SystemPathInterface:
             timestamp=str(data.get("timestamp", "")),
             platform=str(data.get("platform", "")),
             separator=str(data.get("separator", "")),
+            path_string=str(data.get("path_string", "")),
             length=int(data.get("length", 0) or 0),
             entries=[str(entry) for entry in entries],
         )
@@ -434,7 +444,7 @@ class SystemPathInterface:
                 backup_location=str(self.backup_dir),
             )
 
-        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
         backup_json = self.backup_dir / f".path_{timestamp}.json"
         sep = ";" if self.platform == "Windows" else ":"
         entries = path_result.path_entries or []
@@ -451,7 +461,7 @@ class SystemPathInterface:
         }
 
         try:
-            with open(backup_json, "w", encoding="utf-8") as jf:
+            with open(backup_json, "x", encoding="utf-8") as jf:
                 json.dump(payload, jf, indent=2, ensure_ascii=False)
         except (OSError, TypeError, ValueError) as e:
             return PathBackupResult(

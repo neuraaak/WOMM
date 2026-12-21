@@ -37,18 +37,24 @@ re-creating it from a template.
     Run without options, WOMM detects and validates the project, writes
     nothing, and lists the options of the available steps.
 
-4. To be guided question by question, use the interactive mode:
+4. To choose the steps in one native Textual form, use interactive mode:
 
     ```bash
     womm setup python --interactive
     ```
+
+The form shows the project path and lets you revisit every checkbox before
+choosing **Run setup**. Escape or Ctrl+C cancels before execution. After the
+form closes, the selected steps run with the normal inline progress and journal.
+Interactive mode requires a terminal on stdin and stdout; scripts should pass
+explicit step flags.
 
 ## ⚙️ Options
 
 | Option                 | Effect                                                  | Available on                     |     |     |
 | :--------------------- | :------------------------------------------------------ | :------------------------------- | --- | --- |
 | `-p, --path DIRECTORY` | Work on this directory instead of the current one.      | `detect`, `python`, `javascript` |     |     |
-| `-I, --interactive`    | Guided setup, one question at a time.                   | `detect`, `python`, `javascript` |     |     |
+| `-I, --interactive`    | Choose setup steps in a Textual form.                   | `detect`, `python`, `javascript` |     |     |
 | `-v, --verbose`        | Show the detailed output.                               | `detect`, `python`, `javascript` |     |     |
 | `--install-deps`       | Install the project dependencies, dev ones included.    | `python`, `javascript`           |     |     |
 | `--setup-git-hooks`    | Initialize git; on Python, install pre-commit hooks.    | `python`, `javascript`           |     |     |

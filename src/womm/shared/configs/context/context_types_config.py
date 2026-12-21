@@ -47,6 +47,8 @@ class ContextTypesConfig:
     ALL_TYPES: ClassVar[list[str]] = [
         "directory",
         "background",
+        "file",
+        "root",
     ]
 
     # ///////////////////////////////////////////////////////////

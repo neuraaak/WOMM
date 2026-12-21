@@ -3,6 +3,40 @@
 Start a new project from a template in the catalog. WOMM asks the template's
 questions, writes the files, and optionally prepares the environment.
 
+## Terminal interface
+
+Run `womm`, then open **Create** (key `2`). Choose the official Python or
+JavaScript template, fill in its questions, and choose a new or empty
+destination. Computed defaults are left to Copier; JavaScript tooling choices
+follow the selected framework.
+
+**Create** (`ctrl+r`) checks the destination, then shows the answers and
+requested operations for confirmation. Escape cancels without writing.
+The interface does not offer overwrite: if the destination becomes occupied
+while confirmation is open, creation is refused.
+
+With **then run setup** checked, successful rendering opens **Setup** and
+prepares the environment, dependencies, Git and declared hooks, plus VS Code
+when selected. The setup reuses the confirmed template answers and displays
+its real steps and command journal. A failed render never starts setup; a
+failed setup leaves the created project in place so you can retry in **Setup**.
+The creation journal remains available in **Create**; `l` expands either view's
+journal.
+
+## Inline progress
+
+The CLI displays destination validation, template resolution and Copier rendering
+as steps, followed by a separate setup plan when `--setup` is requested. Command
+output stays in the terminal, tagged with its step. With `--defaults`, a terminal
+uses the live renderer; the Copier questionnaire uses plain progress to keep its
+prompts usable. `--plain`, a pipe or CI selects plain output without colors or
+cursor movement. During live progress, press `l` to show or hide recent command
+output below the steps. The panel retains up to 1,000 recent lines and displays
+a tail sized to the terminal; full output remains in scrollback. The shortcut
+requires interactive stdin and is inactive during Copier questionnaires and in
+plain output. Setup problems are reported as warnings and keep the rendered
+project; creation failures exit with status 1.
+
 ## 🔧 Prerequisites
 
 - WOMM installed — see [Get started](../get-started.md).
@@ -42,6 +76,7 @@ questions, writes the files, and optionally prepares the environment.
 | `--defaults`       | Take the template defaults instead of prompting.                |
 | `--force`          | Render into a destination that is not empty. Merges, see below. |
 | `--pretend`        | Simulate: show what would be written, write nothing.            |
+| `--plain`          | Print plain steps without colors or cursor movement.           |
 | `--setup`          | Prepare the environment after rendering.                        |
 | `-v, --verbose`    | Show the detailed output.                                       |
 

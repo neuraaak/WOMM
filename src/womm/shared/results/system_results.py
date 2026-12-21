@@ -123,6 +123,7 @@ class PathBackupContentResult(BaseResult):
     timestamp: str = ""
     platform: str = ""
     separator: str = ""
+    path_string: str = ""
     length: int = 0
     entries: list[str] | None = None
 

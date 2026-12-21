@@ -24,7 +24,6 @@ from typing import cast
 
 # Local imports
 from ...services.context.parameters import ContextParameters
-from ...services.context.registry_paths import context_type_from_registry_path
 from ...shared.results import ScriptRegistrationResult
 from .script_detector_interface import ContextScriptDetectorInterface
 
@@ -228,16 +227,14 @@ class ContextScriptRegistrar:
     ) -> tuple[int, int]:
         """Write one registry entry per context path; return (written, total)."""
         try:
-            registry_paths = context_params.get_registry_paths()
+            registry_targets = context_params.get_registry_targets()
         except Exception as e:
             raise RuntimeError(f"Failed to get registry paths: {e}") from e
 
         success_count = 0
-        for registry_path in registry_paths:
+        for registry_path, context_type in registry_targets:
             full_path = f"{registry_path}\\{registry_key_name}"
-            entry_command = context_params.build_command(
-                command, context_type_from_registry_path(registry_path)
-            )
+            entry_command = context_params.build_command(command, context_type)
 
             try:
                 add_result = self.registry_service.add_context_menu_entry(
@@ -254,7 +251,7 @@ class ContextScriptRegistrar:
             if entry_success:
                 success_count += 1
 
-        return success_count, len(registry_paths)
+        return success_count, len(registry_targets)
 
 
 # ///////////////////////////////////////////////////////////////

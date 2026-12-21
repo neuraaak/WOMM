@@ -13,6 +13,29 @@ backup.
     `womm path add` and `womm path remove` back up the current PATH before
     touching it, so `womm path backup restore` always has a way back.
 
+## Terminal interface
+
+Run `womm`, then open **PATH** (key `7`). Choose an action from the selector.
+The inventory flags directories that are missing on disk. Select a row to
+reuse its entry, or type the directory explicitly.
+
+Add, remove and restore show a before/after preview before confirmation.
+Escape cancels without writing. Restoring first takes a safety backup;
+backup names stay confined to WOMM's backup directory. If the PATH or
+selected backup changes while the confirmation is open, review a new preview.
+
+On Unix, add/remove edit the shell configuration for future shells. Restoring
+a PATH backup currently updates only WOMM's process environment; it does not
+restore the shell configuration file.
+
+Direct commands stay in the shell with compact output. Add `--plain` to a
+subcommand for plain text; pipes and CI use plain output automatically:
+
+```bash
+womm path list --plain
+womm path backup list --plain
+```
+
 ## 📝 Steps
 
 ### See what is on your PATH

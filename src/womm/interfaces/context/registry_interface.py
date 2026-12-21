@@ -153,8 +153,7 @@ class ContextRegistryInterface:
         """
         # Count total entries
         total_entries = sum(
-            len(entries.get(context_type, []))
-            for context_type in ["directory", "background"]
+            len(entries.get(context_type, [])) for context_type in entries
         )
 
         # Create metadata
@@ -166,7 +165,7 @@ class ContextRegistryInterface:
             "context_types": list(entries.keys()),
             "entry_counts": {
                 context_type: len(entries.get(context_type, []))
-                for context_type in ["directory", "background"]
+                for context_type in entries
             },
         }
 
@@ -321,7 +320,7 @@ class ContextRegistryInterface:
             raise ValueError("Entries must be a dictionary")
 
         # Check for expected context types
-        expected_types = ContextTypesConfig.ALL_TYPES
+        expected_types = ("directory", "background")
         for context_type in expected_types:
             if context_type not in entries:
                 raise ValueError(f"Missing context type: {context_type}")
@@ -535,18 +534,14 @@ class ContextRegistryInterface:
 
             data = loaded.data or {}
 
-            # Add to merged entries (avoid duplicates by key_name)
-            existing_keys = {
-                entry.get("key_name")
-                for context_type in ["directory", "background"]
-                for entry in merged_entries[context_type]
-            }
-
-            for context_type in ["directory", "background"]:
-                for entry in data.get("entries", {}).get(context_type, []):
+            # Keep each physical scope independently, even when key names match.
+            for context_type, context_entries in data.get("entries", {}).items():
+                target = merged_entries.setdefault(context_type, [])
+                existing_keys = {entry.get("key_name") for entry in target}
+                for entry in context_entries:
                     key_name = entry.get("key_name")
                     if key_name and key_name not in existing_keys:
-                        merged_entries[context_type].append(entry)
+                        target.append(entry)
                         existing_keys.add(key_name)
 
             merged_from.append(filepath)

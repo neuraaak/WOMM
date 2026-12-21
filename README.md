@@ -138,7 +138,7 @@ uv run ruff check .        # lint
 uv run ruff format .       # format
 uv run ty check .          # type check
 uv run lint-imports        # layer contracts
-uv run mkdocs serve        # preview the documentation
+uv run poe docs        # preview the documentation
 ```
 
 ---
@@ -150,7 +150,8 @@ uv run mkdocs serve        # preview the documentation
 | typer      | `>=0.29`         | Command-line interface     |
 | rich       | `>=13.0.0`       | Terminal rendering         |
 | ezplog     | `>=2.0.0,<3.0.0` | Logging and console output |
-| InquirerPy | `>=0.3.4`        | Interactive prompts        |
+| textual    | `>=8.2.8,<9`     | Terminal interface and forms |
+| textual-autocomplete | `>=4.0.6,<5` | Path completion |
 | copier     | `>=9.17,<10`     | Template rendering         |
 
 External programs WOMM reports on but never installs: Python 3.13+, Node.js

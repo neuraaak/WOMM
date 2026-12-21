@@ -26,6 +26,7 @@ from ...exceptions.context import ContextServiceError
 from ...services import (
     ContextParameters,
     ContextRegistryService,
+    ContextType,
     ContextValidationService,
 )
 from ...services.context.backup_entries import ContextBackupEntriesReader
@@ -186,9 +187,15 @@ class ContextMenuInterface:
         success = False
         permission_errors: list[str] = []
         not_found_count = 0
-        total_types = len(ContextTypesConfig.ALL_TYPES)
+        try:
+            scopes = self._inventory_types()
+        except Exception as error:
+            return ScriptUnregistrationResult(
+                False, error=str(error), key_name=key_name
+            )
+        total_types = len(scopes)
 
-        for context_type in ContextTypesConfig.ALL_TYPES:
+        for context_type in scopes:
             try:
                 registry_path = self.registry_service.get_context_path(context_type)
                 if registry_path:
@@ -243,7 +250,17 @@ class ContextMenuInterface:
             not_found_count=not_found_count,
         )
 
-    def list_entries(self) -> ContextEntriesResult:
+    def _inventory_types(self) -> list[str]:
+        return list(
+            dict.fromkeys(
+                [
+                    *ContextTypesConfig.ALL_TYPES,
+                    *getattr(self.registry_service, "list_association_types", list)(),
+                ]
+            )
+        )
+
+    def list_entries(self, strict: bool = False) -> ContextEntriesResult:
         """
         List all registered context menu entries.
 
@@ -251,18 +268,31 @@ class ContextMenuInterface:
             ContextEntriesResult: All entries organized by context type
         """
         all_entries: dict[str, list[dict[str, str | None]]] = {}
+        errors: list[str] = []
 
-        for context_type in ContextTypesConfig.ALL_TYPES:
+        try:
+            scopes = self._inventory_types()
+        except Exception as error:
+            scopes = list(ContextTypesConfig.ALL_TYPES)
+            if strict:
+                errors.append(str(error))
+        for context_type in scopes:
             try:
                 result = self.registry_service.list_context_menu_entries(context_type)
+                if strict and not result.success:
+                    errors.append(result.error or result.message)
                 all_entries[context_type] = (
                     result.entries or [] if result.success else []
                 )
             except Exception as e:
+                if strict and not isinstance(e.__cause__, FileNotFoundError):
+                    errors.append(f"{context_type}: {e}")
                 self.logger.warning(f"Failed to list entries for {context_type}: {e}")
                 all_entries[context_type] = []
 
-        return ContextEntriesResult(success=True, entries=all_entries)
+        return ContextEntriesResult(
+            success=not errors, entries=all_entries, error="; ".join(errors)
+        )
 
     def quick_setup_tools(self, verbose: bool = False) -> ContextSetupResult:
         """
@@ -342,7 +372,7 @@ class ContextMenuInterface:
                 success=False, error="Backup file path cannot be None or empty"
             )
 
-        entries_result = self.list_entries()
+        entries_result = self.list_entries(strict=True)
         if not entries_result.success:
             return ContextBackupResult(
                 success=False,
@@ -657,13 +687,32 @@ class ContextMenuInterface:
                 continue
 
             properties = entry.get("properties", {})
-            command = properties.get("Command", "")
-            muiverb = properties.get("MUIVerb")
-            icon = properties.get("Icon")
+            command = properties.get("Command", entry.get("command", ""))
+            muiverb = properties.get("MUIVerb", entry.get("display_name"))
+            icon = properties.get("Icon", entry.get("icon"))
 
             if not command:
                 self.logger.warning(f"Skipping {key_name}: no command found")
                 results[key_name] = False
+                continue
+
+            if entry.get("registry_path"):
+                scope = entry.get("_context_type", "background")
+                identity = (
+                    f"{scope}|{key_name}"
+                    if sum(
+                        item.get("key_name") == key_name for item in selected_entries
+                    )
+                    > 1
+                    else key_name
+                )
+                try:
+                    restored = self.registry_service.restore_registry_entries(
+                        {"entries": {scope: [entry]}}
+                    )
+                    results[identity] = restored.success
+                except ContextServiceError:
+                    results[identity] = False
                 continue
 
             script_path = self._backup_entries_reader.extract_script_path(command)
@@ -680,7 +729,17 @@ class ContextMenuInterface:
                 muiverb if isinstance(muiverb, str) and muiverb else key_name
             )
             icon_value = icon if isinstance(icon, str) and icon else "auto"
-            result = self.register_script(script_path, muiverb_value, icon_value)
+            params = ContextParameters()
+            try:
+                params.add_context_type(
+                    ContextType(entry.get("_context_type", "background"))
+                )
+            except ValueError:
+                results[key_name] = False
+                continue
+            result = self.register_script(
+                script_path, muiverb_value, icon_value, context_params=params
+            )
             results[key_name] = result.success
 
         return results

@@ -27,6 +27,7 @@ from __future__ import annotations
 # ///////////////////////////////////////////////////////////////
 # Standard library imports
 import logging
+import re
 from pathlib import Path
 
 # Local imports
@@ -60,13 +61,10 @@ def build_command_with_parameter(base_command: str, parameter: str) -> str:
     if not base_command:
         raise ValueError("Base command cannot be empty")
 
-    # Handle quoted commands
-    if base_command.startswith('"') and base_command.endswith('"'):
-        # Insert parameter before closing quote
-        return f'{base_command[:-1]} {parameter}"'
-    else:
-        # Append parameter directly
-        return f"{base_command} {parameter}"
+    # Detector commands already end in a shell placeholder. Replace that
+    # argument instead of inserting another placeholder inside its quotes.
+    command = re.sub(r'(?:"%(?:V|1|\*)"|%(?:V|1|\*))\s*$', "", base_command).rstrip()
+    return f'{command} "{parameter}"'
 
 
 # ///////////////////////////////////////////////////////////////

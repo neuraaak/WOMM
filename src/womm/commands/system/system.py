@@ -52,90 +52,62 @@ def _system_group(ctx: typer.Context) -> None:
 # ///////////////////////////////////////////////////////////////
 
 
+PlainOption = Annotated[
+    bool,
+    typer.Option(
+        "--plain", help="Plain output without colors (automatic in pipes or CI)."
+    ),
+]
+
+
 @system_group.command("detect")
 def system_detect(
+    plain: PlainOption = False,
     verbose: Annotated[
         bool,
         typer.Option("-v", "--verbose", help="Enable verbose output (DEBUG level)"),
     ] = False,
 ) -> None:
     """Detect system information and available tools."""
-    from ezplog import LogLevel
-    from rich.progress import TaskID
-
     from ...interfaces import SystemDetectorInterface
-    from ...ui.common import ezpl, ezprinter, ezwizard
-    from ...ui.system import render_system_detection_result
+    from ...ui.common import ezconsole
+    from ...ui.system.system_report import detection_rows, print_system_rows
 
-    if verbose:
-        ezpl.set_level(LogLevel.DEBUG.label)
-
-    ezprinter.print_header("System Detection")
-
-    interface = SystemDetectorInterface()
-    with ezwizard.spinner_with_status("Detecting system information...") as (
-        progress,
-        task,
-    ):
-        task_id = TaskID(task)
-        progress.update(
-            task_id,
-            description="Detecting system information...",
-            status="Scanning system...",
-        )
-        result = interface.detect_system()
-        progress.update(task_id, status="Detection complete!")
-
-    render_system_detection_result(result)
+    _verbose(verbose)
+    result = SystemDetectorInterface().detect_system()
+    print_system_rows(detection_rows(result), console=ezconsole, plain=plain)
     sys.exit(0 if result.success else 1)
-
-
-# ///////////////////////////////////////////////////////////////
-# ENVIRONMENT MANAGEMENT COMMANDS
-# ///////////////////////////////////////////////////////////////
 
 
 @system_group.command("refresh-env")
 def system_refresh_env(
+    plain: PlainOption = False,
     verbose: Annotated[
         bool,
         typer.Option("-v", "--verbose", help="Enable verbose output (DEBUG level)"),
     ] = False,
 ) -> None:
-    """Refresh environment variables (Windows only)."""
-    from ezplog import LogLevel
-    from rich.progress import TaskID
-
+    """Reload PATH for the WOMM process on Windows; the parent shell is unchanged."""
     from ...interfaces import SystemEnvironmentInterface
-    from ...ui.common import ezpl, ezprinter, ezwizard
-    from ...ui.system import render_environment_refresh_result
+    from ...ui.common import ezconsole
+    from ...ui.system.system_report import print_system_rows, refresh_rows
 
-    if verbose:
-        ezpl.set_level(LogLevel.DEBUG.label)
-
-    ezprinter.print_header("Environment Refresh")
-
+    _verbose(verbose)
     interface = SystemEnvironmentInterface()
-    with ezwizard.spinner_with_status("Refreshing environment variables...") as (
-        progress,
-        task,
-    ):
-        task_id = TaskID(task)
-        progress.update(
-            task_id,
-            description="Refreshing environment variables...",
-            status="Reading registry/system configuration...",
-        )
-        result = interface.refresh_environment()
-        progress.update(
-            task_id,
-            status=(
-                "Environment refreshed successfully!"
-                if result.success
-                else "Environment refresh failed."
-            ),
-        )
-
-    accessible = interface.verify_environment_refresh() if result.success else False
-    render_environment_refresh_result(result, accessible)
+    result = interface.refresh_environment()
+    accessible = (
+        interface.verify_environment_refresh()
+        if result.success and result.path_refreshed
+        else False
+    )
+    print_system_rows(refresh_rows(result, accessible), console=ezconsole, plain=plain)
     sys.exit(0 if result.success else 1)
+
+
+def _verbose(enabled: bool) -> None:
+    if enabled:
+        from ezplog import LogLevel
+
+        from ...ui.common import set_log_level
+
+        set_log_level(LogLevel.DEBUG.label)

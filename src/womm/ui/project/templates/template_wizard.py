@@ -15,12 +15,10 @@ from __future__ import annotations
 # IMPORTS
 # ///////////////////////////////////////////////////////////////
 # Third-party imports
-from rich.prompt import Prompt
-
 # Local imports
 from ....shared.models.template_source import TemplateEntry
 from ....shared.results.template_results import ChangeKind, FileChange
-from ...common.prompts import confirm, prompt_choice
+from ...common.prompts import confirm, prompt_choice, prompt_path
 
 # ///////////////////////////////////////////////////////////////
 # FUNCTIONS
@@ -37,12 +35,7 @@ def ask_text(message: str, default: str | None = None) -> str:
     Returns:
         str: The stripped answer.
     """
-    while True:
-        answer = (
-            Prompt.ask(message, default=default) if default else Prompt.ask(message)
-        )
-        if answer.strip():
-            return answer.strip()
+    return prompt_path(message, default=default)
 
 
 def choose_template(entries: list[TemplateEntry], message: str) -> TemplateEntry:

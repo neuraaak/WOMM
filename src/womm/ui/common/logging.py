@@ -148,6 +148,7 @@ class WommPrinter(EzPrinter):
 
 log_folder = LoggingConfig.get_log_dir()
 log_folder.mkdir(parents=True, exist_ok=True)
+_config_token: str | None = None
 first_init = not Ezpl.is_initialized()
 ezpl = Ezpl(
     log_file=LoggingConfig.get_log_file(),
@@ -158,12 +159,27 @@ ezpl = Ezpl(
 )
 if first_init:
     ezpl.set_printer_class(WommPrinter)
-    ezpl.lock_config()
+    _config_token = ezpl.lock_config()
 
 ezprinter = cast(WommPrinter, ezpl.get_printer())
 ezlogger: EzLogger = ezpl.get_logger()
 ezconsole: Console = ezprinter.console
 ezwizard = RichWizard(ezconsole)
+
+
+def set_log_level(level: str) -> None:
+    """Apply a CLI level change, restoring WOMM's configuration lock afterward."""
+    global _config_token
+    if _config_token is None:
+        ezpl.set_level(level)
+        return
+    if not ezpl.unlock_config(_config_token):
+        raise RuntimeError("Unable to unlock WOMM logging configuration")
+    try:
+        ezpl.set_level(level)
+    finally:
+        _config_token = ezpl.lock_config()
+
 
 # ///////////////////////////////////////////////////////////////
 # PUBLIC API
@@ -171,6 +187,7 @@ ezwizard = RichWizard(ezconsole)
 
 __all__ = [
     "WommPrinter",
+    "set_log_level",
     "ezconsole",
     "ezlogger",
     "ezpl",

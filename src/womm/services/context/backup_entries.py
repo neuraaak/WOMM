@@ -8,7 +8,7 @@
 Reading and normalization of context menu entries stored in backup files.
 
 This module owns everything about *what* a backup file contains: locating the
-files, tolerating the legacy list format, de-duplicating entries by key name,
+files, tolerating the legacy list format, de-duplicating entries by scope and key name,
 and pulling a script path back out of a stored command. It never formats
 anything for display and never touches the registry.
 """
@@ -22,6 +22,8 @@ from __future__ import annotations
 import json
 import logging
 from pathlib import Path
+
+from .registry_paths import association_path
 
 # ///////////////////////////////////////////////////////////////
 # CONSTANTS
@@ -53,7 +55,7 @@ class ContextBackupEntriesReader:
 
         Entries are tagged with their source file (``_source_backup``) and the
         context type they were stored under (``_context_type``). The first
-        occurrence of a key name wins; unreadable files are skipped.
+        occurrence of a scope/key pair wins; unreadable files are skipped.
 
         Args:
             backup_dir: Directory holding the backup files
@@ -73,10 +75,11 @@ class ContextBackupEntriesReader:
 
             for context_type, entry in self._iter_entries(data):
                 key_name = entry.get("key_name")
-                if key_name and key_name not in all_entries:
+                identity = f"{context_type}|{key_name}"
+                if key_name and identity not in all_entries:
                     entry["_source_backup"] = backup_file.name
                     entry["_context_type"] = context_type
-                    all_entries[key_name] = entry
+                    all_entries[identity] = entry
 
         return list(all_entries.values())
 
@@ -95,7 +98,10 @@ class ContextBackupEntriesReader:
         return [
             entry
             for entry in all_entries
-            if entry.get("key_name") and entry.get("key_name") not in current_keys
+            if entry.get("key_name")
+            and entry.get("key_name") not in current_keys
+            and f"{entry.get('_context_type', 'background')}|{entry.get('key_name')}"
+            not in current_keys
         ]
 
     @staticmethod
@@ -132,7 +138,12 @@ class ContextBackupEntriesReader:
                 "directory": entries_dict if isinstance(entries_dict, list) else []
             }
 
-        for context_type in BACKUP_CONTEXT_TYPES:
+        for context_type in entries_dict:
+            if (
+                context_type not in BACKUP_CONTEXT_TYPES
+                and association_path(str(context_type)) is None
+            ):
+                continue
             entries = entries_dict.get(context_type, [])
             if not isinstance(entries, list):
                 continue

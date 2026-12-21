@@ -9,7 +9,7 @@ SystemEnvironmentService - Service for environment refresh and management.
 
 Provides cross-platform environment refresh capabilities, including:
 - Windows registry-based refresh
-- Unix shell configuration reload
+- Explicit no-op guidance on Unix (a child cannot refresh its parent shell)
 - Environment verification
 - Environment information retrieval
 """
@@ -41,7 +41,6 @@ from ...utils.common import get_bin_module_path
 from ...utils.system import (
     combine_paths,
     get_environment_info,
-    get_shell_config_files,
     read_windows_registry_path,
 )
 from ..common.command_runner_service import CommandRunnerService
@@ -339,7 +338,7 @@ class SystemEnvironmentService:
 
     def _refresh_unix_environment(self, start_time: float) -> EnvironmentRefreshResult:
         """
-        Refresh Unix environment variables.
+        Report that Unix shell environments must be refreshed by their shell.
 
         Args:
             start_time: Start time of the refresh operation
@@ -350,79 +349,18 @@ class SystemEnvironmentService:
         Raises:
             EnvironmentRefreshError: If shell configuration reload fails
         """
-        try:
-            # On Unix systems, environment refresh is typically handled by the shell
-            # We can try to reload shell configuration files
-            shell_configs = get_shell_config_files()
-
-            if not shell_configs:
-                logger.info(
-                    "No shell configuration files found, environment refresh skipped"
-                )
-                return EnvironmentRefreshResult(
-                    success=True,
-                    message="No shell configuration files found, environment refresh skipped",
-                    platform=self.platform,
-                    refresh_method="none",
-                    path_refreshed=False,
-                    environment_info=get_environment_info(),
-                    refresh_time=time.time() - start_time,
-                )
-
-            # Try to reload shell configuration using bash
-            import shutil
-
-            bash_path = shutil.which("bash")
-            if not bash_path:
-                logger.info("bash not available, environment refresh skipped")
-                return EnvironmentRefreshResult(
-                    success=True,
-                    message="bash not available, environment refresh skipped",
-                    platform=self.platform,
-                    refresh_method="none",
-                    path_refreshed=False,
-                    environment_info=get_environment_info(),
-                    refresh_time=time.time() - start_time,
-                )
-
-            # Try to source each config file
-            for config_file in shell_configs:
-                try:
-                    result = _command_runner.run_silent(
-                        [bash_path, "-c", f"source {config_file}"]
-                    )
-                    if result.returncode == 0:
-                        logger.info(f"Reloaded shell configuration: {config_file}")
-                        return EnvironmentRefreshResult(
-                            success=True,
-                            message=f"Reloaded shell configuration: {config_file}",
-                            platform=self.platform,
-                            refresh_method="shell_config",
-                            path_refreshed=True,
-                            environment_info=get_environment_info(),
-                            refresh_time=time.time() - start_time,
-                        )
-                except Exception as e:
-                    logger.debug(f"Could not reload {config_file}: {e}")
-                    continue
-
-            logger.info("Unix environment refresh completed (no configs reloaded)")
-            return EnvironmentRefreshResult(
-                success=True,
-                message="Unix environment refresh completed",
-                platform=self.platform,
-                refresh_method="shell_config",
-                path_refreshed=False,
-                environment_info=get_environment_info(),
-                refresh_time=time.time() - start_time,
-            )
-
-        except Exception as e:
-            raise SystemServiceError(
-                operation="refresh_unix_environment",
-                reason=f"Unix environment refresh failed: {e}",
-                details=f"Exception type: {type(e).__name__}",
-            ) from e
+        # Sourcing a profile in a child cannot change this process or its
+        # parent shell. Report a no-op instead of executing shell profiles and
+        # claiming that WOMM's environment was refreshed.
+        return EnvironmentRefreshResult(
+            success=True,
+            message="No environment change on Unix; reload configuration in your shell or open a new terminal",
+            platform=self.platform,
+            refresh_method="none",
+            path_refreshed=False,
+            environment_info=get_environment_info(),
+            refresh_time=time.time() - start_time,
+        )
 
     def _verify_unix_environment(
         self, command: str, start_time: float

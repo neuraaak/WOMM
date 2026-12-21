@@ -71,22 +71,28 @@ def _path_backup_group() -> None:
 
 @path_group.command("list")
 def path_list(
+    ctx: typer.Context,
+    plain: Annotated[
+        bool, typer.Option("--plain", help="Plain output without colours")
+    ] = False,
     verbose: Annotated[
         bool,
         typer.Option("-v", "--verbose", help="Enable verbose output (DEBUG level)"),
     ] = False,
 ) -> None:
     """List the entries of your current PATH."""
+    from ...ui.common.machine_display import set_plain
+
+    set_plain(plain, ctx)
     from ezplog import LogLevel
 
     from ...interfaces import SystemPathInterface
-    from ...ui.common import ezpl, ezprinter
-    from ...ui.system import render_path_entries_result
+    from ...ui.common import set_log_level
+    from ...ui.common.machine_display import render_path_entries_result
 
     if verbose:
-        ezpl.set_level(LogLevel.DEBUG.label)
+        set_log_level(LogLevel.DEBUG.label)
 
-    ezprinter.print_header("Current PATH")
     result = SystemPathInterface().list_path_entries()
     render_path_entries_result(result)
     if not result.success:
@@ -100,7 +106,11 @@ def path_list(
 
 @path_group.command("add", no_args_is_help=True)
 def path_add(
+    ctx: typer.Context,
     directory: Annotated[Path, typer.Argument(metavar="DIRECTORY")],
+    plain: Annotated[
+        bool, typer.Option("--plain", help="Plain output without colours")
+    ] = False,
     verbose: Annotated[
         bool,
         typer.Option("-v", "--verbose", help="Enable verbose output (DEBUG level)"),
@@ -111,16 +121,18 @@ def path_add(
     DIRECTORY must exist and hold at least one executable. The current PATH
     is backed up before the change, so 'backup restore' undoes it.
     """
+    from ...ui.common.machine_display import set_plain
+
+    set_plain(plain, ctx)
     from ezplog import LogLevel
 
     from ...interfaces import SystemPathInterface
-    from ...ui.common import ezpl, ezprinter
-    from ...ui.system import render_path_operation_result
+    from ...ui.common import set_log_level
+    from ...ui.common.machine_display import render_path_operation_result
 
     if verbose:
-        ezpl.set_level(LogLevel.DEBUG.label)
+        set_log_level(LogLevel.DEBUG.label)
 
-    ezprinter.print_header("PATH Entry Addition")
     result = SystemPathInterface().add_to_path(directory)
     render_path_operation_result(result, context="add")
     if not result.success:
@@ -129,7 +141,11 @@ def path_add(
 
 @path_group.command("remove", no_args_is_help=True)
 def path_remove(
+    ctx: typer.Context,
     directory: Annotated[Path, typer.Argument(metavar="DIRECTORY")],
+    plain: Annotated[
+        bool, typer.Option("--plain", help="Plain output without colours")
+    ] = False,
     verbose: Annotated[
         bool,
         typer.Option("-v", "--verbose", help="Enable verbose output (DEBUG level)"),
@@ -141,16 +157,18 @@ def path_remove(
     tool is the usual reason to run this. The current PATH is backed up
     before the change.
     """
+    from ...ui.common.machine_display import set_plain
+
+    set_plain(plain, ctx)
     from ezplog import LogLevel
 
     from ...interfaces import SystemPathInterface
-    from ...ui.common import ezpl, ezprinter
-    from ...ui.system import render_path_operation_result
+    from ...ui.common import set_log_level
+    from ...ui.common.machine_display import render_path_operation_result
 
     if verbose:
-        ezpl.set_level(LogLevel.DEBUG.label)
+        set_log_level(LogLevel.DEBUG.label)
 
-    ezprinter.print_header("PATH Entry Removal")
     result = SystemPathInterface().remove_from_path(directory)
     render_path_operation_result(result, context="remove")
     if not result.success:
@@ -164,22 +182,28 @@ def path_remove(
 
 @path_backup_group.command("create")
 def path_backup_create(
+    ctx: typer.Context,
+    plain: Annotated[
+        bool, typer.Option("--plain", help="Plain output without colours")
+    ] = False,
     verbose: Annotated[
         bool,
         typer.Option("-v", "--verbose", help="Enable verbose output (DEBUG level)"),
     ] = False,
 ) -> None:
     """Create a backup of your current PATH."""
+    from ...ui.common.machine_display import set_plain
+
+    set_plain(plain, ctx)
     from ezplog import LogLevel
 
     from ...interfaces import SystemPathInterface
-    from ...ui.common import ezpl, ezprinter
-    from ...ui.system import render_path_backup_result
+    from ...ui.common import set_log_level
+    from ...ui.common.machine_display import render_path_backup_result
 
     if verbose:
-        ezpl.set_level(LogLevel.DEBUG.label)
+        set_log_level(LogLevel.DEBUG.label)
 
-    ezprinter.print_header("PATH Backup Creation")
     result = SystemPathInterface().create_backup()
     render_path_backup_result(result)
     if not result.success:
@@ -188,22 +212,30 @@ def path_backup_create(
 
 @path_backup_group.command("list")
 def path_backup_list(
+    ctx: typer.Context,
+    plain: Annotated[
+        bool, typer.Option("--plain", help="Plain output without colours")
+    ] = False,
     verbose: Annotated[
         bool,
         typer.Option("-v", "--verbose", help="Enable verbose output (DEBUG level)"),
     ] = False,
 ) -> None:
     """List available PATH backups."""
+    from ...ui.common.machine_display import set_plain
+
+    set_plain(plain, ctx)
     from ezplog import LogLevel
 
     from ...interfaces import SystemPathInterface
-    from ...ui.common import ezpl, ezprinter
-    from ...ui.system import render_path_backup_list_result
+    from ...ui.common import set_log_level
+    from ...ui.common.machine_display import (
+        render_path_backup_list_result,
+    )
 
     if verbose:
-        ezpl.set_level(LogLevel.DEBUG.label)
+        set_log_level(LogLevel.DEBUG.label)
 
-    ezprinter.print_header("PATH Backup List")
     result = SystemPathInterface().list_backups()
     render_path_backup_list_result(result)
     if not result.success:
@@ -212,23 +244,31 @@ def path_backup_list(
 
 @path_backup_group.command("show", no_args_is_help=True)
 def path_backup_show(
+    ctx: typer.Context,
     name: Annotated[str, typer.Argument(metavar="NAME")],
+    plain: Annotated[
+        bool, typer.Option("--plain", help="Plain output without colours")
+    ] = False,
     verbose: Annotated[
         bool,
         typer.Option("-v", "--verbose", help="Enable verbose output (DEBUG level)"),
     ] = False,
 ) -> None:
     """Show the content of a PATH backup (file name, not a path)."""
+    from ...ui.common.machine_display import set_plain
+
+    set_plain(plain, ctx)
     from ezplog import LogLevel
 
     from ...interfaces import SystemPathInterface
-    from ...ui.common import ezpl, ezprinter
-    from ...ui.system import render_path_backup_content_result
+    from ...ui.common import set_log_level
+    from ...ui.common.machine_display import (
+        render_path_backup_content_result,
+    )
 
     if verbose:
-        ezpl.set_level(LogLevel.DEBUG.label)
+        set_log_level(LogLevel.DEBUG.label)
 
-    ezprinter.print_header("PATH Backup Content")
     result = SystemPathInterface().read_backup(name)
     render_path_backup_content_result(result)
     if not result.success:
@@ -237,7 +277,11 @@ def path_backup_show(
 
 @path_backup_group.command("restore")
 def path_backup_restore(
+    ctx: typer.Context,
     name: Annotated[str | None, typer.Argument(metavar="NAME")] = None,
+    plain: Annotated[
+        bool, typer.Option("--plain", help="Plain output without colours")
+    ] = False,
     verbose: Annotated[
         bool,
         typer.Option("-v", "--verbose", help="Enable verbose output (DEBUG level)"),
@@ -248,15 +292,17 @@ def path_backup_restore(
     NAME is a bare backup file name, as listed by 'backup list'. Without
     NAME, a backup is chosen interactively.
     """
+    from ...ui.common.machine_display import set_plain
+
+    set_plain(plain, ctx)
     from ezplog import LogLevel
 
     from ...interfaces import SystemPathInterface
-    from ...ui.common import ezpl, ezprinter
+    from ...ui.common import set_log_level
 
     if verbose:
-        ezpl.set_level(LogLevel.DEBUG.label)
+        set_log_level(LogLevel.DEBUG.label)
 
-    ezprinter.print_header("PATH Restoration")
     manager = SystemPathInterface()
     if name:
         _restore_named_backup(manager, name)
@@ -285,8 +331,8 @@ def _restore_named_backup(manager: SystemPathInterface, name: str) -> None:
     the readability check runs first so an unusable name stops before the
     confirmation prompt.
     """
-    from ...ui.common import ezprinter
-    from ...ui.system import (
+    from ...ui.common.machine_display import (
+        print_notice,
         render_path_backup_content_result,
         render_path_operation_result,
     )
@@ -294,13 +340,13 @@ def _restore_named_backup(manager: SystemPathInterface, name: str) -> None:
     content = manager.read_backup(name)
     if not content.success:
         render_path_backup_content_result(content)
-        ezprinter.info("Run 'womm path backup list' to see available names")
+        print_notice("Run 'womm path backup list' to see available names")
         sys.exit(1)
 
-    ezprinter.info(f"Backup: {name} ({len(content.entries or [])} PATH entries)")
+    print_notice(f"Backup: {name} ({len(content.entries or [])} PATH entries)")
 
     if not _confirm_restore():
-        ezprinter.system(_CANCELLED)
+        print_notice(_CANCELLED)
         return
 
     restore_result = manager.restore_backup(name)
@@ -312,7 +358,8 @@ def _restore_named_backup(manager: SystemPathInterface, name: str) -> None:
 def _run_path_restore(manager: SystemPathInterface) -> None:
     """Interactively select a PATH backup and restore it."""
     from ...ui.common import InteractiveMenu, ezprinter, format_backup_item
-    from ...ui.system import (
+    from ...ui.common.machine_display import (
+        print_notice,
         render_path_backup_list_result,
         render_path_operation_result,
     )
@@ -324,7 +371,7 @@ def _run_path_restore(manager: SystemPathInterface) -> None:
 
     backups = list_result.backups or []
     if not backups:
-        ezprinter.system("No PATH backups found")
+        print_notice("No PATH backups found")
         return
 
     table = ezprinter.create_table(
@@ -361,11 +408,11 @@ def _run_path_restore(manager: SystemPathInterface) -> None:
     menu = InteractiveMenu(title="Select Backup to Restore", border_style="cyan")
     selected = menu.select_from_list(menu_items, display_func=format_backup_item)
     if selected is None:
-        ezprinter.system(_CANCELLED)
+        print_notice(_CANCELLED)
         return
 
     if not _confirm_restore():
-        ezprinter.system(_CANCELLED)
+        print_notice(_CANCELLED)
         return
 
     restore_result = manager.restore_backup(selected["name"])

@@ -40,28 +40,33 @@ if TYPE_CHECKING:
 
 @context_backup_group.command("create")
 def context_backup_create(
+    ctx: typer.Context,
     output: Annotated[
         str | None,
         typer.Option(
             "-o", "--output", help="Custom backup file path (default: auto-generated)"
         ),
     ] = None,
+    plain: Annotated[
+        bool, typer.Option("--plain", help="Plain output without colours")
+    ] = False,
     verbose: Annotated[
         bool,
         typer.Option("-v", "--verbose", help="Enable verbose output (DEBUG level)"),
     ] = False,
 ) -> None:
     """Create backup of current context menu entries."""
+    from ....ui.common.machine_display import set_plain
+
+    set_plain(plain, ctx)
     from ezplog import LogLevel
 
     from ....interfaces import ContextMenuInterface
-    from ....ui.common import ezpl, ezprinter, ezwizard
-    from ....ui.context.display import render_context_backup_result
+    from ....ui.common import set_log_level
+    from ....ui.common.machine_display import print_notice, render_context_backup_result
 
     if verbose:
-        ezpl.set_level(LogLevel.DEBUG.label)
-
-    ezprinter.print_header("Context Menu Backup")
+        set_log_level(LogLevel.DEBUG.label)
 
     manager = ContextMenuInterface()
 
@@ -74,14 +79,9 @@ def context_backup_create(
         backup_dir = manager.get_backup_directory()
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         target_backup = str(backup_dir / f"context_menu_backup_{timestamp}.json")
-    ezprinter.info(f"Backup location: {target_backup}")
+    print_notice(f"Backup location: {target_backup}")
 
-    with ezwizard.spinner_with_status("Creating context menu backup...") as (
-        progress,
-        task,
-    ):
-        progress.update(task, status="Reading registry entries...")
-        result = manager.backup_entries(target_backup)
+    result = manager.backup_entries(target_backup)
 
     render_context_backup_result(result)
     sys.exit(0 if result.success else 1)
@@ -94,22 +94,29 @@ def context_backup_create(
 
 @context_backup_group.command("list")
 def context_backup_list(
+    ctx: typer.Context,
+    plain: Annotated[
+        bool, typer.Option("--plain", help="Plain output without colours")
+    ] = False,
     verbose: Annotated[
         bool,
         typer.Option("-v", "--verbose", help="Enable verbose output (DEBUG level)"),
     ] = False,
 ) -> None:
     """List available context menu backup files."""
+    from ....ui.common.machine_display import set_plain
+
+    set_plain(plain, ctx)
     from ezplog import LogLevel
 
     from ....interfaces import ContextMenuInterface
-    from ....ui.common import ezpl, ezprinter
-    from ....ui.context.display import render_context_backup_list_result
+    from ....ui.common import set_log_level
+    from ....ui.common.machine_display import (
+        render_context_backup_list_result,
+    )
 
     if verbose:
-        ezpl.set_level(LogLevel.DEBUG.label)
-
-    ezprinter.print_header("Context Menu Backups")
+        set_log_level(LogLevel.DEBUG.label)
 
     manager = ContextMenuInterface()
 
@@ -124,7 +131,11 @@ def context_backup_list(
 
 @context_backup_group.command("show", no_args_is_help=True)
 def context_backup_show(
+    ctx: typer.Context,
     name: Annotated[str, typer.Argument(metavar="NAME")],
+    plain: Annotated[
+        bool, typer.Option("--plain", help="Plain output without colours")
+    ] = False,
     verbose: Annotated[
         bool,
         typer.Option("-v", "--verbose", help="Enable verbose output (DEBUG level)"),
@@ -134,16 +145,19 @@ def context_backup_show(
 
     NAME is a bare backup file name, as listed by 'backup list'.
     """
+    from ....ui.common.machine_display import set_plain
+
+    set_plain(plain, ctx)
     from ezplog import LogLevel
 
     from ....interfaces import ContextMenuInterface
-    from ....ui.common import ezpl, ezprinter
-    from ....ui.context.display import render_context_backup_content_result
+    from ....ui.common import set_log_level
+    from ....ui.common.machine_display import (
+        render_context_backup_content_result,
+    )
 
     if verbose:
-        ezpl.set_level(LogLevel.DEBUG.label)
-
-    ezprinter.print_header("Context Menu Backup Content")
+        set_log_level(LogLevel.DEBUG.label)
 
     manager = ContextMenuInterface()
 
@@ -198,7 +212,11 @@ def _describe_resolved_backup(
 
 @context_backup_group.command("restore")
 def context_backup_restore(
+    ctx: typer.Context,
     name: Annotated[str | None, typer.Argument(metavar="NAME")] = None,
+    plain: Annotated[
+        bool, typer.Option("--plain", help="Plain output without colours")
+    ] = False,
     verbose: Annotated[
         bool,
         typer.Option("-v", "--verbose", help="Enable verbose output (DEBUG level)"),
@@ -209,17 +227,21 @@ def context_backup_restore(
     NAME is a bare backup file name, as listed by 'backup list'. Without
     NAME, a backup is chosen interactively.
     """
+    from ....ui.common.machine_display import set_plain
+
+    set_plain(plain, ctx)
     from ezplog import LogLevel
 
     from ....interfaces import ContextMenuInterface
-    from ....ui.common import ezpl, ezprinter, ezwizard
+    from ....ui.common import set_log_level
+    from ....ui.common.machine_display import (
+        print_notice,
+        render_context_restore_result,
+    )
     from ....ui.context import ContextMenuUI
-    from ....ui.context.display import render_context_restore_result
 
     if verbose:
-        ezpl.set_level(LogLevel.DEBUG.label)
-
-    ezprinter.print_header("Context Menu Restore")
+        set_log_level(LogLevel.DEBUG.label)
 
     manager = ContextMenuInterface()
 
@@ -229,14 +251,14 @@ def context_backup_restore(
     if name:
         content = manager.read_backup(name)
         if not content.success:
-            ezprinter.error(str(content.error))
-            ezprinter.info("Run 'womm context backup list' to see available names")
+            print_notice(str(content.error))
+            print_notice("Run 'womm context backup list' to see available names")
             sys.exit(1)
 
         resolved = manager.resolve_backup_path(name)
         if resolved is None:
-            ezprinter.error(f"No readable backup named {name!r}")
-            ezprinter.info("Run 'womm context backup list' to see available names")
+            print_notice(f"No readable backup named {name!r}")
+            print_notice("Run 'womm context backup list' to see available names")
             sys.exit(1)
 
         selected = _describe_resolved_backup(resolved, content)
@@ -244,25 +266,20 @@ def context_backup_restore(
     else:
         listing = manager.list_backups()
         if not listing.success:
-            ezprinter.error(f"Could not list backups: {listing.error}")
+            print_notice(f"Could not list backups: {listing.error}")
             sys.exit(1)
 
         selected = ContextMenuUI.show_backup_selection_menu(listing.backups or [])
         if selected is None:
-            ezprinter.info("Restore cancelled")
+            print_notice("Restore cancelled")
             return
         target = selected.filepath
 
     if not ContextMenuUI.confirm_restore_operation(selected):
-        ezprinter.info("Restore cancelled")
+        print_notice("Restore cancelled")
         return
 
-    with ezwizard.spinner_with_status("Restoring context menu from backup...") as (
-        progress,
-        task,
-    ):
-        progress.update(task, status="Restoring from backup...")
-        result = manager.restore_entries(target)
+    result = manager.restore_entries(target)
 
     render_context_restore_result(result)
     sys.exit(0 if result.success else 1)
@@ -275,24 +292,32 @@ def context_backup_restore(
 
 @context_backup_group.command("cherry-pick")
 def context_cherry_pick(
+    ctx: typer.Context,
+    plain: Annotated[
+        bool, typer.Option("--plain", help="Plain output without colours")
+    ] = False,
     verbose: Annotated[
         bool,
         typer.Option("-v", "--verbose", help="Enable verbose output (DEBUG level)"),
     ] = False,
 ) -> None:
     """Cherry-pick specific context menu entries from backups."""
+    from ....ui.common.machine_display import set_plain
+
+    set_plain(plain, ctx)
     from ezplog import LogLevel
 
     from ....interfaces import ContextMenuInterface
     from ....shared.results.context_results import ContextCherryPickResult
-    from ....ui.common import ezpl, ezprinter, ezwizard
+    from ....ui.common import set_log_level
+    from ....ui.common.machine_display import (
+        print_notice,
+        render_context_cherry_pick_result,
+    )
     from ....ui.context import ContextMenuUI
-    from ....ui.context.display import render_context_cherry_pick_result
 
     if verbose:
-        ezpl.set_level(LogLevel.DEBUG.label)
-
-    ezprinter.print_header("Context Menu Cherry-Pick")
+        set_log_level(LogLevel.DEBUG.label)
 
     manager = ContextMenuInterface()
 
@@ -301,39 +326,31 @@ def context_cherry_pick(
 
     backup_dir = manager.get_backup_directory()
     if not backup_dir.exists():
-        ezprinter.error("No backup directory found")
-        ezprinter.info("Create a backup first using 'womm context backup create'")
+        print_notice("No backup directory found")
+        print_notice("Create a backup first using 'womm context backup create'")
         sys.exit(1)
 
-    with ezwizard.spinner_with_status("Scanning backup files...") as (
-        progress,
-        task,
-    ):
-        progress.update(task, status="Collecting context menu entries...")
-        all_entries = manager.collect_entries_from_backups()
+    all_entries = manager.collect_entries_from_backups()
 
     if not all_entries:
-        ezprinter.error("No context menu entries found in backups")
+        print_notice("No context menu entries found in backups")
         sys.exit(1)
 
     current_keys = manager.get_current_entry_keys()
     available_entries = manager.filter_available_entries(all_entries, current_keys)
 
     if not available_entries:
-        ezprinter.info("All context menu entries from backups are already installed")
+        print_notice("All context menu entries from backups are already installed")
         result = ContextCherryPickResult(success=True, message="already_installed")
         render_context_cherry_pick_result(result)
         return
 
     selected_entries = ContextMenuUI.show_cherry_pick_menu(available_entries)
     if not selected_entries:
-        ezprinter.info("Cherry-pick cancelled")
+        print_notice("Cherry-pick cancelled")
         return
 
-    with ezwizard.spinner_with_status(
-        f"Applying {len(selected_entries)} selected entries..."
-    ) as (progress, task):
-        results = manager.apply_cherry_picked_entries(selected_entries)
+    results = manager.apply_cherry_picked_entries(selected_entries)
 
     success_count = sum(1 for success in results.values() if success)
     result = ContextCherryPickResult(

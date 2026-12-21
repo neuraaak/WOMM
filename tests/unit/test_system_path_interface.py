@@ -18,6 +18,7 @@ from __future__ import annotations
 # ///////////////////////////////////////////////////////////////
 # Standard library imports
 import json
+from pathlib import Path
 from unittest.mock import MagicMock
 
 # Third-party imports
@@ -208,3 +209,32 @@ def test_list_path_entries_converts_a_service_exception(interface):
 
     assert result.success is False
     assert "boom" in (result.error or "")
+
+
+def test_backup_collision_never_overwrites_a_previous_snapshot(tmp_path, monkeypatch):
+    from datetime import datetime
+    from unittest.mock import MagicMock
+
+    fixed = datetime(2026, 12, 20, 12, 0, 0, 123456)
+    clock = MagicMock()
+    clock.now.return_value = fixed
+    monkeypatch.setattr("womm.interfaces.system.path_interface.datetime", clock)
+    manager = SystemPathInterface()
+    manager.backup_dir = tmp_path
+    manager.latest_backup = tmp_path / ".path.json"
+    monkeypatch.setattr(
+        manager._path_service,
+        "get_current_system_path",
+        lambda: PathOperationResult(True, path_entries=["original"]),
+    )
+    first = manager.create_backup()
+    assert first.success
+    contents = Path(first.backup_file).read_bytes()
+    monkeypatch.setattr(
+        manager._path_service,
+        "get_current_system_path",
+        lambda: PathOperationResult(True, path_entries=["changed"]),
+    )
+    second = manager.create_backup()
+    assert not second.success
+    assert Path(first.backup_file).read_bytes() == contents

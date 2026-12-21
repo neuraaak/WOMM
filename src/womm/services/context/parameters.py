@@ -176,29 +176,30 @@ class ContextParameters:
                 details=f"File type: {file_type}",
             ) from e
 
+    def get_registry_targets(self) -> list[tuple[str, ContextType]]:
+        """Physical registry roots and their command modes, with no duplicates."""
+        targets = {}
+        for context_type in sorted(self.context_types, key=lambda item: item.value):
+            if (
+                context_type is ContextType.FILE
+                and ContextType.FILES in self.context_types
+            ):
+                continue
+            if (
+                context_type in (ContextType.FILE, ContextType.FILES)
+                and self.get_file_extensions()
+            ):
+                for extension in sorted(self.get_file_extensions()):
+                    targets[
+                        f"Software\\Classes\\SystemFileAssociations\\{extension}\\shell"
+                    ] = context_type
+            else:
+                targets[self.REGISTRY_PATHS[context_type]] = context_type
+        return list(targets.items())
+
     def get_registry_paths(self) -> list[str]:
-        """
-        Get registry paths for all configured context types.
-
-        Returns:
-            List of registry paths
-
-        Raises:
-            ContextServiceError: For unexpected errors
-        """
-        try:
-            return [
-                self.REGISTRY_PATHS[context_type]
-                for context_type in self.context_types
-                if context_type in self.REGISTRY_PATHS
-            ]
-
-        except Exception as e:
-            raise ContextServiceError(
-                "registry_paths",
-                f"Unexpected error getting registry paths: {e}",
-                details=f"Context types: {[ct.value for ct in self.context_types]}",
-            ) from e
+        """The registry roots used for this registration."""
+        return [path for path, _ in self.get_registry_targets()]
 
     def get_command_parameter(self, context_type: ContextType) -> str:
         """
@@ -342,11 +343,24 @@ class ContextParameters:
                 if invalid_types:
                     warnings.append(f"Unknown file types: {', '.join(invalid_types)}")
 
+            if (
+                self.file_types or self.custom_extensions
+            ) and not self.context_types.intersection(
+                {ContextType.FILE, ContextType.FILES}
+            ):
+                errors.append("File filters require the file or files context")
+
             # Check custom extensions
             errors.extend(
                 f"Custom extension must start with '.': {ext}"
                 for ext in self.custom_extensions
                 if not ext.startswith(".")
+                or not ext[1:]
+                or any(
+                    char
+                    not in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._+-"
+                    for char in ext[1:]
+                )
             )
 
             return {
@@ -460,8 +474,11 @@ class ContextParameters:
 
             # If no specific context types specified, use defaults
             if not any([root, file, files, background]):
-                params.add_context_type(ContextType.DIRECTORY)
-                params.add_context_type(ContextType.BACKGROUND)
+                if file_types or extensions:
+                    params.add_context_type(ContextType.FILE)
+                else:
+                    params.add_context_type(ContextType.DIRECTORY)
+                    params.add_context_type(ContextType.BACKGROUND)
 
             # Add file types
             if file_types:

@@ -13,6 +13,34 @@ and restore a previous state from a backup.
 - WOMM installed on Windows — see [Get started](../get-started.md).
 - The script or executable you want to launch from the menu.
 
+## Terminal interface
+
+Run `womm`, then open **Context menu** (key `8`). The inventory is a tree
+of directory, background, file, drive and file-association entries. The
+registration form accepts a script, label and icon, with checkboxes for
+directory, background, single file, multiple files and drives. Single-file
+and multiple-file modes are mutually exclusive. Uncheck the default directory
+and background scopes when you only want a file or drive entry.
+
+With a file mode selected, optionally choose categories (image, text, archive,
+document, media, code) and comma-separated custom extensions. These filters
+restrict the file entries to their combined extensions; other selected scopes
+remain active. The preview shows each physical scope and its command before
+confirmation. In CLI commands, file filters without a scope flag imply the
+single-file scope.
+
+The action selector also offers unregister, quick setup, backup creation,
+listing, inspection, restore and cherry-pick. For cherry-pick, select the
+available backup entries before previewing. Entries are identified by their
+scope and key; cherry-pick preserves the original scope and stored command. Before a registry write, WOMM
+shows the requested result, asks for confirmation, and creates a safety
+backup. A failed backup prevents the registry write. Escape cancels.
+Changes to the inventory or selected backup invalidate an open preview.
+
+On other operating systems the view shows a Windows-only notice and disables
+its actions. Direct commands use compact shell output; every subcommand
+accepts `--plain`, and pipes or CI use plain text automatically.
+
 ## 📝 Steps
 
 ### Register the usual WOMM entries
@@ -39,7 +67,11 @@ Choose where the entry appears with the scope options:
 | `--extension`  | Only for given extensions, such as `.py`, `.js`     |
 
 `--icon` takes a path or `auto` (the default) to pick the icon from the target.
-`-I, --interactive` walks you through the same choices. The wizard accepts
+`-I, --interactive` opens a native Textual form with the target, label, icon
+and scope choices. Script and icon paths offer completion. Confirm the form
+to use its options; Escape or Ctrl+C cancels the pending registration.
+Interactive mode requires a terminal; scripts should use explicit flags.
+The wizard accepts
 existing script files ending in `.py`, `.ps1`, `.bat`, `.cmd`, `.exe` or `.msi`,
 and icon files ending in `.ico`, `.exe`, `.dll`, `.png`, `.jpg`, `.jpeg` or `.bmp`.
 Extensions are case-insensitive; directories and unsupported files are refused.

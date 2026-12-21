@@ -3,6 +3,73 @@
 What changed for you, newest version first. The full technical history, commit
 by commit, is in the [changelog](changelog.md).
 
+## 6.0.0 — Unreleased
+
+Prepared in [PR #64](https://github.com/neuraaak/WOMM/pull/64).
+Native Windows Terminal validation and final release approval are pending.
+
+### Breaking changes and migration
+
+- Running `womm` without a command now opens the Textual terminal interface.
+  Use explicit subcommands in scripts and `womm --help` to list them.
+- WOMM's interactive setup/context wizards, template prompts and backup
+  selections now use native Textual forms. InquirerPy and pfzy are removed
+  (#26). Direct CLI Copier creation and template initialization keep Copier's
+  own questionnaire.
+- Explicit commands use compact inline results and progress. Use `--plain`
+  where supported for text output; pipes, dumb terminals and CI select it
+  automatically. Scripts should not depend on the previous decorative layout.
+
+### Added
+
+- A keyboard-driven TUI with project creation/setup, Templates, Doctor,
+  dependencies, PATH, Windows context menu and System info views; use keys
+  `1`–`9`, the command palette or `/doctor`-style TUI shortcuts to navigate.
+- Real Copier creation and setup with confirmed destinations/options, shared
+  step progress and command journals. Failed setup retains the created project.
+- Template catalog/details/history, add/remove/rollback, update previews with
+  unified diffs and per-file choices, and skeleton/extraction initialization.
+- PATH and context-menu workflows with confirmed writes and safety backups,
+  including file modes, drives, categories and custom extensions.
+- System detection and confirmed Windows process PATH refresh. The calling
+  terminal is unchanged; Unix refresh is an explicit no-op.
+- Terminal layouts down to 60 × 18, with scrollable forms and fixed dialog
+  actions. Smaller windows show a resize hint while retaining answers,
+  running tasks and journals.
+
+### Changed
+
+- TUI and CLI share progress and command-output capture. Press `l` to toggle
+  the journal during supported live operations. Plain output, pipes, CI and
+  Copier questionnaires do not read this hotkey.
+- TUI confirmations freeze pending inputs and reject stale machine/template
+  previews before applying changes.
+- Browser mode is deferred beyond 6.0.0; exploration is tracked in
+  [#65](https://github.com/neuraaak/WOMM/issues/65).
+
+- The documentation site now builds with Zensical. Versioned GitHub Pages
+  deployment uses the Zensical-compatible Mike fork; existing published
+  releases and `latest` remain available; the between-release snapshot is
+  now named `unreleased` (replacing `dev`) (#24).
+- Release publishing runs in its own dispatched workflow, verifies the
+  selected tag and commit, and enables PyPI attestations. Release docs wait
+  for upload success; preview mode builds without publishing.
+
+### Fixed
+
+- Large template-update diffs use a scrollable viewer that renders visible
+  rows instead of laying out the entire diff. Preview fingerprints prune Git,
+  dependency and cache directories before traversal; the TUI shows activity
+  while preparing the preview and retains stale-preview checks.
+- Compact TUI dropdowns use an opaque panel and visible border so options
+  remain distinct from tables and trees behind them.
+- `womm docs` opens the documentation for the installed version instead of
+  the site root; when no browser is available, it prints that versioned URL.
+- Command-level `-v` enables DEBUG without the "Ezpl configuration is locked"
+  warning and restores the configuration lock after failed changes.
+- Context-menu inventories, backups, restore and cherry-pick preserve
+  file-association scopes, key identities and commands.
+
 ## 5.11.0 — 2026-12-20
 
 ### Added
