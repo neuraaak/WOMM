@@ -47,6 +47,9 @@
 - [x] **Release workflows:** align with ezplog: separately dispatched OIDC
   publication, tag/commit checks, attestations and docs after upload; isolate
   Mike in the deploy group and replace the dev snapshot with unreleased.
+- [x] **Large template-update previews:** render only visible diff rows,
+  prune excluded trees before fingerprint traversal, and show preview activity.
+  Keep full diff content, decisions and stale-preview checks.
 - [x] **Selection popup contrast:** compact dropdowns retain an opaque panel,
   accent border and spacing; keyboard selection works down to 60 × 18.
 - [x] **TUI slash navigation:** `/` opens view shortcuts in the palette;

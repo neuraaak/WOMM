@@ -246,3 +246,8 @@ If `add` refuses the source, it is missing a `copier.yml` — see
 - [Create a project](create-a-project.md) — render any catalog entry.
 - [The template catalog](../concepts/template-catalog.md) — where the catalog
   lives and what official means.
+
+In the TUI, update previews show activity while preparing. The summary and
+optional file choices stay above a separate diff viewer. Tab into the diff
+and use arrows, Page Up/Down or Home/End; long lines scroll horizontally.
+The complete diff remains available, and Cancel/Confirm stay visible.

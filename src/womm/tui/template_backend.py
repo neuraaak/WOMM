@@ -42,19 +42,29 @@ def _tree(path: Path) -> str:
     digest = hashlib.sha256()
     if not path.exists():
         return "absent"
-    for item in sorted(path.rglob("*")):
+    excluded = {".git", ".venv", "node_modules", "__pycache__"}
+    entries: list[Path] = []
+
+    def failed(error: OSError) -> None:
+        raise error
+
+    # Prune before descending: filtering rglob results still walks every
+    # dependency/cache file, which can be very expensive on Windows.
+    for directory, directories, files in path.walk(on_error=failed):
+        directories[:] = [name for name in directories if name not in excluded]
+        entries.extend(
+            directory / name for name in (*directories, *files) if name not in excluded
+        )
+    for item in sorted(entries):
         relative = item.relative_to(path)
-        if any(
-            part in {".git", ".venv", "node_modules", "__pycache__"}
-            for part in relative.parts
-        ):
-            continue
         digest.update(str(relative).encode())
         digest.update(str(item.lstat().st_mode).encode())
         if item.is_symlink():
             digest.update(str(item.readlink()).encode())
         elif item.is_file():
-            digest.update(item.read_bytes())
+            with item.open("rb") as source:
+                while chunk := source.read(1024 * 1024):
+                    digest.update(chunk)
     return digest.hexdigest()
 
 

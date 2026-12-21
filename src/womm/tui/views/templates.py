@@ -14,6 +14,8 @@ from textual.widgets import (
     DataTable,
     Input,
     Label,
+    LoadingIndicator,
+    Log,
     RichLog,
     Select,
     SelectionList,
@@ -35,7 +37,8 @@ class TemplateConfirmation(ModalScreen[tuple[str, ...] | None]):
     TemplateConfirmation { align: center middle; }
     TemplateConfirmation > Vertical { width: 90%; max-width: 120;
         height: 90%; border: thick $primary; padding: 0 1; background: $panel; }
-    TemplateConfirmation VerticalScroll { height: 1fr; min-height: 1; }
+    TemplateConfirmation VerticalScroll { height: auto; max-height: 45%; }
+    TemplateConfirmation #template-diff { height: 1fr; min-height: 3; border: solid $primary 35%; }
     TemplateConfirmation Static { height: auto; margin-bottom: 1; }
     TemplateConfirmation SelectionList { height: auto; max-height: 10; }
     TemplateConfirmation Horizontal { height: auto; margin-top: 1; }
@@ -69,11 +72,19 @@ class TemplateConfirmation(ModalScreen[tuple[str, ...] | None]):
                         ],
                         id="template-decisions",
                     )
-                if self.plan.diff:
-                    yield Static(Text(self.plan.diff))
+            if self.plan.diff:
+                yield Log(auto_scroll=False, highlight=False, id="template-diff")
             with Horizontal():
                 yield Button("Cancel", id="template-cancel")
                 yield Button("Confirm", variant="primary", id="template-confirm")
+
+    def on_mount(self) -> None:
+        if self.plan.diff:
+            # Log draws the visible rows only and measures long lines in a
+            # worker, instead of wrapping/layouting the entire diff in Static.
+            self.query_one("#template-diff", Log).write_lines(
+                self.plan.diff.splitlines()
+            )
 
     def on_resize(self, event: Resize) -> None:
         self.set_class(
@@ -186,6 +197,7 @@ class TemplatesView(View):
         yield DataTable(cursor_type="row", zebra_stripes=True)
         yield RichLog(wrap=True, markup=False, max_lines=3000)
         yield Label("Loading…", id="template-status")
+        yield LoadingIndicator(id="template-working")
         for widget in (source, destination, project):
             yield path_autocomplete(widget)
 
@@ -194,6 +206,7 @@ class TemplatesView(View):
             "Identifier", "Version", "Stored", "Description"
         )
         self._fields()
+        self.query_one("#template-working").display = False
         self.action_refresh()
 
     @on(Select.Changed, "#template-action")
@@ -317,10 +330,12 @@ class TemplatesView(View):
             return
         self._generation += 1
         self._set_busy(True)
+        self.query_one("#template-status", Label).update("Preparing preview…")
         self._preview(request)
 
     def _set_busy(self, busy: bool) -> None:
         self._busy = busy
+        self.query_one("#template-working").display = busy
         for control in self.query("Button, Input, Select, Checkbox"):
             control.disabled = busy
 
@@ -335,10 +350,18 @@ class TemplatesView(View):
             )
 
     def _confirm(self, plan: TemplatePlan) -> None:
+        self.query_one("#template-working").display = False
+        self.query_one("#template-status", Label).update("Preview ready")
+
         def answer(selected: tuple[str, ...] | None) -> None:
             if selected is None:
                 self._set_busy(False)
+                self.query_one("#template-status", Label).update("Preview cancelled")
             else:
+                self.query_one("#template-working").display = True
+                self.query_one("#template-status", Label).update(
+                    "Applying confirmed changes…"
+                )
                 self._apply(plan, selected)
 
         self.app.push_screen(TemplateConfirmation(plan), answer)

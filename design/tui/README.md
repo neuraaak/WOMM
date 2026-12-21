@@ -308,6 +308,16 @@ needed so their command journal remains within the viewport.
   resize hint and cannot submit confirmations; ongoing work and form state
   are preserved. Native Windows Terminal validation remains.
 
+## Large template previews
+
+The confirmation keeps summary/optional decisions above a separate diff
+viewer. The full diff is retained, with visible-row rendering and horizontal
+scrolling for long lines. Tab focuses the viewer; arrows, Page Up/Down and
+Home/End navigate it. Confirm and Cancel remain outside both scrolling areas.
+Preview preparation runs in a worker and shows an activity indicator.
+Fingerprinting skips `.git`, `.venv`, `node_modules` and `__pycache__` before
+entering those directories, while retaining content/mode checks on source files.
+
 ## Selection popups
 
 Compact Select controls keep their one-line closed layout. Open menus use an

@@ -54,8 +54,15 @@ def run_app(
 
 
 async def settle(app: WommApp, pilot: Pilot[None]) -> None:
-    await app.workers.wait_for_complete()
+    # Input events and worker callbacks can themselves start a new worker.
+    # Drain both queues, rather than waiting only for the initial snapshot.
     await pilot.pause()
+    for _ in range(10):
+        await app.workers.wait_for_complete()
+        await pilot.pause()
+        if not len(app.workers):
+            return
+    raise AssertionError("TUI workers did not settle")
 
 
 # ///////////////////////////////////////////////////////////////

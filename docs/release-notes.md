@@ -57,6 +57,10 @@ Native Windows Terminal validation and final release approval are pending.
 
 ### Fixed
 
+- Large template-update diffs use a scrollable viewer that renders visible
+  rows instead of laying out the entire diff. Preview fingerprints prune Git,
+  dependency and cache directories before traversal; the TUI shows activity
+  while preparing the preview and retains stale-preview checks.
 - Compact TUI dropdowns use an opaque panel and visible border so options
   remain distinct from tables and trees behind them.
 - `womm docs` opens the documentation for the installed version instead of
