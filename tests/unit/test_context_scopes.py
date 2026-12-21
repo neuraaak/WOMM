@@ -10,6 +10,7 @@ from textual.widgets import Checkbox, Input, Select, SelectionList
 from tests.unit.test_context_interfaces import _FakeIconManager, _FakeValidationService
 from tests.unit.test_context_registry_writes import FakeWinreg
 from tests.unit.test_tui import run_app, settle
+from womm.exceptions.context import ContextServiceError
 from womm.interfaces.context.menu_interface import ContextMenuInterface
 from womm.interfaces.context.script_registrar import ContextScriptRegistrar
 from womm.services.context.parameters import ContextParameters, ContextType
@@ -275,3 +276,34 @@ def test_cli_file_filters_imply_file_scope_without_broad_directory_registration(
     params = ContextParameters.from_flags(extensions=[".py"])
     assert params.context_types == {ContextType.FILE}
     assert params.get_registry_paths() == [scope_path("association:.py")]
+
+
+@pytest.mark.parametrize("winerror", [None, 5])
+def test_association_inventory_does_not_hide_enumeration_errors(
+    native, monkeypatch, winerror
+):
+    fake, manager = native
+    fake.put(scope_path("association:.custom") + "\\tool", {}, None)
+    error = OSError(13, "Registry read failed")
+    error.winerror = winerror
+
+    def fail_enumeration(_key, _index):
+        raise error
+
+    monkeypatch.setattr(fake, "EnumKey", fail_enumeration)
+    with pytest.raises(ContextServiceError, match="Cannot list file associations"):
+        manager.registry_service.list_association_types()
+
+
+def test_association_inventory_accepts_native_end_of_enumeration(native):
+    fake, manager = native
+    fake.put(scope_path("association:.custom") + "\\tool", {}, None)
+    with (
+        fake.OpenKey(
+            fake.HKEY_CURRENT_USER, "Software\\Classes\\SystemFileAssociations"
+        ) as key,
+        pytest.raises(OSError) as exhausted,
+    ):
+        fake.EnumKey(key, 1)
+    assert exhausted.value.winerror == 259
+    assert manager.registry_service.list_association_types() == ["association:.custom"]

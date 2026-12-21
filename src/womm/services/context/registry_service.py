@@ -347,7 +347,7 @@ class ContextRegistryService:
                     try:
                         name = winreg.EnumKey(key, index)
                     except OSError as error:
-                        if getattr(error, "winerror", 259) != 259:
+                        if getattr(error, "winerror", None) != 259:
                             raise
                         break
                     scope = "association:" + name

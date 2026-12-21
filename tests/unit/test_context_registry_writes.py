@@ -46,6 +46,12 @@ def _not_found(path: str) -> FileNotFoundError:
     return error
 
 
+def _no_more_data() -> OSError:
+    error = OSError(259, "No more data is available")
+    error.winerror = 259  # type: ignore[attr-defined]
+    return error
+
+
 class _Node:
     """One registry key: string values and named subkeys."""
 
@@ -185,13 +191,13 @@ class FakeWinreg(ModuleType):
     def EnumKey(self, key: _Handle, index: int) -> str:  # noqa: N802
         names = list(key.node.subkeys)
         if index >= len(names):
-            raise OSError(259, "No more data is available")
+            raise _no_more_data()
         return names[index]
 
     def EnumValue(self, key: _Handle, index: int) -> tuple[str, object, int]:  # noqa: N802
         items = list(key.node.values.items())
         if index >= len(items):
-            raise OSError(259, "No more data is available")
+            raise _no_more_data()
         name, (value, value_type) = items[index]
         return name, value, value_type
 
