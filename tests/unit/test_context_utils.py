@@ -14,7 +14,7 @@ from womm.utils.context.icon_utils import ContextIconResolver
 
 @pytest.mark.parametrize(
     ("base", "parameter", "expected"),
-    [("tool.exe", "%1", "tool.exe %1"), ('"tool.exe"', "%V", '"tool.exe %V"')],
+    [("tool.exe", "%1", 'tool.exe "%1"'), ('"tool.exe"', "%V", '"tool.exe" "%V"')],
 )
 def test_build_command_with_parameter(base: str, parameter: str, expected: str) -> None:
     assert core_utils.build_command_with_parameter(base, parameter) == expected

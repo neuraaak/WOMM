@@ -41,6 +41,8 @@ class ContextPathsConfig:
         "directory": "Software\\Classes\\Directory\\shell",
         "background": "Software\\Classes\\Directory\\background\\shell",
         "file": "Software\\Classes\\*\\shell",
+        "files": "Software\\Classes\\*\\shell",
+        "root": "Software\\Classes\\Drive\\shell",
         "image": "Software\\Classes\\SystemFileAssociations\\image\\shell",
         "text": "Software\\Classes\\SystemFileAssociations\\text\\shell",
         "archive": "Software\\Classes\\SystemFileAssociations\\compressed\\shell",

@@ -14,7 +14,7 @@ from __future__ import annotations
 import asyncio
 from pathlib import Path
 
-from textual.widgets import Input, ProgressBar, Select
+from textual.widgets import Checkbox, Input, ProgressBar, Select, SelectionList
 
 from womm.tui.app import WommApp
 from womm.tui.sample import sample_backend
@@ -148,6 +148,23 @@ async def capture() -> None:
         await pilot.pause(0.3)
         save("14-template-update")
         await pilot.press("escape")
+
+        app.show("context")
+        view = app.current_view
+        view.query_one("#machine-action", Select).value = "register"
+        await pilot.pause(0.2)
+        view.query_one("#machine-target", Input).value = r"C:\tools\process.py"
+        view.query_one("#machine-label", Input).value = "Process files"
+        view.query_one("#context-directory", Checkbox).value = False
+        view.query_one("#context-background", Checkbox).value = False
+        view.query_one("#context-file", Checkbox).value = True
+        view.query_one("#context-root", Checkbox).value = True
+        await pilot.pause(0.2)
+        view.query_one("#machine-types", SelectionList).select("image")
+        view.query_one("#machine-extensions", Input).value = ".custom"
+        await app.workers.wait_for_complete()
+        await pilot.pause(0.3)
+        save("15-context-scopes")
 
         await pilot.press("ctrl+p")
         await pilot.pause(0.3)

@@ -16,13 +16,23 @@ and restore a previous state from a backup.
 ## Terminal interface
 
 Run `womm`, then open **Context menu** (key `8`). The inventory is a tree
-of directory and folder-background entries. The registration form accepts
-a script, menu label and icon, with checkboxes for those two scopes. The
-additional scope flags below remain available from the CLI.
+of directory, background, file, drive and file-association entries. The
+registration form accepts a script, label and icon, with checkboxes for
+directory, background, single file, multiple files and drives. Single-file
+and multiple-file modes are mutually exclusive. Uncheck the default directory
+and background scopes when you only want a file or drive entry.
+
+With a file mode selected, optionally choose categories (image, text, archive,
+document, media, code) and comma-separated custom extensions. These filters
+restrict the file entries to their combined extensions; other selected scopes
+remain active. The preview shows each physical scope and its command before
+confirmation. In CLI commands, file filters without a scope flag imply the
+single-file scope.
 
 The action selector also offers unregister, quick setup, backup creation,
 listing, inspection, restore and cherry-pick. For cherry-pick, select the
-available backup entries before previewing. Before a registry write, WOMM
+available backup entries before previewing. Entries are identified by their
+scope and key; cherry-pick preserves the original scope and stored command. Before a registry write, WOMM
 shows the requested result, asks for confirmation, and creates a safety
 backup. A failed backup prevents the registry write. Escape cancels.
 Changes to the inventory or selected backup invalidate an open preview.

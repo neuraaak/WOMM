@@ -11,7 +11,7 @@ from pathlib import Path
 from ..interfaces import ContextMenuInterface
 from ..services.context.backup_entries import ContextBackupEntriesReader
 from ..services.context.parameters import ContextParameters, ContextType
-from ..services.context.registry_paths import context_type_from_registry_path
+from ..services.context.registry_paths import scope_from_registry_path, scope_path
 from ..shared.models.machine import MachinePlan, MachineRequest, MachineRow
 from ..shared.results.base import BaseResult
 from ..shared.results.context_results import (
@@ -23,12 +23,24 @@ from ..ui.common.machine_display import context_rows
 from .path_backend import require_success
 
 
+def command_with_icon(entry: dict) -> str:
+    props = entry.get("properties", {})
+    command = props.get("Command", entry.get("command", ""))
+    icon = props.get("Icon", entry.get("icon"))
+    return command + (f" · icon: {icon}" if icon else "")
+
+
 def parameters(request: MachineRequest) -> ContextParameters:
     params = ContextParameters()
     for name in request.contexts:
         params.add_context_type(ContextType(name))
+    if set(request.file_types) - set(params.FILE_TYPE_EXTENSIONS):
+        raise ValueError("Unknown file category")
     for file_type in (*request.file_types, *request.extensions):
         params.add_file_type(file_type)
+    validation = params.validate_parameters()
+    if not validation["valid"]:
+        raise ValueError(str(validation["errors"]))
     return params
 
 
@@ -70,7 +82,10 @@ class ContextActions:
                 for entry in entries:
                     grouped.setdefault(
                         entry.get("_context_type", "background"), []
-                    ).append(entry)
+                    ).append(dict(entry))
+                for scope, items in grouped.items():
+                    for entry in items:
+                        entry["key_name"] = f"{scope}|{entry['key_name']}"
                 return ContextEntriesResult(success=True, entries=grouped)
             case _:
                 raise ValueError(f"Unknown context menu read action: {action}")
@@ -79,7 +94,7 @@ class ContextActions:
     def _candidates(manager: ContextMenuInterface) -> list[dict]:
         current = manager.list_entries(strict=True)
         require_success(current)
-        keys = {row.key for row in context_rows(current.entries or {})}
+        keys = {f"{row.group}|{row.key}" for row in context_rows(current.entries or {})}
         return manager.filter_available_entries(
             manager.collect_entries_from_backups(), keys
         )
@@ -99,15 +114,13 @@ class ContextActions:
             sorted(
                 (
                     MachineRow(
-                        context_type_from_registry_path(path).value,
+                        scope_from_registry_path(path),
                         dry.registry_key,
                         dry.label,
-                        params.build_command(
-                            info.command, context_type_from_registry_path(path)
-                        )
+                        params.build_command(info.command, command_type)
                         + (f" · icon: {dry.icon_path}" if dry.icon_path else ""),
                     )
-                    for path in params.get_registry_paths()
+                    for path, command_type in params.get_registry_targets()
                 ),
                 key=lambda row: (row.group, row.key),
             )
@@ -170,12 +183,22 @@ class ContextActions:
                     context_rows(data.get("entries", data.get("context_types", {}))),
                 )
             case "cherry-pick":
-                selected = [
-                    entry
-                    for entry in self._candidates(manager)
-                    if entry.get("key_name") in request.selected
-                ]
-                if not selected or len(selected) != len(request.selected):
+                candidates = self._candidates(manager)
+                selected = []
+                for identity in request.selected:
+                    matches = [
+                        entry
+                        for entry in candidates
+                        if identity
+                        == f"{entry.get('_context_type', 'background')}|{entry.get('key_name')}"
+                        or identity == entry.get("key_name")
+                    ]
+                    if len(matches) != 1:
+                        raise ValueError(
+                            "Select an unambiguous backup entry and its scope"
+                        )
+                    selected.append(matches[0])
+                if not selected:
                     raise ValueError(
                         "Select available entries from the backup candidates"
                     )
@@ -189,18 +212,45 @@ class ContextActions:
                         raise ValueError(
                             f"Script not found for {entry.get('key_name')}"
                         )
-                    restored = replace(
-                        request,
-                        target=script,
-                        label=props.get("MUIVerb", entry.get("display_name"))
-                        or entry["key_name"],
-                        icon=props.get("Icon", entry.get("icon")) or "auto",
-                        contexts=("background",),
-                    )
-                    after = merge_rows(after, self._registration(manager, restored))
+                    scope = entry.get("_context_type", "background")
+                    if entry.get("registry_path"):
+                        root = scope_path(scope)
+                        if (
+                            not root
+                            or entry["registry_path"] != root + "\\" + entry["key_name"]
+                        ):
+                            raise ValueError(
+                                "Backup registry path does not match its scope and key"
+                            )
+                        restored_row = MachineRow(
+                            scope,
+                            entry["key_name"],
+                            props.get("MUIVerb", entry.get("display_name"))
+                            or entry["key_name"],
+                            command_with_icon(entry),
+                        )
+                        after = merge_rows(after, (restored_row,))
+                    else:
+                        if scope.startswith("association:"):
+                            raise ValueError(
+                                "Association backup entry has no registry path"
+                            )
+                        restored = replace(
+                            request,
+                            target=script,
+                            label=props.get("MUIVerb", entry.get("display_name"))
+                            or entry["key_name"],
+                            icon=props.get("Icon", entry.get("icon")) or "auto",
+                            contexts=(scope,),
+                        )
+                        after = merge_rows(after, self._registration(manager, restored))
             case _:
                 raise ValueError(f"Unknown context menu action: {request.action}")
         description = f"{request.action}: {request.target}".rstrip(": ")
+        if request.action == "register":
+            description += f" · scopes: {', '.join(request.contexts)}"
+            if request.file_types or request.extensions:
+                description += f" · filters: {', '.join((*request.file_types, *request.extensions))}"
         if request.action != "backup-create":
             description += " · current entries are backed up before registry writes"
         return MachinePlan(request, before, after, description, source)

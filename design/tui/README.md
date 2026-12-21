@@ -230,7 +230,8 @@ table and its summary remain in the scrollback.
    init. Writes are confirmed and stale previews refused; the CLI has compact
    output, `--plain` and `template update --dry-run`.
 5. **Done:** PATH inventory, add/remove and backups; Windows menu tree,
-   registration for directory/background, unregister, quick setup and backup
+   registration for directory/background/files/drives and filtered file
+   associations, unregister, quick setup and backup
    workflows, including cherry-pick. Writes require a confirmed preview and
    a safety backup; stale previews are refused. Direct commands print compact
    rows with `--plain`. Native Windows validation remains.
@@ -239,6 +240,10 @@ table and its summary remain in the scrollback.
    its own direct-CLI template questionnaire (and its Questionary dependency).
    Interactive forms require a terminal; scripts use explicit options.
 7. Bump to 6.0.0 and document the interface in the user docs.
+
+### Extended context-menu scopes
+
+![Context scopes and file filters](screens/15-context-scopes.svg)
 
 ### Templates
 
@@ -259,8 +264,9 @@ table and its summary remain in the scrollback.
   Closing the TUI does not cancel an in-flight setup.
 - PATH restore on Unix updates only the current process, matching the
   existing interface; it does not restore shell rc files.
-- Context registration in the TUI offers directory/background scopes; the
-  additional existing registration flags remain CLI-only.
+- Context registration covers every existing CLI scope, with category and
+  extension filters. Inventory, safety backups and restoration include file
+  associations; native Windows Terminal validation remains.
 - JavaScript computed tooling choices and scoped package names are covered
   by real rendering tests. Full native Windows validation remains.
 - The Copier validators are mirrored for `project_name` only.

@@ -27,8 +27,10 @@
   with unified diff and per-file decisions, and skeleton/extraction init. TUI
   writes are confirmed and stale-checked; CLI output is compact with `--plain`
   and `template update --dry-run`.
-- [ ] **Context menu:** expose the remaining CLI registration scopes in the
-  TUI form; directory/background actions and backup workflows are connected.
+- [x] **Context menu:** all existing CLI scopes are available in the TUI,
+  including file modes, drives, categories and custom extensions. Inventories,
+  safety backups, restore and cherry-pick preserve file-association scopes.
+  Native Windows Terminal validation remains below.
 - [ ] **System:** add the TUI view for detect and refresh-env, and harmonize
   their inline output.
 - [ ] **Small terminals:** adapt layouts below 100 × 30.

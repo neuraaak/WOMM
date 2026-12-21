@@ -68,9 +68,10 @@ class MachineView(View):
     MachineView .machine-toolbar Button { margin-left: 1; }
     MachineView .machine-fields { height: auto; }
     MachineView .machine-fields Input { margin-bottom: 1; }
-    MachineView .context-options { height: 1; margin-bottom: 1; }
+    MachineView .context-options { height: auto; margin-bottom: 1; }
     MachineView DataTable, MachineView Tree { height: 1fr; min-height: 6; max-height: 18; }
     MachineView SelectionList { height: 8; }
+    MachineView #machine-types { height: 4; }
     MachineView .machine-status { height: auto; margin-top: 1; }
     """
 
@@ -126,16 +127,26 @@ class MachineView(View):
                 compact=True,
             )
             with Horizontal(classes="context-options", id="machine-contexts"):
-                for name in ("directory", "background"):
+                for name in ("directory", "background", "file", "files", "root"):
                     yield Checkbox(
                         name,
                         value=name in ("directory", "background"),
                         id=f"context-{name}",
                     )
-            yield Input(
-                placeholder="File type groups, comma-separated (image, text, archive)",
+            yield Label("Limit file scopes (optional)", id="machine-filter-label")
+            yield SelectionList[str](
+                *[
+                    (name, name)
+                    for name in (
+                        "image",
+                        "text",
+                        "archive",
+                        "document",
+                        "media",
+                        "code",
+                    )
+                ],
                 id="machine-types",
-                compact=True,
             )
             yield Input(
                 placeholder="Extensions, comma-separated (.py, .js)",
@@ -186,9 +197,25 @@ class MachineView(View):
         } or (self.DOMAIN == "context" and action == "backup-create")
         for name in ("label", "icon", "contexts"):
             self.query_one(f"#machine-{name}").display = register
-        self.query_one("#machine-types").display = False
-        self.query_one("#machine-extensions").display = False
-        self.query_one(SelectionList).display = action == "cherry-pick"
+        file_scope = register and any(
+            self.query_one(f"#context-{name}", Checkbox).value
+            for name in ("file", "files")
+        )
+        self.query_one("#machine-filter-label").display = file_scope
+        self.query_one("#machine-types").display = file_scope
+        self.query_one("#machine-extensions").display = file_scope
+        self.query_one("#machine-candidates", SelectionList).display = (
+            action == "cherry-pick"
+        )
+
+    @on(Checkbox.Changed)
+    def _context_changed(self, event: Checkbox.Changed) -> None:
+        if self._busy or event.checkbox.id not in ("context-file", "context-files"):
+            return
+        if event.value:
+            other = "files" if event.checkbox.id == "context-file" else "file"
+            self.query_one(f"#context-{other}", Checkbox).value = False
+        self._fields()
 
     def _request(self) -> MachineRequest:
         def value(name: str) -> str:
@@ -206,12 +233,18 @@ class MachineView(View):
             icon=value("icon") or "auto",
             contexts=tuple(
                 name
-                for name in ("directory", "background")
+                for name in ("directory", "background", "file", "files", "root")
                 if self.query_one(f"#context-{name}", Checkbox).value
             ),
-            file_types=values("types"),
-            extensions=values("extensions"),
-            selected=tuple(self.query_one(SelectionList).selected),
+            file_types=tuple(self.query_one("#machine-types", SelectionList).selected)
+            if self.query_one("#machine-types").display
+            else (),
+            extensions=values("extensions")
+            if self.query_one("#machine-extensions").display
+            else (),
+            selected=tuple(
+                self.query_one("#machine-candidates", SelectionList).selected
+            ),
         )
 
     @on(Button.Pressed, "#machine-refresh")
@@ -282,7 +315,7 @@ class MachineView(View):
         tree.display = use_tree
         table.display = not use_tree
         if action == "candidates":
-            candidates = self.query_one(SelectionList)
+            candidates = self.query_one("#machine-candidates", SelectionList)
             candidates.clear_options()
             candidates.add_options(
                 [(Text(f"{row.key} · {row.value}"), row.key) for row in self._rows]
