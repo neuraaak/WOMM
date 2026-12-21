@@ -32,6 +32,11 @@ def test_form_renders_real_projects_with_native_answers(tmp_path, language):
         app.show("create")
         view = app.query_one(CreateView)
         view.query_one("#template", Select).value = language
+        # The Select change handler remounts the form asynchronously; workers
+        # finishing does not imply that this message handler has finished.
+        async with asyncio.timeout(5):
+            while view._form_template != language or view._form_loading:
+                await pilot.pause()
         await settle(app, pilot)
         view.query_one("#destination", Input).value = str(destination)
         view.query_one("#then-setup", Checkbox).value = False

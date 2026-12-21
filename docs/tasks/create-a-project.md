@@ -30,7 +30,11 @@ as steps, followed by a separate setup plan when `--setup` is requested. Command
 output stays in the terminal, tagged with its step. With `--defaults`, a terminal
 uses the live renderer; the Copier questionnaire uses plain progress to keep its
 prompts usable. `--plain`, a pipe or CI selects plain output without colors or
-cursor movement. Setup problems are reported as warnings and keep the rendered
+cursor movement. During live progress, press `l` to show or hide recent command
+output below the steps. The panel retains up to 1,000 recent lines and displays
+a tail sized to the terminal; full output remains in scrollback. The shortcut
+requires interactive stdin and is inactive during Copier questionnaires and in
+plain output. Setup problems are reported as warnings and keep the rendered
 project; creation failures exit with status 1.
 
 ## 🔧 Prerequisites

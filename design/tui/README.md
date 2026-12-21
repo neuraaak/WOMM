@@ -221,7 +221,9 @@ table and its summary remain in the scrollback.
    failure and warning results. Creation hands the confirmed answers to setup
    only after a successful render. Setup is reserved during creation, and
    another setup cannot run concurrently in that view. **Done:** command output tagged by step, a kept
-   journal with filtering and expansion, and CLI inline/plain logs. The
+   journal with filtering and expansion, and CLI inline/plain logs. During live
+   CLI progress, `l` toggles a bounded recent-output panel; full output stays in
+   scrollback. Pipes, CI, plain output and Copier questionnaires do not read keys. The
    activity panel for general application records remains.
 4. Templates view with the `setup --update` diff preview.
 5. **Done:** PATH inventory, add/remove and backups; Windows menu tree,

@@ -16,8 +16,9 @@
 - [x] **Create inline:** CLI creation and chained setup use the shared step
   progress renderer, with command logs, compact results and `--plain`.
   Copier questionnaires retain plain progress while prompting.
-- [ ] **Inline journal:** implement the `l` shortcut to inspect command output.
-  Command capture and the TUI step journal are already connected.
+- [x] **Inline journal:** `l` toggles recent command output during live CLI
+  progress; full output stays in scrollback. Plain output, pipes, CI and Copier
+  questionnaires do not read keys. Native Windows Terminal validation remains.
 - [ ] **Interactive prompts:** migrate the remaining CLI questionnaires to
   native Textual forms, then remove InquirerPy (related to #26 below).
 - [ ] **Templates:** implement list, show, add, remove, rollback, update with

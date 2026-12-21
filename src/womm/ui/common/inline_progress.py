@@ -24,7 +24,9 @@ from __future__ import annotations
 # Standard library imports
 import os
 import time
+from collections import deque
 from collections.abc import Sequence
+from threading import RLock
 from types import TracebackType
 
 # Third-party imports
@@ -36,6 +38,7 @@ from rich.text import Text
 # Local imports
 from ...shared.progress import LogStream, StepOutcome
 from .command_log import command_log_text
+from .inline_input import InlineKeys
 from .steps import MARKS, OUTCOME_STATES, StepBoard, StepState
 
 # ///////////////////////////////////////////////////////////////
@@ -106,6 +109,11 @@ class LiveProgress(_BaseProgress):
     ) -> None:
         super().__init__(title, subject)
         self.console = console or Console()
+        self._keys = InlineKeys()
+        self._journal: deque[Text] = deque(maxlen=1000)
+        self._journal_lock = RLock()
+        self._expanded = False
+        self._accept_keys = True
         self._live = Live(
             self,
             console=self.console,
@@ -114,7 +122,13 @@ class LiveProgress(_BaseProgress):
         )
 
     def __enter__(self) -> LiveProgress:
-        self._live.start()
+        self._accept_keys = True
+        self._keys.start()
+        try:
+            self._live.start()
+        except BaseException:
+            self._keys.stop()
+            raise
         return self
 
     def __exit__(
@@ -123,10 +137,16 @@ class LiveProgress(_BaseProgress):
         exc: BaseException | None,
         traceback: TracebackType | None,
     ) -> None:
+        self._accept_keys = False
         if exc_type is not None:
             self.board.skip_pending()
-        self._live.refresh()
-        self._live.stop()
+        try:
+            self._live.refresh()
+        finally:
+            try:
+                self._live.stop()
+            finally:
+                self._keys.stop()
 
     def __rich__(self) -> RenderableType:
         """Header line with the count and the clock, then the steps."""
@@ -140,7 +160,38 @@ class LiveProgress(_BaseProgress):
             self.subject,
             f"{self.board.finished}/{total} · {self.elapsed:.1f}s",
         )
-        return Group(header, self.board)
+        for key in self._keys.poll() if self._accept_keys else "":
+            if key.lower() == "l":
+                self._expanded = not self._expanded
+        rows: list[RenderableType] = [header, self.board]
+        if self._keys.active and self._accept_keys:
+            rows.append(
+                Text(
+                    "l: hide journal" if self._expanded else "l: show journal",
+                    style="dim",
+                )
+            )
+        if self._expanded:
+            with self._journal_lock:
+                # Leave room for steps even on short terminals. Full output stays
+                # in scrollback; this is a bounded view of the recent journal.
+                count = max(1, min(10, self.console.size.height - total - 5))
+                lines = list(self._journal)[-count:]
+            rows.append(Text("Recent command output", style="bold"))
+            for line in lines:
+                line = line.copy()
+                line.truncate(self.console.size.width, overflow="ellipsis")
+                rows.append(line)
+            if not lines:
+                rows.append(Text("No command output yet", style="dim"))
+        return Group(*rows)
+
+    def log(self, key: str, line: str, stream: LogStream = "stdout") -> None:
+        """Retain literal recent output as well as printing it to scrollback."""
+        entry = command_log_text(self.board.get(key).label, line, stream)
+        with self._journal_lock:
+            self._journal.append(entry)
+        super().log(key, line, stream)
 
     def done(self, message: str) -> None:
         """Print the closing line under the steps."""
