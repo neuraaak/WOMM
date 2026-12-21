@@ -51,13 +51,13 @@ def context_list(
     from ezplog import LogLevel
 
     from ....interfaces import ContextMenuInterface
-    from ....ui.common import ezpl
+    from ....ui.common import set_log_level
     from ....ui.common.machine_display import (
         render_context_entries_result,
     )
 
     if verbose:
-        ezpl.set_level(LogLevel.DEBUG.label)
+        set_log_level(LogLevel.DEBUG.label)
 
     manager = ContextMenuInterface()
 
@@ -93,11 +93,11 @@ def context_quick_setup(
     from ezplog import LogLevel
 
     from ....interfaces import ContextMenuInterface
-    from ....ui.common import ezpl
+    from ....ui.common import set_log_level
     from ....ui.common.machine_display import render_context_setup_result
 
     if verbose:
-        ezpl.set_level(LogLevel.DEBUG.label)
+        set_log_level(LogLevel.DEBUG.label)
 
     manager = ContextMenuInterface()
 

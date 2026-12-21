@@ -87,11 +87,11 @@ def path_list(
     from ezplog import LogLevel
 
     from ...interfaces import SystemPathInterface
-    from ...ui.common import ezpl
+    from ...ui.common import set_log_level
     from ...ui.common.machine_display import render_path_entries_result
 
     if verbose:
-        ezpl.set_level(LogLevel.DEBUG.label)
+        set_log_level(LogLevel.DEBUG.label)
 
     result = SystemPathInterface().list_path_entries()
     render_path_entries_result(result)
@@ -127,11 +127,11 @@ def path_add(
     from ezplog import LogLevel
 
     from ...interfaces import SystemPathInterface
-    from ...ui.common import ezpl
+    from ...ui.common import set_log_level
     from ...ui.common.machine_display import render_path_operation_result
 
     if verbose:
-        ezpl.set_level(LogLevel.DEBUG.label)
+        set_log_level(LogLevel.DEBUG.label)
 
     result = SystemPathInterface().add_to_path(directory)
     render_path_operation_result(result, context="add")
@@ -163,11 +163,11 @@ def path_remove(
     from ezplog import LogLevel
 
     from ...interfaces import SystemPathInterface
-    from ...ui.common import ezpl
+    from ...ui.common import set_log_level
     from ...ui.common.machine_display import render_path_operation_result
 
     if verbose:
-        ezpl.set_level(LogLevel.DEBUG.label)
+        set_log_level(LogLevel.DEBUG.label)
 
     result = SystemPathInterface().remove_from_path(directory)
     render_path_operation_result(result, context="remove")
@@ -198,11 +198,11 @@ def path_backup_create(
     from ezplog import LogLevel
 
     from ...interfaces import SystemPathInterface
-    from ...ui.common import ezpl
+    from ...ui.common import set_log_level
     from ...ui.common.machine_display import render_path_backup_result
 
     if verbose:
-        ezpl.set_level(LogLevel.DEBUG.label)
+        set_log_level(LogLevel.DEBUG.label)
 
     result = SystemPathInterface().create_backup()
     render_path_backup_result(result)
@@ -228,13 +228,13 @@ def path_backup_list(
     from ezplog import LogLevel
 
     from ...interfaces import SystemPathInterface
-    from ...ui.common import ezpl
+    from ...ui.common import set_log_level
     from ...ui.common.machine_display import (
         render_path_backup_list_result,
     )
 
     if verbose:
-        ezpl.set_level(LogLevel.DEBUG.label)
+        set_log_level(LogLevel.DEBUG.label)
 
     result = SystemPathInterface().list_backups()
     render_path_backup_list_result(result)
@@ -261,13 +261,13 @@ def path_backup_show(
     from ezplog import LogLevel
 
     from ...interfaces import SystemPathInterface
-    from ...ui.common import ezpl
+    from ...ui.common import set_log_level
     from ...ui.common.machine_display import (
         render_path_backup_content_result,
     )
 
     if verbose:
-        ezpl.set_level(LogLevel.DEBUG.label)
+        set_log_level(LogLevel.DEBUG.label)
 
     result = SystemPathInterface().read_backup(name)
     render_path_backup_content_result(result)
@@ -298,10 +298,10 @@ def path_backup_restore(
     from ezplog import LogLevel
 
     from ...interfaces import SystemPathInterface
-    from ...ui.common import ezpl
+    from ...ui.common import set_log_level
 
     if verbose:
-        ezpl.set_level(LogLevel.DEBUG.label)
+        set_log_level(LogLevel.DEBUG.label)
 
     manager = SystemPathInterface()
     if name:

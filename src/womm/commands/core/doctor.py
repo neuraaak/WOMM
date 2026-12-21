@@ -47,12 +47,12 @@ def doctor_cmd(
     from ezplog import LogLevel
 
     from ...interfaces import DoctorInterface
-    from ...ui.common import ezconsole, ezpl
+    from ...ui.common import ezconsole, set_log_level
     from ...ui.common.inline_progress import wants_plain
     from ...ui.system.compact_display import print_doctor
 
     if verbose:
-        ezpl.set_level(LogLevel.DEBUG.label)
+        set_log_level(LogLevel.DEBUG.label)
 
     plain = wants_plain(plain, ezconsole)
     started = time.monotonic()

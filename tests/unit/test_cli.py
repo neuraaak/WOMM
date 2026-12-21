@@ -262,3 +262,50 @@ def test_docs_reports_browser_errors(monkeypatch, error_type) -> None:
 
     assert result.exit_code == 1
     assert "Browser unavailable" in result.stderr
+
+
+def test_verbose_changes_levels_without_unlocking_configuration(tmp_path) -> None:
+    """Exercise the real CLI and singleton in a fresh process, including retries."""
+    environment = os.environ.copy()
+    environment["WOMM_HOME"] = str(tmp_path / "womm-home")
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            """
+import warnings
+from typer.testing import CliRunner
+from womm.cli import womm
+from womm.ui.common.logging import ezpl, set_log_level
+
+with warnings.catch_warnings():
+    warnings.simplefilter('error')
+    for _ in range(2):
+        result = CliRunner().invoke(womm, ['doctor', '-v', '--plain'])
+        assert result.exit_code == 0, (result.output, result.exception)
+        assert ezpl.printer_level == 'DEBUG'
+        assert ezpl.logger_level == 'DEBUG'
+    try:
+        set_log_level('INVALID')
+    except Exception:
+        pass
+    else:
+        raise AssertionError('Invalid level was accepted')
+
+with warnings.catch_warnings(record=True) as caught:
+    warnings.simplefilter('always')
+    ezpl.set_level('INFO')
+assert any('configuration is locked' in str(item.message) for item in caught)
+assert ezpl.printer_level == 'DEBUG'
+assert ezpl.logger_level == 'DEBUG'
+set_log_level('INFO')
+assert ezpl.printer_level == 'INFO'
+assert ezpl.logger_level == 'INFO'
+""",
+        ],
+        env=environment,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr

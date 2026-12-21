@@ -104,11 +104,11 @@ def deps_check(
     from ezplog import LogLevel
 
     from ...interfaces import DepsInterface
-    from ...ui.common import ezpl
+    from ...ui.common import set_log_level
     from ...ui.system.compact_display import print_deps_check
 
     if verbose:
-        ezpl.set_level(LogLevel.DEBUG.label)
+        set_log_level(LogLevel.DEBUG.label)
 
     console, plain = _output(plain)
     started = time.monotonic()
@@ -148,11 +148,11 @@ def deps_status(
     from ezplog import LogLevel
 
     from ...interfaces import DepsInterface
-    from ...ui.common import ezpl
+    from ...ui.common import set_log_level
     from ...ui.system.compact_display import print_deps_status
 
     if verbose:
-        ezpl.set_level(LogLevel.DEBUG.label)
+        set_log_level(LogLevel.DEBUG.label)
 
     console, plain = _output(plain)
     started = time.monotonic()
@@ -188,11 +188,11 @@ def deps_list(
     from ezplog import LogLevel
 
     from ...interfaces import DepsInterface
-    from ...ui.common import ezpl
+    from ...ui.common import set_log_level
     from ...ui.system.compact_display import print_deps_inventory
 
     if verbose:
-        ezpl.set_level(LogLevel.DEBUG.label)
+        set_log_level(LogLevel.DEBUG.label)
 
     console, plain = _output(plain)
     result = DepsInterface().list_all()

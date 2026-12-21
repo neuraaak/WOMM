@@ -17,7 +17,15 @@ from __future__ import annotations
 # ///////////////////////////////////////////////////////////////
 # Local imports
 from .interactive_menu import InteractiveMenu, format_backup_item
-from .logging import WommPrinter, ezconsole, ezlogger, ezpl, ezprinter, ezwizard
+from .logging import (
+    WommPrinter,
+    ezconsole,
+    ezlogger,
+    ezpl,
+    ezprinter,
+    ezwizard,
+    set_log_level,
+)
 from .prompts import confirm, prompt_choice, prompt_path
 
 # ///////////////////////////////////////////////////////////////
@@ -26,6 +34,7 @@ from .prompts import confirm, prompt_choice, prompt_path
 
 __all__ = [
     "WommPrinter",
+    "set_log_level",
     "InteractiveMenu",
     "confirm",
     "ezconsole",

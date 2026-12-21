@@ -43,8 +43,9 @@
   approach, then implement it if retained.
 - [ ] **Release 6.0.0:** bump the version, write release notes, finish user
   documentation and captures, and finalize PR #64.
-- [ ] **Existing verbose-mode bug:** reproduce and fix the `-v` warning
-  "Ezpl configuration is locked".
+- [x] **Existing verbose-mode bug:** `-v` now enables DEBUG through the
+  application-owned configuration lock, without the "Ezpl configuration is
+  locked" warning. The lock is restored even when a level change fails.
 
 ---
 

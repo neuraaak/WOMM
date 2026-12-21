@@ -89,9 +89,9 @@ def _setup_group(
     if verbose:
         from ezplog import LogLevel
 
-        from ...ui.common import ezpl
+        from ...ui.common import set_log_level
 
-        ezpl.set_level(LogLevel.DEBUG.label)
+        set_log_level(LogLevel.DEBUG.label)
 
     update_options = (
         dry_run
@@ -169,11 +169,11 @@ def setup_detect(
 
     from ...interfaces import ProjectManagerInterface
     from ...services.project.setup_profile_resolver import list_setup_identifiers
-    from ...ui.common import ezpl, ezprinter
+    from ...ui.common import ezprinter, set_log_level
 
     # Configure verbose mode if requested
     if verbose:
-        ezpl.set_level(LogLevel.DEBUG.label)
+        set_log_level(LogLevel.DEBUG.label)
 
     # Initialize project manager (lazy loading)
     project_manager = ProjectManagerInterface()
@@ -287,11 +287,11 @@ def setup_python(
     from ezplog import LogLevel
 
     from ...interfaces import ProjectManagerInterface
-    from ...ui.common import ezpl, ezprinter
+    from ...ui.common import ezprinter, set_log_level
 
     # Configure verbose mode if requested
     if verbose:
-        ezpl.set_level(LogLevel.DEBUG.label)
+        set_log_level(LogLevel.DEBUG.label)
 
     # Initialize project manager
     project_manager = ProjectManagerInterface()
@@ -387,11 +387,11 @@ def setup_javascript(
     from ezplog import LogLevel
 
     from ...interfaces import ProjectManagerInterface
-    from ...ui.common import ezpl, ezprinter
+    from ...ui.common import ezprinter, set_log_level
 
     # Configure verbose mode if requested
     if verbose:
-        ezpl.set_level(LogLevel.DEBUG.label)
+        set_log_level(LogLevel.DEBUG.label)
 
     # Initialize project manager
     project_manager = ProjectManagerInterface()

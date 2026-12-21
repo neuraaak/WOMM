@@ -62,11 +62,11 @@ def context_backup_create(
     from ezplog import LogLevel
 
     from ....interfaces import ContextMenuInterface
-    from ....ui.common import ezpl
+    from ....ui.common import set_log_level
     from ....ui.common.machine_display import print_notice, render_context_backup_result
 
     if verbose:
-        ezpl.set_level(LogLevel.DEBUG.label)
+        set_log_level(LogLevel.DEBUG.label)
 
     manager = ContextMenuInterface()
 
@@ -110,13 +110,13 @@ def context_backup_list(
     from ezplog import LogLevel
 
     from ....interfaces import ContextMenuInterface
-    from ....ui.common import ezpl
+    from ....ui.common import set_log_level
     from ....ui.common.machine_display import (
         render_context_backup_list_result,
     )
 
     if verbose:
-        ezpl.set_level(LogLevel.DEBUG.label)
+        set_log_level(LogLevel.DEBUG.label)
 
     manager = ContextMenuInterface()
 
@@ -151,13 +151,13 @@ def context_backup_show(
     from ezplog import LogLevel
 
     from ....interfaces import ContextMenuInterface
-    from ....ui.common import ezpl
+    from ....ui.common import set_log_level
     from ....ui.common.machine_display import (
         render_context_backup_content_result,
     )
 
     if verbose:
-        ezpl.set_level(LogLevel.DEBUG.label)
+        set_log_level(LogLevel.DEBUG.label)
 
     manager = ContextMenuInterface()
 
@@ -233,7 +233,7 @@ def context_backup_restore(
     from ezplog import LogLevel
 
     from ....interfaces import ContextMenuInterface
-    from ....ui.common import ezpl
+    from ....ui.common import set_log_level
     from ....ui.common.machine_display import (
         print_notice,
         render_context_restore_result,
@@ -241,7 +241,7 @@ def context_backup_restore(
     from ....ui.context import ContextMenuUI
 
     if verbose:
-        ezpl.set_level(LogLevel.DEBUG.label)
+        set_log_level(LogLevel.DEBUG.label)
 
     manager = ContextMenuInterface()
 
@@ -309,7 +309,7 @@ def context_cherry_pick(
 
     from ....interfaces import ContextMenuInterface
     from ....shared.results.context_results import ContextCherryPickResult
-    from ....ui.common import ezpl
+    from ....ui.common import set_log_level
     from ....ui.common.machine_display import (
         print_notice,
         render_context_cherry_pick_result,
@@ -317,7 +317,7 @@ def context_cherry_pick(
     from ....ui.context import ContextMenuUI
 
     if verbose:
-        ezpl.set_level(LogLevel.DEBUG.label)
+        set_log_level(LogLevel.DEBUG.label)
 
     manager = ContextMenuInterface()
 

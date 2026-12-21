@@ -157,14 +157,14 @@ def context_register(
     from ezplog import LogLevel
 
     from ....interfaces import ContextMenuInterface
-    from ....ui.common import ezpl
+    from ....ui.common import set_log_level
     from ....ui.common.machine_display import (
         print_notice,
         render_script_registration_result,
     )
 
     if verbose:
-        ezpl.set_level(LogLevel.DEBUG.label)
+        set_log_level(LogLevel.DEBUG.label)
 
     manager = ContextMenuInterface()
 
@@ -244,14 +244,14 @@ def context_unregister(
     from ezplog import LogLevel
 
     from ....interfaces import ContextMenuInterface
-    from ....ui.common import ezpl
+    from ....ui.common import set_log_level
     from ....ui.common.machine_display import (
         print_notice,
         render_script_unregistration_result,
     )
 
     if verbose:
-        ezpl.set_level(LogLevel.DEBUG.label)
+        set_log_level(LogLevel.DEBUG.label)
 
     manager = ContextMenuInterface()
 

@@ -108,6 +108,6 @@ def _verbose(enabled: bool) -> None:
     if enabled:
         from ezplog import LogLevel
 
-        from ...ui.common import ezpl
+        from ...ui.common import set_log_level
 
-        ezpl.set_level(LogLevel.DEBUG.label)
+        set_log_level(LogLevel.DEBUG.label)
