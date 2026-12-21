@@ -25,7 +25,9 @@ def test_invalid_or_ambiguous_native_partition_is_rejected(names):
 
 def test_ci_runs_all_windows_shards_on_separate_serial_runners_before_tagging():
     root = Path(__file__).parents[2]
-    ci = yaml.safe_load((root / ".github/workflows/01-ci.yml").read_text(encoding="utf-8"))
+    ci = yaml.safe_load(
+        (root / ".github/workflows/01-ci.yml").read_text(encoding="utf-8")
+    )
     native = ci["jobs"]["windows-native"]
     shards = native["strategy"]["matrix"]["include"]
     assert {row["shard"] for row in shards} == set(NATIVE_SHARDS)
@@ -47,7 +49,9 @@ def test_ci_runs_all_windows_shards_on_separate_serial_runners_before_tagging():
         if row["suite"] == "slow"
     ]
     assert [(row["os"], row["workers"]) for row in linux] == [("ubuntu-24.04", 2)]
-    release = yaml.safe_load((root / ".github/workflows/02-tag-sync.yml").read_text(encoding="utf-8"))
+    release = yaml.safe_load(
+        (root / ".github/workflows/02-tag-sync.yml").read_text(encoding="utf-8")
+    )
     assert release["jobs"]["ci"]["with"]["full-native"] is True
     assert release["jobs"]["tag-sync"]["needs"] == "ci"
 
@@ -56,7 +60,9 @@ def test_ci_runs_all_windows_shards_on_separate_serial_runners_before_tagging():
 @pytest.mark.parametrize("shard", NATIVE_SHARDS)
 def test_rendered_windows_command_keeps_shard_arguments_on_the_same_line(mode, shard):
     root = Path(__file__).parents[2]
-    ci = yaml.safe_load((root / ".github/workflows/01-ci.yml").read_text(encoding="utf-8"))
+    ci = yaml.safe_load(
+        (root / ".github/workflows/01-ci.yml").read_text(encoding="utf-8")
+    )
     template = next(
         s["run"]
         for s in ci["jobs"]["windows-native"]["steps"]
