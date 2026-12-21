@@ -166,6 +166,15 @@ async def capture() -> None:
         await pilot.pause(0.3)
         save("15-context-scopes")
 
+        app.show("system")
+        await app.workers.wait_for_complete()
+        await pilot.pause(0.3)
+        save("16-system")
+        app.action_run_view()
+        await pilot.pause(0.3)
+        save("17-system-confirm")
+        await pilot.press("escape")
+
         await pilot.press("ctrl+p")
         await pilot.pause(0.3)
         await pilot.press(*"set")

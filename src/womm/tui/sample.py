@@ -26,9 +26,14 @@ from ..shared.results.project_results import (
     ProjectDetectionResult,
     ProjectSetupResult,
 )
+from ..shared.results.system_results import (
+    EnvironmentRefreshResult,
+    SystemDetectionResult,
+)
 from .backend import CREATION_STEPS, Backend, CreateRequest, SetupRequest
 from .sample_machine import SampleMachine
 from .sample_templates import SampleTemplates
+from .system_backend import SystemActions
 
 # ///////////////////////////////////////////////////////////////
 # FUNCTIONS
@@ -103,6 +108,47 @@ def sample_setup_plan(request: SetupRequest) -> list[tuple[str, str]]:
     return steps
 
 
+class SampleSystem(SystemActions):
+    """Fixed machine report and no-op refresh for tests and captures."""
+
+    def supports_refresh(self) -> bool:
+        return True
+
+    def detect(self) -> SystemDetectionResult:
+        return SystemDetectionResult(
+            True,
+            system_data={
+                "system_info": {
+                    "platform": "Windows",
+                    "platform_release": "11",
+                    "architecture": "AMD64",
+                    "python_version": "3.13.11",
+                    "shell": "PowerShell",
+                    "terminal": "Windows Terminal",
+                },
+                "package_managers": {
+                    "winget": {"available": True, "version": "1.12"},
+                    "scoop": {"available": False},
+                },
+                "dev_environments": {
+                    "vscode": {"available": True, "name": "VS Code", "version": "1.108"}
+                },
+                "recommendations": {
+                    "environment": "Open a new terminal after persistent PATH changes"
+                },
+            },
+        )
+
+    def refresh(self) -> tuple[EnvironmentRefreshResult, bool]:
+        return EnvironmentRefreshResult(
+            True,
+            message="WOMM process PATH refreshed (sample)",
+            platform="windows",
+            refresh_method="registry",
+            path_refreshed=True,
+        ), True
+
+
 def sample_backend(demo_speed: float = 0.0) -> Backend:
     """The fixed backend; demo steps are instant unless ``demo_speed`` > 0."""
 
@@ -156,6 +202,7 @@ def sample_backend(demo_speed: float = 0.0) -> Backend:
         path_actions=SampleMachine(),
         context_actions=SampleMachine(context=True),
         template_actions=SampleTemplates(),
+        system_actions=SampleSystem(),
         cwd=Path(r"E:\dev\acme-api"),
     )
 

@@ -8,7 +8,7 @@
 The WOMM Textual application, laid out for a 120×36 console.
 
 One status line on top (version, where you are, the directory, alerts), a
-narrow sidebar whose entries are also the keys 1 to 8, the view of the
+narrow sidebar whose entries are also the keys 1 to 9, the view of the
 selected entry, and the key bindings at the bottom. Every view is also in
 the command palette (ctrl+p).
 """
@@ -41,6 +41,7 @@ from .backend import Backend
 from .views import CreateView, DepsView, DoctorView, HomeView, SetupView
 from .views.base import View
 from .views.machine import ContextView, PathView
+from .views.system import SystemView
 from .views.templates import TemplatesView
 
 # ///////////////////////////////////////////////////////////////
@@ -107,11 +108,14 @@ DESTINATIONS = (
     Destination(
         "context", "Context menu", "SYSTEM", "Windows context menu and backups"
     ),
+    Destination(
+        "system", "System info", "SYSTEM", "Machine detection and environment refresh"
+    ),
 )
 
 
 def _go_bindings() -> list[Binding]:
-    """Keys 1 to 8 open the sidebar entries; the footer shows one hint."""
+    """Keys 1 to 9 open the sidebar entries; the footer shows one hint."""
     bindings = []
     for index, destination in enumerate(DESTINATIONS, start=1):
         bindings.append(
@@ -120,7 +124,7 @@ def _go_bindings() -> list[Binding]:
                 f"show('{destination.id}')",
                 "go to",
                 show=index == 1,
-                key_display="1-8",
+                key_display="1-9",
             )
         )
     return bindings
@@ -283,6 +287,7 @@ class WommApp(App[None]):
             DepsView(backend, id="deps"),
             PathView(backend, id="path"),
             ContextView(backend, id="context"),
+            SystemView(backend, id="system"),
         ]
 
 

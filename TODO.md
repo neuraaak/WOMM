@@ -31,8 +31,9 @@
   including file modes, drives, categories and custom extensions. Inventories,
   safety backups, restore and cherry-pick preserve file-association scopes.
   Native Windows Terminal validation remains below.
-- [ ] **System:** add the TUI view for detect and refresh-env, and harmonize
-  their inline output.
+- [x] **System:** System info (key 9) runs detection and confirmed Windows
+  process PATH refresh. TUI and CLI share literal report rows with `--plain`.
+  Unix refresh is an explicit no-op; the parent terminal is never refreshed.
 - [ ] **Small terminals:** adapt layouts below 100 × 30.
 - [ ] **Windows Terminal:** manually validate mouse input, colors, glyphs,
   and real PATH / context-menu operations on Windows.

@@ -81,6 +81,7 @@ not a rewrite of the rendering, but an application shell around it.
 | 9 | PATH: inventory, add/remove and backups | real data; confirmed before/after previews |
 | 11 | Context menu: tree, register/unregister, quick setup and backups | real Windows interfaces; confirmed previews |
 | 13–14 | Templates: catalog, history and confirmed operations | real list/show/add/remove/rollback/update diff/init |
+| 16–17 | System info: detection and confirmed environment refresh | real detection, Windows process PATH refresh |
 | 10 | Command palette | built |
 
 ### 1. Overview: logo, runtime and dependency cards, shortcuts
@@ -202,7 +203,7 @@ table and its summary remain in the scrollback.
 4. **Order of the views** as planned: PATH and context menu after the tests
    of their services.
 5. **Compact layout** for a native 120×36 console: one status line, a narrow
-   sidebar with keys 1-8, dense cards, the footer for key hints. Direct
+   sidebar with keys 1-9, dense cards, the footer for key hints. Direct
    commands render inline in the shell (Rich Live, since Textual inline
    does not run on Windows), `--plain` for pipes and CI.
 
@@ -250,6 +251,17 @@ table and its summary remain in the scrollback.
 ![Template catalog and history](screens/13-templates.svg)
 
 ![Template update confirmation and diff](screens/14-template-update.svg)
+
+### System info
+
+Key `9` adds System info while keeping keys `1`–`8` unchanged. The TUI and
+`system detect|refresh-env --plain` share literal report rows. Windows refresh
+is confirmed and applies only to WOMM and future child commands. Unix refresh
+is a no-op; shell profiles are never sourced by this action.
+
+![System detection](screens/16-system.svg)
+
+![Environment refresh confirmation](screens/17-system-confirm.svg)
 
 ## 9. Current limits
 

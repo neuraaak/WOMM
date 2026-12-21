@@ -255,14 +255,20 @@ def render_environment_refresh_result(
             (from ``verify_environment_refresh()``).
     """
     if result.success:
+        if not result.path_refreshed:
+            ezprinter.warning(result.message or "No PATH change was applied")
+            ezprinter.tip(
+                "Reload shell configuration in your shell or open a new terminal"
+            )
+            return
         if accessible:
             print()
             ezprinter.tip(
-                "Recent PATH additions should now be accessible in this terminal session"
+                "PATH additions are available to WOMM and its future child commands; the parent terminal is unchanged"
             )
         else:
             ezprinter.warning(
-                "Environment refreshed but changes may not be accessible in current session"
+                "WOMM process refreshed; command accessibility was not verified"
             )
             ezprinter.tip(
                 "Solution: Restart your terminal or open a new command prompt"

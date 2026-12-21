@@ -7,6 +7,19 @@ and refresh your environment after a change.
 
 - WOMM installed — see [Get started](../get-started.md).
 
+## Terminal interface
+
+Run `womm`, then open **System info** (key `9`). Detection lists machine,
+Python, shell, package-manager and development-environment information, plus
+recommendations. `r` reruns detection without changing the environment.
+
+On Windows, **Refresh env** (`ctrl+r`) asks for confirmation before reloading
+PATH from the machine and user registry values into WOMM's process. Escape
+cancels without refreshing. Later operations launched from this running TUI
+inherit that PATH; the parent terminal and registry values are unchanged.
+The report distinguishes a successful refresh from an unverified `womm`
+command. On Unix, the refresh button is disabled with shell-specific guidance.
+
 ## 📝 Steps
 
 1. Ask WOMM about itself:
@@ -26,17 +39,27 @@ and refresh your environment after a change.
     womm system detect
     ```
 
-3. On Windows, after installing a tool or changing your PATH, refresh the
-   environment without opening a new terminal:
+3. On Windows, check registry-based PATH refresh and WOMM accessibility in
+   the command process:
 
     ```bash
     womm system refresh-env
     ```
 
+Both System commands accept `--plain`; pipes and CI use plain rows
+automatically. The detection and refresh reports share their rows with the TUI.
+
+`refresh-env` changes only its own process and child commands. A standalone CLI
+invocation exits afterward; it cannot update the terminal that launched it.
+Open a new terminal to pick up persistent PATH changes for future CLI commands.
+On Unix, the command reports a no-op and does not source shell profiles. Reload
+configuration in your shell itself when needed.
+
 ## ✅ Result
 
 You know which installation of WOMM is answering, where its data lives, and
-which tools it can see. Nothing on your machine was modified.
+which tools it can see. Detection changes nothing; a confirmed Windows refresh
+updates only the running WOMM process PATH.
 
 If `womm doctor` reports a data directory that is not writable, or no `womm` on
 your PATH, see [Troubleshooting](../troubleshooting.md).
