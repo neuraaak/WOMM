@@ -138,7 +138,7 @@ uv run ruff check .        # lint
 uv run ruff format .       # format
 uv run ty check .          # type check
 uv run lint-imports        # layer contracts
-uv run mkdocs serve        # preview the documentation
+uv run poe docs        # preview the documentation
 ```
 
 ---

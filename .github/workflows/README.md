@@ -13,8 +13,14 @@ versioned documentation on GitHub Pages.
 
 ## Documentation deployment
 
-`04-docs.yml` builds the site with MkDocs and uses Mike to store published
-versions on `gh-pages`:
+`04-docs.yml` builds the site with Zensical (using `mkdocs.yml`) and uses the
+Zensical-compatible `squidfunk/mike` fork to store published versions on
+`gh-pages`. Its commit is pinned in `pyproject.toml` and `uv.lock`; search and
+section indexes are built into Zensical, without MkDocs plugins. Jobs syncing
+this Git dependency allow builds so clean runners can build Mike from its pinned
+source; native test jobs still use wheel-only installs for their test group.
+
+Deployment modes:
 
 | `tag_action` | Result                                                                    |
 | ------------ | ------------------------------------------------------------------------- |
@@ -26,10 +32,6 @@ The release cascade in `02-tag-sync.yml` runs documentation **after** package
 publishing. A pull request only builds the site and receives no write access.
 Manual runs of `04-docs.yml` default to `preview`. Deploying `create` or `skip`
 manually requires selecting `main` and the corresponding action.
-
-The current `v4.0.0` tag predates Mike. After merging this workflow, run
-`04 · Docs` manually on `main` with `tag_action=create` and `version=4.0.0` to
-publish the first `latest` version. Later releases update it automatically.
 
 GitHub Pages must use **Deploy from a branch**, with `gh-pages` as the branch
 and `/ (root)` as the folder.

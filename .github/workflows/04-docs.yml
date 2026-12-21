@@ -1,6 +1,8 @@
 name: 04 · Docs
 
-# Pull requests validate the site; the release cascade deploys it with mike.
+# Zensical reads mkdocs.yml natively; the pinned squidfunk/mike fork builds
+# versioned sites with Zensical and stores them on gh-pages.
+# Pull requests validate only; release deployment remains gated on main.
 on:
   pull_request:
     branches: [main]
@@ -42,7 +44,7 @@ jobs:
         with:
           python-version: "3.13"
           enable-cache: true
-      - run: uv sync --frozen --no-build --group docs
+      - run: uv sync --frozen --group docs
       - name: Build docs
         run: uv run --no-sync poe docs-build
 
@@ -64,7 +66,7 @@ jobs:
         with:
           python-version: "3.13"
           enable-cache: true
-      - run: uv sync --frozen --no-build --group docs
+      - run: uv sync --frozen --group docs
       - name: Resolve docs version
         id: docs_version
         env:
@@ -72,6 +74,10 @@ jobs:
         run: |
           VERSION="${INPUT_VERSION:-$(uv run --no-sync poe -q read-version)}"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+      # The fork invokes `zensical build` as a subprocess. Keep the synced
+      # environment on PATH for all Mike commands.
+      - name: Expose documentation tools
+        run: echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
       - name: Configure git
         run: |
           git config user.name "github-actions[bot]"

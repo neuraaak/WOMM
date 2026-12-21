@@ -82,9 +82,9 @@ test = [
     "grimp>=3.20,<4",
 ]
 docs = [
-    "mkdocs>=1.6.1,<2",
-    "mkdocs-material>=9.8.2,<10",
-    "mkdocs-section-index>=0.3.12,<0.4",
+    # Zensical reads mkdocs.yml; search and section indexes are built in.
+    "zensical>=0.0.74,<0.2",
+    # Zensical-compatible Mike fork, pinned below and in uv.lock.
     "mike>=2.2.0,<3",
     "pymdown-extensions>=14.0,<15",
     "git-cliff>=2.12,<3",
@@ -140,6 +140,11 @@ womm = "womm.cli:main"
 # Cross-platform command aliases executed through the existing uv environment
 # ///////////////////////////////////////////////////////////////
 
+# Versioned gh-pages deployment, matching the Flash-Excel migration.
+# Transitional until Zensical provides native versioning.
+[tool.uv.sources]
+mike = { git = "https://github.com/squidfunk/mike.git", rev = "c6935e99fd13a3a4e752393febf08f69940e337c" }
+
 [tool.poe.executor]
 type = "uv"
 no-sync = true
@@ -162,8 +167,8 @@ test-all = { cmd = "pytest -m ''", help = "Run all tests, including native E2E i
 test-parallel = { cmd = "pytest -n auto", help = "Run tests in parallel" }
 pre-commit = { cmd = "pre-commit run --all-files", help = "Run every pre-commit hook" }
 sync-version = { cmd = "python .scripts/dev/update_version.py", help = "Synchronize _version.py with pyproject.toml" }
-docs-build = { cmd = "mkdocs build --strict", help = "Build the documentation site" }
-docs = { cmd = "mkdocs serve", help = "Serve the documentation locally" }
+docs-build = { cmd = "zensical build --clean --strict", help = "Build the documentation site" }
+docs = { cmd = "zensical serve", help = "Serve the documentation locally" }
 build = { cmd = "uv build", help = "Build the wheel and the sdist" }
 # Machine-readable version for CI: the single source the workflows read,
 # instead of each one re-implementing a grep/sed on pyproject.toml.

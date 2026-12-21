@@ -47,6 +47,10 @@ Native Windows Terminal validation and final release approval are pending.
 - Browser mode is deferred beyond 6.0.0; exploration is tracked in
   [#65](https://github.com/neuraaak/WOMM/issues/65).
 
+- The documentation site now builds with Zensical. Versioned GitHub Pages
+  deployment uses the Zensical-compatible Mike fork; existing published
+  versions and the `latest` / `dev` routes are retained (#24).
+
 ### Fixed
 
 - Command-level `-v` enables DEBUG without the "Ezpl configuration is locked"

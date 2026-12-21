@@ -40,6 +40,10 @@
   show a resize hint; answers, running tasks and journals survive resizing.
 - [ ] **Windows Terminal:** manually validate mouse input, colors, glyphs,
   and real PATH / context-menu operations on Windows.
+- [x] **Documentation migration:** Zensical replaces Material for MkDocs;
+  the pinned Zensical-compatible Mike fork keeps versioned docs and aliases.
+  Search, section indexes, changelog rendering and local deployment verified
+  (resolves #24 when PR #64 merges).
 - [x] **Release preparation:** bump package/runtime/lock versions to 6.0.0,
   record official tool versions and prepare release notes.
 - [ ] **Release 6.0.0:** complete native Windows Terminal validation, review
@@ -58,12 +62,3 @@
   clipboard support, disconnects and access requirements, then record a
   support decision. Deferred from PR #64; not a 6.0.0 release prerequisite
   ([#65](https://github.com/neuraaak/WOMM/issues/65)).
-
-## Documentation
-
-- [ ] Migrate the documentation site from Material for MkDocs to Zensical
-  before **2027-05-05**. Check compatibility with search, section-index,
-  mike, pymdown-extensions and the git-cliff changelog; adapt the site
-  configuration, docs dependencies, workflow and Poe tasks. Until then,
-  keep `mkdocs>=1.6.1,<2`
-  ([#24](https://github.com/neuraaak/WOMM/issues/24)).

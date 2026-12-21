@@ -78,7 +78,7 @@ jobs:
           python-version: "3.13"
           enable-cache: true
 
-      - run: uv sync --frozen --no-build --group dev
+      - run: uv sync --frozen --group dev
 
       # The caller's input must agree with pyproject.toml, or the artifact would
       # be published under a number that is not the one the tag points at.

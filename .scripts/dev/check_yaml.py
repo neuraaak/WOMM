@@ -23,7 +23,7 @@ for path in sys.argv[1:]:
             # compose(), not load(): it builds the node graph and so catches
             # every syntax error, without *constructing* Python objects. That
             # matters for mkdocs.yml, whose `!!python/name:` tags would
-            # otherwise require mkdocs-material to be installed — it lives in
+            # otherwise require Zensical to be installed — it lives in
             # the `docs` group, which pre-commit does not sync.
             yaml.compose(f)
     except yaml.YAMLError as exc:
