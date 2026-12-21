@@ -1,6 +1,7 @@
 # Backlog — WOMM
 
-> Open GitHub issues checked against `main` (`28b0fd6`, release 5.11.0).
+> Long-term backlog tracks open GitHub issues; the temporary checklist below
+> tracks the ongoing 6.0.0 work in PR #64.
 > Each item links to its GitHub issue, which holds the detailed scope.
 > Finished items are removed.
 
@@ -39,8 +40,6 @@
   show a resize hint; answers, running tasks and journals survive resizing.
 - [ ] **Windows Terminal:** manually validate mouse input, colors, glyphs,
   and real PATH / context-menu operations on Windows.
-- [ ] **Browser mode:** decide whether to support `textual serve` or another
-  approach, then implement it if retained.
 - [ ] **Release 6.0.0:** bump the version, write release notes, finish user
   documentation and captures, and finalize PR #64.
 - [x] **Existing verbose-mode bug:** `-v` now enables DEBUG through the
@@ -48,6 +47,14 @@
   locked" warning. The lock is restored even when a level change fails.
 
 ---
+
+## Long-term interface work
+
+- [ ] Evaluate an optional browser interface after 6.0.0: prototype local
+  `textual serve`, assess user value, host-machine operations, keyboard and
+  clipboard support, disconnects and access requirements, then record a
+  support decision. Deferred from PR #64; not a 6.0.0 release prerequisite
+  ([#65](https://github.com/neuraaak/WOMM/issues/65)).
 
 ## Documentation
 

@@ -196,7 +196,9 @@ table and its summary remain in the scrollback.
 ## 7. Decisions (2026-12-20)
 
 1. **Entry point.** `womm` alone opens the interface in the terminal. A
-   browser mode (`textual serve` or another way) is to be decided.
+   browser interface is deferred beyond 6.0.0 and tracked in
+   [#65](https://github.com/neuraaak/WOMM/issues/65), starting with a local
+   `textual serve` prototype and a support decision. It does not block release.
 2. **Dependency.** Textual and textual-autocomplete are core dependencies;
    the CLI migration ships as **6.0.0**.
 3. **InquirerPy** is replaced by native Textual forms, with completion from
