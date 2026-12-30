@@ -19,21 +19,34 @@ strict: true
 
 theme:
   name: material
+  custom_dir: overrides
   language: en
   palette:
-    - scheme: default
+    - media: "(prefers-color-scheme)"
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-auto
+        name: Switch to light mode
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
       primary: indigo
       accent: indigo
       toggle:
         icon: material/brightness-7
         name: Switch to dark mode
-    - scheme: slate
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
       primary: indigo
       accent: indigo
       toggle:
         icon: material/brightness-4
-        name: Switch to light mode
+        name: Switch to system preference
   features:
+    - announce.dismiss
+    - navigation.instant
+    - navigation.instant.prefetch
+    - navigation.instant.progress
     - navigation.tabs
     - navigation.tabs.sticky
     - navigation.sections
@@ -41,18 +54,23 @@ theme:
     - navigation.top
     - navigation.footer
     - navigation.indexes
+    - navigation.tracking
     - search.suggest
     - search.highlight
     - search.share
+    - content.action.edit
     - content.code.copy
+    - content.code.select
     - content.code.annotate
+    - content.footnote.tooltips
     - content.tabs.link
+    - content.tooltips
     - toc.follow
   icon:
     repo: fontawesome/brands/github
     edit: material/pencil
     view: material/eye
-  logo: assets/logo.png
+  logo: assets/logo-min.png
   favicon: assets/favicon.ico
 
 # ///////////////////////////////////////////////////////////////
@@ -108,10 +126,22 @@ markdown_extensions:
   - pymdownx.inlinehilite
   - pymdownx.tabbed:
       alternate_style: true
-  - pymdownx.snippets
+  - pymdownx.snippets:
+      check_paths: true
+      base_path: ['.', 'docs']
   - pymdownx.emoji:
       emoji_index: !!python/name:zensical.extensions.emoji.twemoji
       emoji_generator: !!python/name:zensical.extensions.emoji.to_svg
+  - pymdownx.magiclink:
+      repo_url_shorthand: true
+      user: neuraaak
+      repo: WOMM
+  # Hovering an internal link shows the section it points to.
+  - zensical.extensions.preview:
+      targets:
+        include:
+          - "*.md"
+          - "**/*.md"
   - pymdownx.keys
   - pymdownx.mark
   - pymdownx.smartsymbols
@@ -141,8 +171,20 @@ extra:
     - icon: fontawesome/brands/python
       link: https://pypi.org/project/womm-cli/
       name: PyPI Package
+
 extra_css:
-  - stylesheets/extra.css
+  - stylesheets/ez-base.css
+  - stylesheets/theme.css
+
+# Sortable tables, re-initialised on each page through document$ (instant
+# navigation). Only plain Markdown tables (no class) are made sortable.
+# tablesort 5.3.0 (MIT) is vendored so the site loads nothing from a CDN.
+extra_javascript:
+  - javascripts/vendor/tablesort.min.js
+  - javascripts/vendor/tablesort.number.min.js
+  - javascripts/tablesort.js
+  - javascripts/create-demo.js
+  - javascripts/command-generator.js
 
 copyright: >
   Copyright &copy; 2026 Neuraaak -

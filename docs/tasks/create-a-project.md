@@ -3,6 +3,13 @@
 Start a new project from a template in the catalog. WOMM asks the template's
 questions, writes the files, and optionally prepares the environment.
 
+## Build your command
+
+Choose what you want to create: the command follows your answers. Only what
+differs from the template defaults is written.
+
+--8<-- "includes/command-generator.md"
+
 ## Terminal interface
 
 Run `womm`, then open **Create** (key `2`). Choose the official Python or

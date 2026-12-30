@@ -9,7 +9,14 @@ workflow, not a reusable workflow: it is the only OIDC upload implementation.
 02-tag-sync      <- CI -> tag decision -> dispatch 03 (separate run)
 03-publish       <- validate/build -> optional upload -> call 04
 04-docs          <- versioned / unreleased / preview docs
+06-macos         <- macOS tests on PRs, informative, outside the release chain
+07-weekly-audit  <- Monday security scan of main, even without changes
 ```
+
+**CI result** (in `01`) is the only status check to require in the branch
+rules. It fails if a blocking job fails, is cancelled or is skipped, native
+tests included. `Security scan` is part of it: a known CVE blocks every PR and
+release until it is fixed. Only the macOS tests are left out.
 
 ## Modes
 
@@ -99,7 +106,7 @@ is idempotent and never runs on `preview`.
 
 ## Test execution policy (#45)
 
-Fast tests run on every Linux/Windows × Python 3.13/3.14 pair, with the
+Fast tests run on every Linux/Windows × Python 3.13/3.14/3.15 pair, with the
 60% coverage gate. Native slow tests run separately on both Linux and Windows,
 using only the minimum supported Python (3.13).
 
@@ -117,24 +124,26 @@ only; they do not tag, publish or deploy.
 | --- | --- | --- |
 | Ubuntu 24.04 | 3.13 | fast |
 | Ubuntu 24.04 | 3.14 | fast |
-| Windows | 3.13 | fast |
-| Windows | 3.14 | fast |
+| Ubuntu 24.04 | 3.15 | fast |
+| Windows 2025 | 3.13 | fast |
+| Windows 2025 | 3.14 | fast |
+| Windows 2025 | 3.15 | fast |
 | Ubuntu 24.04 | 3.13 | slow (smoke on PRs, full nightly/before release) |
-| Windows | 3.13 | slow-python (26 full-suite cases) |
-| Windows | 3.13 | slow-javascript-templates (20 full-suite cases) |
-| Windows | 3.13 | slow-javascript-setup (10 full-suite cases) |
-| Windows | 3.13 | slow-updates (12 full-suite cases) |
+| Windows 2025 | 3.13 | slow-python (27 full-suite cases, one skipped) |
+| Windows 2025 | 3.13 | slow-javascript-templates (20 full-suite cases) |
+| Windows 2025 | 3.13 | slow-javascript-setup (10 full-suite cases) |
+| Windows 2025 | 3.13 | slow-updates (12 full-suite cases) |
 
 Native jobs explicitly install additional package managers where needed and
 fail if required executables are missing. Every test cell uploads its own
 JUnit report and prints all durations; Windows artifact names include the
-shard to prevent collisions. Native cells run without coverage; the four
+shard to prevent collisions. Native cells run without coverage; the six
 fast checks retain the 60% gate.
 
-The former `Tests (windows-latest, slow, Python 3.13)` check becomes four
-checks with `slow-python`, `slow-javascript-templates`,
-`slow-javascript-setup` and `slow-updates`. Update branch protection if it
-requires the old name. Fast checks and the Linux slow check keep their names.
+Checks are named `Tests (Python 3.13, ubuntu-24.04)`, as in the other
+repositories. Native tests add a suffix: `slow` on Linux, and `slow-python`,
+`slow-javascript-templates`, `slow-javascript-setup` or `slow-updates` on
+Windows.
 `slow` describes the test category, not whether smoke or full selection ran.
 
 Compare several PR runs against the original Windows slow baseline of
@@ -184,5 +193,5 @@ suite remains unchanged:
 uv run pytest -m slow --native-shard javascript-setup --no-cov -n 0
 ```
 
-The initial partition is disjoint and covers all 68 existing native cases.
+The initial partition is disjoint and covered all 68 native cases of its time.
 The five existing PR smoke cases are also covered exactly once per OS.

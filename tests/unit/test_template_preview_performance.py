@@ -1,5 +1,6 @@
 """Large template reviews stay responsive and skip dependency subtrees."""
 
+import asyncio
 import os
 from dataclasses import replace
 from pathlib import Path
@@ -102,7 +103,8 @@ def test_preview_worker_shows_activity_while_ui_remains_responsive():
             await pilot.pause()
             view.action_run()
             await pilot.pause()
-            assert started.is_set()
+            # The worker thread can start after the UI is idle again.
+            assert await asyncio.to_thread(started.wait, 10)
             assert "Preparing preview" in str(
                 view.query_one("#template-status", Label).render()
             )

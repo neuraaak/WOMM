@@ -3,10 +3,9 @@
 What changed for you, newest version first. The full technical history, commit
 by commit, is in the [changelog](changelog.md).
 
-## 6.0.0 — Unreleased
+## 6.0.0 — 2026-12-21
 
 Prepared in [PR #64](https://github.com/neuraaak/WOMM/pull/64).
-Native Windows Terminal validation and final release approval are pending.
 
 ### Breaking changes and migration
 
