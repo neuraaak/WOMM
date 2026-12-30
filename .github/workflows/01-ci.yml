@@ -81,7 +81,7 @@ jobs:
       - run: uv run --no-sync poe security
 
   test:
-    name: Tests (${{ matrix.os }}, ${{ matrix.suite }}, Python ${{ matrix.python }})
+    name: Tests (Python ${{ matrix.python }}, ${{ matrix.os }}${{ matrix.suite == 'slow' && ', slow' || '' }})
     needs: [quality, type-check]
     env:
       PYTHONUNBUFFERED: "1"
@@ -95,13 +95,14 @@ jobs:
         # Fast tests cover every OS/Python pair. Native slow tests use the
         # minimum supported Python on both OSes: smoke cases on PRs, full
         # coverage of native profiles nightly and before tagging/publishing.
+        # macOS runs in 06, outside the gate.
         include:
           - os: ubuntu-24.04
             python: "3.13"
             suite: fast
             timeout: 25
             command: poe test-ci -m "not slow"
-          - os: windows-latest
+          - os: windows-2025
             python: "3.13"
             suite: fast
             timeout: 15
@@ -120,8 +121,18 @@ jobs:
             suite: fast
             timeout: 25
             command: poe test-ci -m "not slow"
-          - os: windows-latest
+          - os: windows-2025
             python: "3.14"
+            suite: fast
+            timeout: 15
+            command: poe test-ci -m "not slow"
+          - os: ubuntu-24.04
+            python: "3.15"
+            suite: fast
+            timeout: 25
+            command: poe test-ci -m "not slow"
+          - os: windows-2025
+            python: "3.15"
             suite: fast
             timeout: 15
             command: poe test-ci -m "not slow"
@@ -179,9 +190,9 @@ jobs:
         run: python .scripts/dev/summarize_native_tests.py test-results.xml
 
   windows-native:
-    name: Tests (windows-latest, slow-${{ matrix.shard }}, Python 3.13)
+    name: Tests (Python 3.13, windows-2025, slow-${{ matrix.shard }})
     needs: [quality, type-check]
-    runs-on: windows-latest
+    runs-on: windows-2025
     timeout-minutes: 60
     permissions:
       contents: read
@@ -244,7 +255,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: coverage-windows-latest-slow-${{ matrix.shard }}-3.13
+          name: coverage-windows-2025-slow-${{ matrix.shard }}-3.13
           path: |
             test-results.xml
             coverage.xml
@@ -254,3 +265,30 @@ jobs:
       - name: Summary
         if: always()
         run: python .scripts/dev/summarize_native_tests.py test-results.xml
+
+  # Single required check for the branch rules: it gathers every blocking job,
+  # so the matrix can change without touching the GitHub settings. macOS (06)
+  # stays out of it. `always()` is needed: a skipped required check would count
+  # as passed.
+  result:
+    name: CI result
+    if: always()
+    needs: [quality, type-check, security, test, windows-native]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Require all blocking checks to succeed
+        env:
+          CHECK_RESULTS: ${{ toJSON(needs) }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+
+          results = json.loads(os.environ["CHECK_RESULTS"])
+          failed = [name for name, check in results.items() if check["result"] != "success"]
+          if failed:
+              raise SystemExit("Blocking checks did not succeed: " + ", ".join(failed))
+          print("All blocking checks passed")
+          PY

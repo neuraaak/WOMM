@@ -32,7 +32,7 @@ def test_ci_runs_all_windows_shards_on_separate_serial_runners_before_tagging():
     shards = native["strategy"]["matrix"]["include"]
     assert {row["shard"] for row in shards} == set(NATIVE_SHARDS)
     assert len(shards) == len(NATIVE_SHARDS)
-    assert native["runs-on"] == "windows-latest"
+    assert native["runs-on"] == "windows-2025"
     assert native["strategy"]["fail-fast"] is False
     commands = [s.get("run", "") for s in native["steps"]]
     assert any("--native-shard ${{ matrix.shard }} -n 0" in cmd for cmd in commands)
@@ -49,6 +49,10 @@ def test_ci_runs_all_windows_shards_on_separate_serial_runners_before_tagging():
         if row["suite"] == "slow"
     ]
     assert [(row["os"], row["workers"]) for row in linux] == [("ubuntu-24.04", 2)]
+    result = ci["jobs"]["result"]
+    assert result["name"] == "CI result"
+    assert result["if"] == "always()"
+    assert set(result["needs"]) == set(ci["jobs"]) - {"install-deps", "result"}
     release = yaml.safe_load(
         (root / ".github/workflows/02-tag-sync.yml").read_text(encoding="utf-8")
     )
