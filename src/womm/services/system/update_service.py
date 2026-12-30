@@ -78,15 +78,34 @@ def is_newer(candidate: str, current: str) -> bool:
     return _as_tuple(candidate) > _as_tuple(current)
 
 
+def _prefix_parts() -> set[str]:
+    # Split on both separators: Path() keeps a Windows path whole on POSIX.
+    return set(re.split(r"[\\/]", sys.prefix.lower()))
+
+
 def upgrade_command() -> str:
     """Return the command that upgrades the running installation."""
-    # Split on both separators: Path() keeps a Windows path whole on POSIX.
-    parts = set(re.split(r"[\\/]", sys.prefix.lower()))
+    parts = _prefix_parts()
     if "uv" in parts and "tools" in parts:
         return f"uv tool upgrade {PACKAGE_NAME}"
     if "pipx" in parts:
         return f"pipx upgrade {PACKAGE_NAME}"
     return f"python -m pip install --upgrade {PACKAGE_NAME}"
+
+
+def install_extra_command(extra: str) -> str:
+    """Return the command that adds an optional extra to this installation.
+
+    Args:
+        extra: Extra declared by the package, such as ``serve``.
+    """
+    parts = _prefix_parts()
+    requirement = f'"{PACKAGE_NAME}[{extra}]"'
+    if "uv" in parts and "tools" in parts:
+        return f"uv tool install {requirement}"
+    if "pipx" in parts:
+        return f"pipx install --force {requirement}"
+    return f"python -m pip install {requirement}"
 
 
 def latest_release(*, now: float | None = None) -> str | None:

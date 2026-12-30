@@ -12,9 +12,10 @@ One page per task, in the order you usually meet them.
 
 ## 📝 Your machine
 
-| Task                                                            | When you need it                                           |
-| :-------------------------------------------------------------- | :--------------------------------------------------------- |
-| [Check what WOMM needs](check-dependencies.md)                  | Find out which runtimes and package managers are available |
-| [Manage your PATH](manage-your-path.md)                         | Add or remove a directory, and undo it from a backup       |
-| [Use the Windows context menu](use-the-windows-context-menu.md) | Right-click entries for your tools, and their backups      |
-| [Diagnose your installation](diagnose-your-installation.md)     | Check what WOMM resolves, and refresh your environment     |
+| Task                                                                | When you need it                                           |
+| :------------------------------------------------------------------ | :--------------------------------------------------------- |
+| [Check what WOMM needs](check-dependencies.md)                      | Find out which runtimes and package managers are available |
+| [Manage your PATH](manage-your-path.md)                             | Add or remove a directory, and undo it from a backup       |
+| [Use the Windows context menu](use-the-windows-context-menu.md)     | Right-click entries for your tools, and their backups      |
+| [Diagnose your installation](diagnose-your-installation.md)         | Check what WOMM resolves, and refresh your environment     |
+| [Use the interface in a browser](use-the-interface-in-a-browser.md) | Open the interface in a tab instead of the terminal        |

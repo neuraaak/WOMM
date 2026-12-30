@@ -125,9 +125,21 @@ confirm. `init -I` then offers to register the new skeleton.
 | `womm doctor`             | Report the installed runtime; changes nothing    |
 | `womm system detect`      | Detect system information and available tools    |
 | `womm system refresh-env` | Refresh the environment variables (Windows only) |
+| `womm serve`              | Open the interface in a browser, locally         |
 | `womm docs`               | Open docs for the installed WOMM version         |
 | `womm --version`, `-v`    | Print the version                                |
 
 `womm docs` targets the numbered documentation for the installed version,
 not `latest`. If no browser is available, it prints the URL. A version being
 tested from a development branch may not have published documentation yet.
+
+### `womm serve` options
+
+| Option              | Effect                                               |
+| :------------------ | :--------------------------------------------------- |
+| `-p, --port NUMBER` | Local port to listen on, `8000` by default           |
+| `--no-open`         | Print the address without opening the default browser |
+
+It needs the `serve` optional dependencies and only accepts connections from
+the same machine — see
+[Use the interface in a browser](../tasks/use-the-interface-in-a-browser.md).

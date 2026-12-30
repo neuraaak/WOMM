@@ -3,6 +3,17 @@
 What changed for you, newest version first. The full technical history, commit
 by commit, is in the [changelog](changelog.md).
 
+## 6.1.0 — 2026-12-30
+
+### Added
+
+- `womm serve` opens the interface in a browser tab, on this machine only.
+  Reloading or closing the tab does not interrupt a running operation. It needs
+  optional dependencies: `uv tool install "womm-cli[serve]"`. See
+  [Use the interface in a browser](tasks/use-the-interface-in-a-browser.md)
+  (#65).
+- Python 3.15 is supported and tested on Linux, Windows and macOS.
+
 ## 6.0.0 — 2026-12-21
 
 Prepared in [PR #64](https://github.com/neuraaak/WOMM/pull/64).

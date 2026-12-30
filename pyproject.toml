@@ -14,7 +14,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "womm-cli"
-version = "6.0.0"
+version = "6.1.0"
 description = "Create and configure Python and JavaScript projects from templates, manage the user PATH and Windows context menu"
 readme = "README.md"
 license = { text = "MIT" }
@@ -60,6 +60,10 @@ dependencies = [
     "json-five~=1.1.2",
 ]
 
+# `womm serve`. Below 1.2: the server subclasses textual-serve's classes.
+[project.optional-dependencies]
+serve = ["textual-serve>=1.1.3,<1.2"]
+
 # /////////////////////////////////////////////////////////////////////
 # 🛠️ DEPENDENCY GROUPS
 # Development, test and docs tooling (PEP 735).
@@ -82,6 +86,8 @@ test = [
     "pytest-timeout>=2.4,<3",
     "import-linter>=2.17,<3",
     "grimp>=3.20,<4",
+    # The `serve` extra: the tests run the browser server.
+    "textual-serve>=1.1.3,<1.2",
 ]
 docs = [
     # Zensical reads mkdocs.yml; search and section indexes are built in.

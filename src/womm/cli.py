@@ -207,6 +207,43 @@ def _womm(
 # ///////////////////////////////////////////////////////////////
 
 
+@womm.command("serve")
+def _serve(
+    port: Annotated[
+        int,
+        typer.Option("--port", "-p", min=1, max=65535, help="Local port to use."),
+    ] = 8000,
+    open_browser: Annotated[
+        bool,
+        typer.Option("--open/--no-open", help="Open the default browser."),
+    ] = True,
+) -> None:
+    """Open the interface in a browser, on this machine only."""
+    try:
+        from .tui.web import HOST, serve
+    except ModuleNotFoundError as error:
+        if error.name not in ("aiohttp", "textual_serve"):
+            raise
+        from .services.system.update_service import install_extra_command
+
+        typer.echo(
+            "Error: womm serve needs optional dependencies.\n"
+            f"Install them with: {install_extra_command('serve')}",
+            err=True,
+        )
+        raise typer.Exit(1) from error
+
+    try:
+        serve(port, open_browser, typer.echo)
+    except OSError as error:
+        typer.echo(
+            f"Error: cannot listen on {HOST}:{port} ({error.strerror}). "
+            "Choose another port with --port.",
+            err=True,
+        )
+        raise typer.Exit(1) from error
+
+
 womm.command("docs")(docs_command)
 womm.command("doctor")(doctor_cmd)
 womm.command("create", no_args_is_help=True)(create_command)
