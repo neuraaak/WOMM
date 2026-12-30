@@ -78,7 +78,9 @@ of review dialogs and native CLI forms.
 Below 60 columns or 18 rows, the TUI shows a resize hint and blocks new
 confirmations. Existing tasks keep running and inputs, selections and logs
 are retained when the window grows again. Escape still cancels an open dialog.
-Explicit inline commands and `--plain` remain available in smaller shells.
+Explicit inline commands and `--plain` remain available in smaller shells, and
+`womm serve` opens the same interface
+[in a browser](tasks/use-the-interface-in-a-browser.md).
 
 ## ✅ Result
 

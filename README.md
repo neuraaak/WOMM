@@ -91,8 +91,10 @@ womm path list|add|remove|backup    # inspect and manage your PATH
 womm context register|list|unregister|quick-setup|backup  # Windows only
 womm system detect|refresh-env      # system information, Windows refresh
 womm doctor                         # what this installation resolves
+womm serve                          # the interface in a browser, locally
 ```
 
+`womm serve` needs optional dependencies: `uv tool install "womm-cli[serve]"`.
 Every command takes `-h` for its own options. The full list is in the
 [command reference](https://neuraaak.github.io/WOMM/reference/commands/).
 

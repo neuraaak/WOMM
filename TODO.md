@@ -64,13 +64,3 @@
 - [x] **Existing verbose-mode bug:** `-v` now enables DEBUG through the
   application-owned configuration lock, without the "Ezpl configuration is
   locked" warning. The lock is restored even when a level change fails.
-
----
-
-## Long-term interface work
-
-- [ ] Evaluate an optional browser interface after 6.0.0: prototype local
-  `textual serve`, assess user value, host-machine operations, keyboard and
-  clipboard support, disconnects and access requirements, then record a
-  support decision. Deferred from PR #64; not a 6.0.0 release prerequisite
-  ([#65](https://github.com/neuraaak/WOMM/issues/65)).

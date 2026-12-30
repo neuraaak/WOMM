@@ -197,10 +197,9 @@ table and its summary remain in the scrollback.
 
 ## 7. Decisions (2026-12-20)
 
-1. **Entry point.** `womm` alone opens the interface in the terminal. A
-   browser interface is deferred beyond 6.0.0 and tracked in
-   [#65](https://github.com/neuraaak/WOMM/issues/65), starting with a local
-   `textual serve` prototype and a support decision. It does not block release.
+1. **Entry point.** `womm` alone opens the interface in the terminal. The
+   browser interface came later, in 6.1.0: see
+   [Browser interface](#browser-interface).
 2. **Dependency.** Textual and textual-autocomplete are core dependencies;
    the CLI migration ships as **6.0.0**.
 3. **InquirerPy** is replaced by native Textual forms, with completion from
@@ -326,6 +325,38 @@ them from tables and trees underneath. The minimum popup width is 24 columns;
 Textual constrains it inside the screen and scrolls longer lists.
 
 ![Framed PATH action menu](screens/23-select-popup.svg)
+
+## Browser interface
+
+Outcome of [#65](https://github.com/neuraaak/WOMM/issues/65): **kept, as an
+optional and local-only `womm serve`**.
+
+**Users.** People whose terminal is small or lacks mouse and colour support, or
+who prefer a tab. It adds no feature over the terminal, which stays the default.
+
+**Prototype.** `textual-serve` was run as is, in Chromium. Navigation, forms,
+confirmations, resizing and the journal render as in the terminal. What did not
+hold, and what WOMM does instead:
+
+| Finding with `textual-serve` alone | `womm serve` |
+| --- | --- |
+| No access control: any website open in the browser can open the local websocket and drive WOMM | Loopback only, a token per start, and an origin check on the websocket |
+| One application per connection, stopped when the tab closes: a reload interrupts a running setup | A single application, kept without a tab, redrawn in the next one |
+| Two tabs can run the same operation twice | The latest tab takes over |
+| Commands run by WOMM inherit the packet pipes as standard input and output | The pipes are moved to private descriptors |
+| The page needs a click before it takes keys, and `Ctrl+V` does not paste | A short script added to the page |
+
+No alternative was needed: a separate web interface would duplicate every view.
+
+**Limits.** No remote access: it would need accounts, permissions and TLS, for a
+tool that runs commands as its user. `Ctrl+W`, `Ctrl+T` and `Ctrl+N` stay with
+the browser. Copying uses the clipboard API, which browsers allow on
+`127.0.0.1`.
+
+**Cost.** `textual-serve` and `aiohttp` (ten packages), in the `serve` extra
+only. `womm/tui/web.py` subclasses two classes of `textual-serve`, including
+the private `_make_app` and `_process_messages`, hence the `<1.2` bound: review
+that file at each upgrade.
 
 ## Running it
 

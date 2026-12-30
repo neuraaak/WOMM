@@ -20,6 +20,7 @@ from __future__ import annotations
 # ///////////////////////////////////////////////////////////////
 # Standard library imports
 import logging
+import platform
 from collections import deque
 from collections.abc import Iterable
 from dataclasses import dataclass
@@ -178,7 +179,7 @@ class WommApp(App[None]):
             yield Label(f" WOMM {major} ", id="brand")
             yield Button("Menu", id="nav-toggle", compact=True)
             yield Label(DESTINATIONS[0].crumb, id="crumb")
-            yield Label(str(self.backend.cwd), id="cwd")
+            yield Label(self._location(), id="cwd")
             yield Label("", id="alerts")
         yield Label(SIZE_HINT, id="size-warning")
         with Horizontal(id="body"):
@@ -320,6 +321,11 @@ class WommApp(App[None]):
         crumb = next(d.crumb for d in DESTINATIONS if d.id == view_id)
         self.query_one("#crumb", Label).update(crumb)
         self.refresh_bindings()
+
+    def _location(self) -> str:
+        """The directory, with the machine it is on when shown in a browser."""
+        cwd = str(self.backend.cwd)
+        return f"{platform.node()}: {cwd}" if self.is_web else cwd
 
     @staticmethod
     def _sidebar_options() -> list[Option | None]:

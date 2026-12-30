@@ -89,6 +89,7 @@ nav:
       - Manage your PATH: tasks/manage-your-path.md
       - Use the Windows context menu: tasks/use-the-windows-context-menu.md
       - Diagnose your installation: tasks/diagnose-your-installation.md
+      - Use the interface in a browser: tasks/use-the-interface-in-a-browser.md
   - Concepts:
       - The template catalog: concepts/template-catalog.md
       - Dependencies: concepts/dependencies.md
