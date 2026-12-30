@@ -11,6 +11,20 @@ from womm.ui.common.inline_input import InlineKeys
 from womm.ui.common.inline_progress import LiveProgress, PlainProgress, open_progress
 
 
+def _settings(terminal: int) -> list:
+    """Return the terminal attributes, without what the macOS kernel reports.
+
+    macOS raises PENDIN by itself when canonical mode comes back: it is the
+    state of the input queue, not a setting that was left behind.
+    """
+    import termios
+
+    attributes = termios.tcgetattr(terminal)
+    if sys.platform == "darwin":
+        attributes[3] &= ~0x20000000
+    return attributes
+
+
 def test_journal_toggle_retains_literal_recent_lines(monkeypatch):
     keys = iter(["", "l", "l"])
     progress = LiveProgress("Setup", console=Console(file=io.StringIO(), width=120))
@@ -43,7 +57,7 @@ def test_posix_keys_are_nonblocking_and_restore_terminal(monkeypatch, interrupt)
     try:
         with os.fdopen(os.dup(slave), "r") as stream:
             monkeypatch.setattr(sys, "stdin", stream)
-            before = termios.tcgetattr(slave)
+            before = _settings(slave)
             progress = LiveProgress("Setup", console=Console(file=io.StringIO()))
             progress._live.auto_refresh = False
             if interrupt:
@@ -58,7 +72,7 @@ def test_posix_keys_are_nonblocking_and_restore_terminal(monkeypatch, interrupt)
                     # No newline is necessary in cbreak mode.
                     assert progress._keys.poll() == "l"
                     assert progress._keys.poll() == ""
-            assert termios.tcgetattr(slave) == before
+            assert _settings(slave) == before
             assert not progress._keys.active
     finally:
         os.close(master)
@@ -119,13 +133,11 @@ def test_windows_keys_use_nonblocking_console_api(monkeypatch):
 
 @pytest.mark.skipif(os.name == "nt", reason="POSIX pseudo-terminal")
 def test_failed_live_start_restores_terminal(monkeypatch):
-    import termios
-
     master, slave = os.openpty()
     try:
         with os.fdopen(os.dup(slave), "r") as stream:
             monkeypatch.setattr(sys, "stdin", stream)
-            before = termios.tcgetattr(slave)
+            before = _settings(slave)
             progress = LiveProgress("Setup", console=Console(file=io.StringIO()))
 
             def fail():
@@ -134,7 +146,7 @@ def test_failed_live_start_restores_terminal(monkeypatch):
             monkeypatch.setattr(progress._live, "start", fail)
             with pytest.raises(RuntimeError, match="display unavailable"), progress:
                 pytest.fail("Live startup should fail")
-            assert termios.tcgetattr(slave) == before
+            assert _settings(slave) == before
             assert not progress._keys.active
     finally:
         os.close(master)
