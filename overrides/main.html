@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+
+{#- Dismissible announcement bar (theme feature announce.dismiss): once closed,
+    it stays hidden until this text changes. -#}
+{% block announce %}
+  New releases are listed in the
+  <a href="https://neuraaak.github.io/WOMM/latest/release-notes/">release notes</a>.
+  Upgrade with <code>uv tool upgrade womm-cli</code>.
+{% endblock %}

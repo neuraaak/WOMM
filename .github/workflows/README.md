@@ -129,7 +129,7 @@ only; they do not tag, publish or deploy.
 | Windows 2025 | 3.14 | fast |
 | Windows 2025 | 3.15 | fast |
 | Ubuntu 24.04 | 3.13 | slow (smoke on PRs, full nightly/before release) |
-| Windows 2025 | 3.13 | slow-python (26 full-suite cases) |
+| Windows 2025 | 3.13 | slow-python (27 full-suite cases, one skipped) |
 | Windows 2025 | 3.13 | slow-javascript-templates (20 full-suite cases) |
 | Windows 2025 | 3.13 | slow-javascript-setup (10 full-suite cases) |
 | Windows 2025 | 3.13 | slow-updates (12 full-suite cases) |
@@ -193,5 +193,5 @@ suite remains unchanged:
 uv run pytest -m slow --native-shard javascript-setup --no-cov -n 0
 ```
 
-The initial partition is disjoint and covers all 68 existing native cases.
+The initial partition is disjoint and covered all 68 native cases of its time.
 The five existing PR smoke cases are also covered exactly once per OS.

@@ -172,6 +172,8 @@ test-parallel = { cmd = "pytest -n auto", help = "Run tests in parallel" }
 pre-commit = { cmd = "pre-commit run --all-files", help = "Run every pre-commit hook" }
 sync-version = { cmd = "python .scripts/dev/update_version.py", help = "Synchronize _version.py with pyproject.toml" }
 docs-build = { cmd = "zensical build --clean --strict", help = "Build the documentation site" }
+docs-demo = { cmd = "python .scripts/dev/record_docs_demo.py", help = "Record the terminal session of the docs demo (Linux, macOS)" }
+docs-widgets = { cmd = "python .scripts/dev/generate_docs_widgets.py", help = "Generate the interactive docs widgets" }
 docs = { cmd = "zensical serve", help = "Serve the documentation locally" }
 build = { cmd = "uv build", help = "Build the wheel and the sdist" }
 # Machine-readable version for CI: the single source the workflows read,
@@ -224,6 +226,8 @@ exclude = [
     "tests",
     "docs",
     "design",
+    "includes",
+    "overrides",
     "examples",
     "htmlcov",
     ".hooks",
