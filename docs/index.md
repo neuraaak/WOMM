@@ -1,7 +1,7 @@
 # WOMM
 
 [![PyPI version](https://img.shields.io/pypi/v/womm-cli?style=flat&logo=pypi&logoColor=white&cacheSeconds=900)](https://pypi.org/project/womm-cli/)
-[![Python versions](https://img.shields.io/badge/python-3.13%20%7C%203.14-blue?style=flat&logo=python&logoColor=white&cacheSeconds=900)](https://pypi.org/project/womm-cli/)
+[![Python versions](https://img.shields.io/badge/python-3.13%20%7C%203.14%20%7C%203.15-blue?style=flat&logo=python&logoColor=white&cacheSeconds=900)](https://pypi.org/project/womm-cli/)
 [![PyPI status](https://img.shields.io/pypi/status/womm-cli?style=flat&logo=pypi&logoColor=white&cacheSeconds=900)](https://pypi.org/project/womm-cli/)
 [![License](https://img.shields.io/badge/license-MIT-green?style=flat&logo=github&logoColor=white&cacheSeconds=900)](https://github.com/neuraaak/WOMM/blob/main/LICENSE)
 [![CI](https://img.shields.io/github/actions/workflow/status/neuraaak/WOMM/02-tag-sync.yml?branch=main&style=flat&label=ci&logo=githubactions&logoColor=white&cacheSeconds=900)](https://github.com/neuraaak/WOMM/actions/workflows/02-tag-sync.yml?query=branch%3Amain)
