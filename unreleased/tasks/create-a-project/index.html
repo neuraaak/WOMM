@@ -65,7 +65,9 @@
       
     
     
-      <link rel="stylesheet" href="../../stylesheets/extra.css">
+      <link rel="stylesheet" href="../../stylesheets/ez-base.css">
+    
+      <link rel="stylesheet" href="../../stylesheets/theme.css">
     
     <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -96,6 +98,25 @@
     </div>
     <div data-md-component="announce">
       
+        <aside class="md-banner">
+          <div class="md-banner__inner md-grid md-typeset">
+            
+              <button class="md-banner__button md-icon" aria-label="Don't show this again">
+                
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+              </button>
+            
+            
+  New releases are listed in the
+  <a href="https://neuraaak.github.io/WOMM/latest/release-notes/">release notes</a>.
+  Upgrade with <code>uv tool upgrade womm-cli</code>.
+
+          </div>
+          
+            <script>var el=document.querySelector("[data-md-component=announce]");if(el){var content=el.querySelector(".md-typeset");__md_hash(content.innerHTML)===__md_get("__announce")&&(el.hidden=!0)}</script>
+          
+        </aside>
+      
     </div>
     
       <div data-md-color-scheme="default" data-md-component="outdated" hidden>
@@ -111,7 +132,7 @@
   <nav class="md-header__inner md-grid" aria-label="Header">
     <a href="../.." title="WOMM Documentation" class="md-header__button md-logo" aria-label="WOMM Documentation" data-md-component="logo">
       
-  <img src="../../assets/logo.png" alt="WOMM Documentation">
+  <img src="../../assets/logo-min.png" alt="WOMM Documentation">
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -142,9 +163,19 @@
     
     
     
-    <input class="md-option" data-md-color-media="None" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
     
-      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
       </label>
     
@@ -152,9 +183,9 @@
     
     
     
-    <input class="md-option" data-md-color-media="None" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to system preference"  type="radio" name="__palette" id="__palette_2">
     
-      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+      <label class="md-header__button md-icon" title="Switch to system preference" for="__palette_0" hidden>
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
       </label>
     
@@ -430,7 +461,7 @@
   <label class="md-nav__title" for="__drawer">
     <a href="../.." title="WOMM Documentation" class="md-nav__button md-logo" aria-label="WOMM Documentation" data-md-component="logo">
       
-  <img src="../../assets/logo.png" alt="WOMM Documentation">
+  <img src="../../assets/logo-min.png" alt="WOMM Documentation">
 
     </a>
     WOMM Documentation
@@ -651,6 +682,17 @@
       On this page
     </label>
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#build-your-command" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Build your command
+      </span>
+    </span>
+  </a>
+  
+</li>
       
         <li class="md-nav__item">
   <a href="#terminal-interface" class="md-nav__link">
@@ -1354,6 +1396,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#build-your-command" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Build your command
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#terminal-interface" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1554,12 +1607,130 @@
                   
 
   
+    <a href="https://github.com/neuraaak/WOMM/edit/main/docs/tasks/create-a-project.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <span aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20.71 7.04c.39-.39.39-1.04 0-1.41l-2.34-2.34c-.37-.39-1.02-.39-1.41 0l-1.84 1.83 3.75 3.75M3 17.25V21h3.75L17.81 9.93l-3.75-3.75z"/></svg>
+      </span>
+      <span class="md-visually-hidden">Edit this page</span>
+    </a>
+  
   
 
 
 <h1 id="create-a-project">Create a project<a class="headerlink" href="#create-a-project" title="Anchor link to this section">&para;</a></h1>
 <p>Start a new project from a template in the catalog. WOMM asks the template's
 questions, writes the files, and optionally prepares the environment.</p>
+<h2 id="build-your-command">Build your command<a class="headerlink" href="#build-your-command" title="Anchor link to this section">&para;</a></h2>
+<p>Choose what you want to create: the command follows your answers. Only what
+differs from the template defaults is written.</p>
+<!-- Generated by `uv run poe docs-widgets`. Do not edit. -->
+
+<div class="ez-generator">
+<script type="application/json">{"useCases":[{"id":"python","label":"Python package","detail":"Ruff, ty and pytest","values":{"template":"official/python"}},{"id":"django","label":"Django site","detail":"Settings, URLs and a first app","values":{"template":"official/python","python.framework":"django"}},{"id":"react","label":"React app","detail":"Vite, TypeScript and Biome","values":{"template":"official/javascript","javascript.framework":"react","javascript.typescript":true}},{"id":"vue","label":"Vue app","detail":"Vite, TypeScript and ESLint","values":{"template":"official/javascript","javascript.framework":"vue","javascript.typescript":true}}],"groups":[{"label":"Project","fields":[{"name":"template","key":null,"label":"Template","default":"official/python","value":"official/python","choices":[{"value":"official/python","label":"Python"},{"value":"official/javascript","label":"JavaScript or TypeScript"}]},{"name":"project_name","key":"project_name","label":"Project name","when":{"template":["official/python","official/javascript"]},"default":"","value":"my-app"},{"name":"python.package_name","key":"package_name","label":"Importable package name","when":{"template":["official/python"]},"default":"","value":"","hint":"my_app"},{"name":"description","key":"description","label":"One-line project description","when":{"template":["official/python","official/javascript"]},"default":"","value":"","hint":"What the project does"},{"name":"author_name","key":"author_name","label":"Author name","when":{"template":["official/python","official/javascript"]},"default":"","value":"","hint":"Your name"},{"name":"license","key":"license","label":"License","when":{"template":["official/python","official/javascript"]},"default":"MIT","value":"MIT","choices":[{"value":"MIT","label":"MIT"},{"value":"Apache-2.0","label":"Apache-2.0"},{"value":"proprietary","label":"proprietary"}]},{"name":"destination","key":null,"label":"Destination","default":"","value":"","hint":"./my-app"}]},{"label":"Stack and tools","fields":[{"name":"python.use_src_layout","key":"use_src_layout","label":"Use a src/ layout","when":{"template":["official/python"]},"default":true,"value":true},{"name":"python.python_version","key":"python_version","label":"Minimum Python version","when":{"template":["official/python"]},"default":"3.13","value":"3.13","choices":[{"value":"3.13","label":"3.13"},{"value":"3.14","label":"3.14"}]},{"name":"python.use_uv","key":"use_uv","label":"Use uv for dependency management, venv and task running","when":{"template":["official/python"]},"default":true,"value":true},{"name":"python.framework","key":"framework","label":"Framework","when":{"template":["official/python"]},"default":"none","value":"none","choices":[{"value":"none","label":"none"},{"value":"django","label":"django"}]},{"name":"python.tooling","key":"tooling","label":"Lint and formatting tools","when":{"template":["official/python"]},"default":"ruff","value":"ruff","choices":[{"value":"ruff","label":"Ruff (recommended)"},{"value":"black-isort","label":"Black + isort, Ruff for lint only"}]},{"name":"python.type_checker","key":"type_checker","label":"Type checker","when":{"template":["official/python"]},"default":"ty","value":"ty","choices":[{"value":"ty","label":"ty (recommended)"},{"value":"mypy","label":"mypy"},{"value":"pyright","label":"Pyright"}]},{"name":"python.with_tests","key":"with_tests","label":"Include a pytest setup","when":{"template":["official/python"]},"default":true,"value":true},{"name":"python.with_coverage","key":"with_coverage","label":"Include test coverage","when":{"template":["official/python"],"python.with_tests":[true]},"default":true,"value":true},{"name":"python.with_ci","key":"with_ci","label":"Include a GitHub Actions workflow","when":{"template":["official/python"]},"default":true,"value":true},{"name":"with_vscode","key":"with_vscode","label":"Include shared VS Code settings","when":{"template":["official/python","official/javascript"]},"default":true,"value":true},{"name":"javascript.framework","key":"framework","label":"Framework","when":{"template":["official/javascript"]},"default":"none","value":"none","choices":[{"value":"none","label":"none"},{"value":"react","label":"react"},{"value":"vue","label":"vue"}]},{"name":"javascript.typescript","key":"typescript","label":"Use TypeScript","when":{"template":["official/javascript"]},"default":false,"value":false},{"name":"javascript.tooling","key":"tooling","label":"Lint and formatting tools","when":{"template":["official/javascript"],"javascript.framework":["none","react"]},"default":"biome","value":"biome","choices":[{"value":"biome","label":"Biome (recommended)"},{"value":"eslint-prettier","label":"ESLint + Prettier"}]},{"name":"javascript.with_knip","key":"with_knip","label":"Check unused files, exports and dependencies with Knip","when":{"template":["official/javascript"]},"default":false,"value":false},{"name":"javascript.package_manager","key":"package_manager","label":"Package manager","when":{"template":["official/javascript"]},"default":"npm","value":"npm","choices":[{"value":"npm","label":"npm"},{"value":"pnpm","label":"pnpm"},{"value":"yarn","label":"yarn"},{"value":"bun","label":"bun"}]},{"name":"javascript.with_tests","key":"with_tests","label":"Include a Vitest setup","when":{"template":["official/javascript"]},"default":true,"value":true},{"name":"javascript.with_coverage","key":"with_coverage","label":"Include test coverage","when":{"template":["official/javascript"],"javascript.with_tests":[true]},"default":false,"value":false},{"name":"javascript.with_ci","key":"with_ci","label":"Include a GitHub Actions CI workflow","when":{"template":["official/javascript"]},"default":true,"value":true}]},{"label":"Command options","fields":[{"name":"setup","key":null,"label":"Prepare the environment: dependencies, git, hooks","default":true,"value":true},{"name":"ask","key":null,"label":"Ask the other questions in the terminal","default":false,"value":false},{"name":"pretend","key":null,"label":"Simulate only, write nothing","default":false,"value":false}]}],"notes":[{"text":"The template refuses this project name. Use letters, digits, '-', '_' or '.', starting and ending with a letter or digit (e.g. my-project).","when":{"template":["official/python"]},"unless":{"field":"project_name","pattern":"^([A-Za-z0-9]|[A-Za-z0-9][A-Za-z0-9._-]*[A-Za-z0-9])$"}},{"text":"The template refuses this project name. Use lowercase letters, digits, '-', '.', '_' or '~', not starting with '.' or '_', optionally scoped as @scope/name (e.g. my-app).","when":{"template":["official/javascript"]},"unless":{"field":"project_name","pattern":"^(@[a-z0-9~-][a-z0-9._~-]*/)?[a-z0-9~-][a-z0-9._~-]*$"}},{"text":"The setup needs Node.js and npm.","when":{"template":["official/javascript"],"setup":[true],"javascript.package_manager":["npm"]}},{"text":"The setup needs Node.js and pnpm.","when":{"template":["official/javascript"],"setup":[true],"javascript.package_manager":["pnpm"]}},{"text":"The setup needs Node.js and yarn.","when":{"template":["official/javascript"],"setup":[true],"javascript.package_manager":["yarn"]}},{"text":"The setup needs Node.js and bun.","when":{"template":["official/javascript"],"setup":[true],"javascript.package_manager":["bun"]}}],"formats":[{"value":"bash","label":"macOS, Linux"},{"value":"powershell","label":"Windows (PowerShell)"}]}</script>
+<div class="ez-generator__static">
+<div class="tabbed-set tabbed-alternate" data-tabs="1:4"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><input id="__tabbed_1_4" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Python package</label><label for="__tabbed_1_2">Django site</label><label for="__tabbed_1_3">React app</label><label for="__tabbed_1_4">Vue app</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<p>Ruff, ty and pytest.</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="2:2"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">macOS, Linux</label><label for="__tabbed_2_2">Windows (PowerShell)</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>womm<span class="w"> </span>create<span class="w"> </span>official/python<span class="w"> </span>./my-app<span class="w"> </span>--defaults<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span>--data<span class="w"> </span><span class="nv">project_name</span><span class="o">=</span>my-app<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--setup
+</span></code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="language-powershell highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">womm</span> <span class="n">create</span> <span class="n">official</span><span class="p">/</span><span class="n">python</span> <span class="p">./</span><span class="n">my-app</span> <span class="p">-</span><span class="n">-defaults</span> <span class="p">`</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>  <span class="p">-</span><span class="n">-data</span> <span class="n">project_name</span><span class="p">=</span><span class="n">my-app</span> <span class="p">`</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>  <span class="p">-</span><span class="n">-setup</span>
+</span></code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="tabbed-block">
+<p>Settings, URLs and a first app.</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="3:2"><input checked="checked" id="__tabbed_3_1" name="__tabbed_3" type="radio" /><input id="__tabbed_3_2" name="__tabbed_3" type="radio" /><div class="tabbed-labels"><label for="__tabbed_3_1">macOS, Linux</label><label for="__tabbed_3_2">Windows (PowerShell)</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>womm<span class="w"> </span>create<span class="w"> </span>official/python<span class="w"> </span>./my-app<span class="w"> </span>--defaults<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span>--data<span class="w"> </span><span class="nv">project_name</span><span class="o">=</span>my-app<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>--data<span class="w"> </span><span class="nv">framework</span><span class="o">=</span>django<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>--setup
+</span></code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="language-powershell highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">womm</span> <span class="n">create</span> <span class="n">official</span><span class="p">/</span><span class="n">python</span> <span class="p">./</span><span class="n">my-app</span> <span class="p">-</span><span class="n">-defaults</span> <span class="p">`</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>  <span class="p">-</span><span class="n">-data</span> <span class="n">project_name</span><span class="p">=</span><span class="n">my-app</span> <span class="p">`</span>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>  <span class="p">-</span><span class="n">-data</span> <span class="n">framework</span><span class="p">=</span><span class="n">django</span> <span class="p">`</span>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>  <span class="p">-</span><span class="n">-setup</span>
+</span></code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="tabbed-block">
+<p>Vite, TypeScript and Biome.</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="4:2"><input checked="checked" id="__tabbed_4_1" name="__tabbed_4" type="radio" /><input id="__tabbed_4_2" name="__tabbed_4" type="radio" /><div class="tabbed-labels"><label for="__tabbed_4_1">macOS, Linux</label><label for="__tabbed_4_2">Windows (PowerShell)</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>womm<span class="w"> </span>create<span class="w"> </span>official/javascript<span class="w"> </span>./my-app<span class="w"> </span>--defaults<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span>--data<span class="w"> </span><span class="nv">project_name</span><span class="o">=</span>my-app<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>--data<span class="w"> </span><span class="nv">framework</span><span class="o">=</span>react<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span>--data<span class="w"> </span><span class="nv">typescript</span><span class="o">=</span><span class="nb">true</span><span class="w"> </span><span class="se">\</span>
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">  </span>--setup
+</span></code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="language-powershell highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">womm</span> <span class="n">create</span> <span class="n">official</span><span class="p">/</span><span class="n">javascript</span> <span class="p">./</span><span class="n">my-app</span> <span class="p">-</span><span class="n">-defaults</span> <span class="p">`</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>  <span class="p">-</span><span class="n">-data</span> <span class="n">project_name</span><span class="p">=</span><span class="n">my-app</span> <span class="p">`</span>
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>  <span class="p">-</span><span class="n">-data</span> <span class="n">framework</span><span class="p">=</span><span class="n">react</span> <span class="p">`</span>
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>  <span class="p">-</span><span class="n">-data</span> <span class="n">typescript</span><span class="p">=</span><span class="n">true</span> <span class="p">`</span>
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>  <span class="p">-</span><span class="n">-setup</span>
+</span></code></pre></div>
+</div>
+</div>
+</div>
+<p>The setup needs Node.js and npm.</p>
+</div>
+<div class="tabbed-block">
+<p>Vite, TypeScript and ESLint.</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="5:2"><input checked="checked" id="__tabbed_5_1" name="__tabbed_5" type="radio" /><input id="__tabbed_5_2" name="__tabbed_5" type="radio" /><div class="tabbed-labels"><label for="__tabbed_5_1">macOS, Linux</label><label for="__tabbed_5_2">Windows (PowerShell)</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>womm<span class="w"> </span>create<span class="w"> </span>official/javascript<span class="w"> </span>./my-app<span class="w"> </span>--defaults<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">  </span>--data<span class="w"> </span><span class="nv">project_name</span><span class="o">=</span>my-app<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span>--data<span class="w"> </span><span class="nv">framework</span><span class="o">=</span>vue<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">  </span>--data<span class="w"> </span><span class="nv">typescript</span><span class="o">=</span><span class="nb">true</span><span class="w"> </span><span class="se">\</span>
+</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">  </span>--setup
+</span></code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="language-powershell highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="n">womm</span> <span class="n">create</span> <span class="n">official</span><span class="p">/</span><span class="n">javascript</span> <span class="p">./</span><span class="n">my-app</span> <span class="p">-</span><span class="n">-defaults</span> <span class="p">`</span>
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>  <span class="p">-</span><span class="n">-data</span> <span class="n">project_name</span><span class="p">=</span><span class="n">my-app</span> <span class="p">`</span>
+</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>  <span class="p">-</span><span class="n">-data</span> <span class="n">framework</span><span class="p">=</span><span class="n">vue</span> <span class="p">`</span>
+</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>  <span class="p">-</span><span class="n">-data</span> <span class="n">typescript</span><span class="p">=</span><span class="n">true</span> <span class="p">`</span>
+</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>  <span class="p">-</span><span class="n">-setup</span>
+</span></code></pre></div>
+</div>
+</div>
+</div>
+<p>The setup needs Node.js and npm.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="ez-generator__result" hidden="hidden">
+<div class="ez-window">
+<div class="language-bash highlight"><span class="filename">Command</span><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>womm<span class="w"> </span>create<span class="w"> </span>official/python<span class="w"> </span>./my-app<span class="w"> </span>--defaults<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="w">  </span>--data<span class="w"> </span><span class="nv">project_name</span><span class="o">=</span>my-app<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="w">  </span>--setup
+</span></code></pre></div>
+</div>
+</div>
+</div>
 <h2 id="terminal-interface">Terminal interface<a class="headerlink" href="#terminal-interface" title="Anchor link to this section">&para;</a></h2>
 <p>Run <code>womm</code>, then open <strong>Create</strong> (key <code>2</code>). Choose the official Python or
 JavaScript template, fill in its questions, and choose a new or empty
@@ -1590,18 +1761,18 @@ plain output. Setup problems are reported as warnings and keep the rendered
 project; creation failures exit with status 1.</p>
 <h2 id="prerequisites">🔧 Prerequisites<a class="headerlink" href="#prerequisites" title="Anchor link to this section">&para;</a></h2>
 <ul>
-<li>WOMM installed — see <a href="../../get-started/">Get started</a>.</li>
+<li>WOMM installed — see <a data-preview="" href="../../get-started/">Get started</a>.</li>
 <li>A template identifier. <code>womm template list</code> shows the catalog;
   <code>official/python</code> and <code>official/javascript</code> ship with WOMM.</li>
 <li>For <code>--setup</code>: the runtime of the project (Python or Node.js) available on
   your machine. WOMM reports what is missing but installs nothing — see
-  <a href="../check-dependencies/">Check what WOMM needs</a>.</li>
+  <a data-preview="" href="../check-dependencies/">Check what WOMM needs</a>.</li>
 </ul>
 <h2 id="steps">📝 Steps<a class="headerlink" href="#steps" title="Anchor link to this section">&para;</a></h2>
 <ol>
 <li>
 <p>Pick a template and a destination:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>womm<span class="w"> </span>create<span class="w"> </span>official/python<span class="w"> </span>./my-app
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>womm<span class="w"> </span>create<span class="w"> </span>official/python<span class="w"> </span>./my-app
 </span></code></pre></div>
 </li>
 <li>
@@ -1612,7 +1783,7 @@ project; creation failures exit with status 1.</p>
 </li>
 <li>
 <p>To also prepare the environment after rendering, add <code>--setup</code>:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>womm<span class="w"> </span>create<span class="w"> </span>official/python<span class="w"> </span>./my-app<span class="w"> </span>--setup
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>womm<span class="w"> </span>create<span class="w"> </span>official/python<span class="w"> </span>./my-app<span class="w"> </span>--setup
 </span></code></pre></div>
 <p>This creates the virtual environment, installs the dependencies and
 initializes git.</p>
@@ -1658,8 +1829,8 @@ initializes git.</p>
 </tbody>
 </table>
 <p>Pre-filling and taking the defaults combine well for a scripted creation:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>womm<span class="w"> </span>create<span class="w"> </span>official/javascript<span class="w"> </span>./web<span class="w"> </span>--defaults<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span>--data<span class="w"> </span><span class="nv">project_name</span><span class="o">=</span>web<span class="w"> </span>--data<span class="w"> </span><span class="nv">framework</span><span class="o">=</span>react<span class="w"> </span>--data<span class="w"> </span><span class="nv">typescript</span><span class="o">=</span><span class="nb">true</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>womm<span class="w"> </span>create<span class="w"> </span>official/javascript<span class="w"> </span>./web<span class="w"> </span>--defaults<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="w">  </span>--data<span class="w"> </span><span class="nv">project_name</span><span class="o">=</span>web<span class="w"> </span>--data<span class="w"> </span><span class="nv">framework</span><span class="o">=</span>react<span class="w"> </span>--data<span class="w"> </span><span class="nv">typescript</span><span class="o">=</span><span class="nb">true</span>
 </span></code></pre></div>
 <h3 id="choose-development-tools">Choose development tools<a class="headerlink" href="#choose-development-tools" title="Anchor link to this section">&para;</a></h3>
 <table>
@@ -1702,12 +1873,12 @@ initializes git.</p>
 The Python <code>black-isort</code> profile keeps Ruff for linting and delegates formatting
 and import sorting to Black and isort. The generated configurations, CI, hooks,
 editor recommendations and README all follow your choices.</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>womm<span class="w"> </span>create<span class="w"> </span>official/python<span class="w"> </span>./my-app<span class="w"> </span>--defaults<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span>--data<span class="w"> </span><span class="nv">project_name</span><span class="o">=</span>my-app<span class="w"> </span>--data<span class="w"> </span><span class="nv">tooling</span><span class="o">=</span>black-isort<span class="w"> </span>--data<span class="w"> </span><span class="nv">type_checker</span><span class="o">=</span>mypy
-</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>womm<span class="w"> </span>create<span class="w"> </span>official/javascript<span class="w"> </span>./web<span class="w"> </span>--defaults<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span>--data<span class="w"> </span><span class="nv">project_name</span><span class="o">=</span>web<span class="w"> </span>--data<span class="w"> </span><span class="nv">framework</span><span class="o">=</span>react<span class="w"> </span>--data<span class="w"> </span><span class="nv">typescript</span><span class="o">=</span><span class="nb">true</span><span class="w"> </span><span class="se">\</span>
-</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">  </span>--data<span class="w"> </span><span class="nv">tooling</span><span class="o">=</span>eslint-prettier<span class="w"> </span>--data<span class="w"> </span><span class="nv">with_knip</span><span class="o">=</span><span class="nb">true</span><span class="w"> </span>--data<span class="w"> </span><span class="nv">with_coverage</span><span class="o">=</span><span class="nb">true</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>womm<span class="w"> </span>create<span class="w"> </span>official/python<span class="w"> </span>./my-app<span class="w"> </span>--defaults<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="w">  </span>--data<span class="w"> </span><span class="nv">project_name</span><span class="o">=</span>my-app<span class="w"> </span>--data<span class="w"> </span><span class="nv">tooling</span><span class="o">=</span>black-isort<span class="w"> </span>--data<span class="w"> </span><span class="nv">type_checker</span><span class="o">=</span>mypy
+</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>
+</span><span id="__span-12-4"><a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>womm<span class="w"> </span>create<span class="w"> </span>official/javascript<span class="w"> </span>./web<span class="w"> </span>--defaults<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-12-5"><a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="w">  </span>--data<span class="w"> </span><span class="nv">project_name</span><span class="o">=</span>web<span class="w"> </span>--data<span class="w"> </span><span class="nv">framework</span><span class="o">=</span>react<span class="w"> </span>--data<span class="w"> </span><span class="nv">typescript</span><span class="o">=</span><span class="nb">true</span><span class="w"> </span><span class="se">\</span>
+</span><span id="__span-12-6"><a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="w">  </span>--data<span class="w"> </span><span class="nv">tooling</span><span class="o">=</span>eslint-prettier<span class="w"> </span>--data<span class="w"> </span><span class="nv">with_knip</span><span class="o">=</span><span class="nb">true</span><span class="w"> </span>--data<span class="w"> </span><span class="nv">with_coverage</span><span class="o">=</span><span class="nb">true</span>
 </span></code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title"><code>--force</code> merges, it does not overwrite everything</p>
@@ -1742,11 +1913,11 @@ have no generated lockfile; their constraints alone do not lock dependencies.</p
 <p>Upgrading WOMM changes the templates used for future projects. It does not
 migrate existing projects or update their configurations.</p>
 <p>If the command stops on a non-empty destination or on a missing runtime, see
-<a href="../../troubleshooting/#the-destination-is-not-empty">Troubleshooting</a>.</p>
+<a data-preview="" href="../../troubleshooting/#the-destination-is-not-empty">Troubleshooting</a>.</p>
 <h2 id="next-steps">➡️ Next steps<a class="headerlink" href="#next-steps" title="Anchor link to this section">&para;</a></h2>
 <ul>
-<li><a href="../manage-templates/">Manage templates</a> — register your own template.</li>
-<li><a href="../../concepts/template-catalog/">The template catalog</a> — official and user
+<li><a data-preview="" href="../manage-templates/">Manage templates</a> — register your own template.</li>
+<li><a data-preview="" href="../../concepts/template-catalog/">The template catalog</a> — official and user
   templates, and where the catalog lives.</li>
 </ul>
 
@@ -1870,6 +2041,9 @@ migrate existing projects or update their configurations.</p>
       <div class="md-dialog__inner md-typeset"></div>
     </div>
     
+      
+<div class="md-progress" data-md-component="progress" role="progressbar" aria-label="Loading"></div>
+    
     
     
       
@@ -1878,11 +2052,21 @@ migrate existing projects or update their configurations.</p>
       
         
         
-      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["navigation.tabs","navigation.tabs.sticky","navigation.sections","navigation.path","navigation.top","navigation.footer","navigation.indexes","search.suggest","search.highlight","search.share","content.code.copy","content.code.annotate","content.tabs.link","toc.follow"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"provider":"mike"}}</script>
+      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["announce.dismiss","navigation.instant","navigation.instant.prefetch","navigation.instant.progress","navigation.tabs","navigation.tabs.sticky","navigation.sections","navigation.path","navigation.top","navigation.footer","navigation.indexes","navigation.tracking","search.suggest","search.highlight","search.share","content.action.edit","content.code.copy","content.code.select","content.code.annotate","content.footnote.tooltips","content.tabs.link","content.tooltips","toc.follow"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"provider":"mike"}}</script>
     
     
       <script src="../../assets/javascripts/bundle.40ef154a.min.js"></script>
       
+      
+        <script src="../../javascripts/vendor/tablesort.min.js"></script>
+      
+        <script src="../../javascripts/vendor/tablesort.number.min.js"></script>
+      
+        <script src="../../javascripts/tablesort.js"></script>
+      
+        <script src="../../javascripts/create-demo.js"></script>
+      
+        <script src="../../javascripts/command-generator.js"></script>
       
     
   </body>

@@ -63,7 +63,9 @@
       
     
     
-      <link rel="stylesheet" href="../stylesheets/extra.css">
+      <link rel="stylesheet" href="../stylesheets/ez-base.css">
+    
+      <link rel="stylesheet" href="../stylesheets/theme.css">
     
     <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -94,6 +96,25 @@
     </div>
     <div data-md-component="announce">
       
+        <aside class="md-banner">
+          <div class="md-banner__inner md-grid md-typeset">
+            
+              <button class="md-banner__button md-icon" aria-label="Don't show this again">
+                
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+              </button>
+            
+            
+  New releases are listed in the
+  <a href="https://neuraaak.github.io/WOMM/latest/release-notes/">release notes</a>.
+  Upgrade with <code>uv tool upgrade womm-cli</code>.
+
+          </div>
+          
+            <script>var el=document.querySelector("[data-md-component=announce]");if(el){var content=el.querySelector(".md-typeset");__md_hash(content.innerHTML)===__md_get("__announce")&&(el.hidden=!0)}</script>
+          
+        </aside>
+      
     </div>
     
       <div data-md-color-scheme="default" data-md-component="outdated" hidden>
@@ -109,7 +130,7 @@
   <nav class="md-header__inner md-grid" aria-label="Header">
     <a href="./.." title="WOMM Documentation" class="md-header__button md-logo" aria-label="WOMM Documentation" data-md-component="logo">
       
-  <img src="../assets/logo.png" alt="WOMM Documentation">
+  <img src="../assets/logo-min.png" alt="WOMM Documentation">
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -140,9 +161,19 @@
     
     
     
-    <input class="md-option" data-md-color-media="None" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
     
-      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
       </label>
     
@@ -150,9 +181,9 @@
     
     
     
-    <input class="md-option" data-md-color-media="None" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to system preference"  type="radio" name="__palette" id="__palette_2">
     
-      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+      <label class="md-header__button md-icon" title="Switch to system preference" for="__palette_0" hidden>
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
       </label>
     
@@ -428,7 +459,7 @@
   <label class="md-nav__title" for="__drawer">
     <a href="./.." title="WOMM Documentation" class="md-nav__button md-logo" aria-label="WOMM Documentation" data-md-component="logo">
       
-  <img src="../assets/logo.png" alt="WOMM Documentation">
+  <img src="../assets/logo-min.png" alt="WOMM Documentation">
 
     </a>
     WOMM Documentation
@@ -1200,6 +1231,28 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#documentation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Documentation
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Tests
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#maintenance" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1250,7 +1303,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#documentation" class="md-nav__link">
+  <a href="#documentation_1" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Documentation
@@ -1272,7 +1325,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#tests" class="md-nav__link">
+  <a href="#tests_1" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Tests
@@ -1322,7 +1375,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#documentation_1" class="md-nav__link">
+  <a href="#documentation_2" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Documentation
@@ -1333,7 +1386,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#tests_1" class="md-nav__link">
+  <a href="#tests_2" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Tests
@@ -1383,7 +1436,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#documentation_2" class="md-nav__link">
+  <a href="#documentation_3" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Documentation
@@ -1394,7 +1447,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#tests_2" class="md-nav__link">
+  <a href="#tests_3" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Tests
@@ -1433,7 +1486,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#documentation_3" class="md-nav__link">
+  <a href="#documentation_4" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Documentation
@@ -1444,7 +1497,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#tests_3" class="md-nav__link">
+  <a href="#tests_4" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Tests
@@ -1617,7 +1670,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#documentation_4" class="md-nav__link">
+  <a href="#documentation_5" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Documentation
@@ -1656,7 +1709,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#documentation_5" class="md-nav__link">
+  <a href="#documentation_6" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Documentation
@@ -1751,7 +1804,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#documentation_6" class="md-nav__link">
+  <a href="#documentation_7" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Documentation
@@ -2069,7 +2122,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#documentation_7" class="md-nav__link">
+  <a href="#documentation_8" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Documentation
@@ -2189,6 +2242,28 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#documentation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Documentation
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Tests
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#maintenance" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -2239,7 +2314,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#documentation" class="md-nav__link">
+  <a href="#documentation_1" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Documentation
@@ -2261,7 +2336,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#tests" class="md-nav__link">
+  <a href="#tests_1" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Tests
@@ -2311,7 +2386,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#documentation_1" class="md-nav__link">
+  <a href="#documentation_2" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Documentation
@@ -2322,7 +2397,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#tests_1" class="md-nav__link">
+  <a href="#tests_2" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Tests
@@ -2372,7 +2447,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#documentation_2" class="md-nav__link">
+  <a href="#documentation_3" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Documentation
@@ -2383,7 +2458,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#tests_2" class="md-nav__link">
+  <a href="#tests_3" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Tests
@@ -2422,7 +2497,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#documentation_3" class="md-nav__link">
+  <a href="#documentation_4" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Documentation
@@ -2433,7 +2508,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#tests_3" class="md-nav__link">
+  <a href="#tests_4" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Tests
@@ -2606,7 +2681,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#documentation_4" class="md-nav__link">
+  <a href="#documentation_5" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Documentation
@@ -2645,7 +2720,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#documentation_5" class="md-nav__link">
+  <a href="#documentation_6" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Documentation
@@ -2740,7 +2815,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#documentation_6" class="md-nav__link">
+  <a href="#documentation_7" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Documentation
@@ -3058,7 +3133,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#documentation_7" class="md-nav__link">
+  <a href="#documentation_8" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Documentation
@@ -3142,6 +3217,14 @@
                   
 
   
+    <a href="https://github.com/neuraaak/WOMM/edit/main/docs/changelog.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <span aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20.71 7.04c.39-.39.39-1.04 0-1.41l-2.34-2.34c-.37-.39-1.02-.39-1.41 0l-1.84 1.83 3.75 3.75M3 17.25V21h3.75L17.81 9.93l-3.75-3.75z"/></svg>
+      </span>
+      <span class="md-visually-hidden">Edit this page</span>
+    </a>
+  
   
 
 
@@ -3149,8 +3232,19 @@
 <p>All notable changes to this project are documented here.</p>
 <p>This changelog is automatically generated from <a href="https://www.conventionalcommits.org/">Conventional Commits</a>.</p>
 <h2 id="unreleased"><a href="https://github.com/neuraaak/works-on-my-machine/compare/v6.0.0...HEAD">Unreleased</a><a class="headerlink" href="#unreleased" title="Anchor link to this section">&para;</a></h2>
+<h3 id="documentation">Documentation<a class="headerlink" href="#documentation" title="Anchor link to this section">&para;</a></h3>
+<ul>
+<li>Add an animated creation demo and a command generator (<a href="https://github.com/neuraaak/works-on-my-machine/commit/8f973f11c03a90445d23323608578976fce72e7c">8f973f1</a>)</li>
+<li>Date the 6.0.0 release notes and support 6.x (<a href="https://github.com/neuraaak/works-on-my-machine/commit/433df378525e1931fcb406040b32464c40612323">433df37</a>)</li>
+</ul>
+<h3 id="tests">Tests<a class="headerlink" href="#tests" title="Anchor link to this section">&para;</a></h3>
+<ul>
+<li>Stop depending on thread timing and macOS terminal state (<a href="https://github.com/neuraaak/works-on-my-machine/commit/54b8e0409915b2de1cc0300d5b54830424985038">54b8e04</a>)</li>
+</ul>
 <h3 id="maintenance">Maintenance<a class="headerlink" href="#maintenance" title="Anchor link to this section">&para;</a></h3>
 <ul>
+<li>Declare Python 3.15 support (<a href="https://github.com/neuraaak/works-on-my-machine/commit/3f8ebd9d7d503c6be742e16c5caf519afc99230f">3f8ebd9</a>)</li>
+<li>Unify job names, test Python 3.15 and add a single required check (<a href="https://github.com/neuraaak/works-on-my-machine/commit/ed7658e797c1617392b4f996247360dfa8f61a7c">ed7658e</a>)</li>
 <li>Mark project stable and declare Python 3.14 support (<a href="https://github.com/neuraaak/works-on-my-machine/commit/13cdde1b0b578afa648c6f94f8306094be20c559">13cdde1</a>)</li>
 <li>Align README and docs badges with ezplog (<a href="https://github.com/neuraaak/works-on-my-machine/commit/c23a82fd4b183ccb0f2f1c72e1a3a907e1284db9">c23a82f</a>)</li>
 </ul>
@@ -3184,7 +3278,7 @@
 <li><strong>context</strong>: Model native registry enumeration errors across platforms (<a href="https://github.com/neuraaak/works-on-my-machine/commit/e641687107bb6706df4c95c3c66b81da6d4adf76">e641687</a>)</li>
 <li><strong>cli</strong>: Apply verbose logging through the owned configuration lock (<a href="https://github.com/neuraaak/works-on-my-machine/commit/bbc7c39671fa4cd03ba9e6e555325b85524150b6">bbc7c39</a>)</li>
 </ul>
-<h3 id="documentation">Documentation<a class="headerlink" href="#documentation" title="Anchor link to this section">&para;</a></h3>
+<h3 id="documentation_1">Documentation<a class="headerlink" href="#documentation_1" title="Anchor link to this section">&para;</a></h3>
 <ul>
 <li>Migrate the versioned documentation site to Zensical (<a href="https://github.com/neuraaak/works-on-my-machine/commit/17452d22d6edd587715f3a85d633236d611b10f0">17452d2</a>)</li>
 <li>Defer browser mode to long-term issue 65 (<a href="https://github.com/neuraaak/works-on-my-machine/commit/94b3604460e393553032e5e078ba878080c5c7c5">94b3604</a>)</li>
@@ -3195,7 +3289,7 @@
 <ul>
 <li><strong>tests</strong>: Format UTF-8 workflow reads (<a href="https://github.com/neuraaak/works-on-my-machine/commit/8f5e5407d7ede462a50fef90296e5613b7590c09">8f5e540</a>)</li>
 </ul>
-<h3 id="tests">Tests<a class="headerlink" href="#tests" title="Anchor link to this section">&para;</a></h3>
+<h3 id="tests_1">Tests<a class="headerlink" href="#tests_1" title="Anchor link to this section">&para;</a></h3>
 <ul>
 <li><strong>ci</strong>: Read workflow files as UTF-8 on Windows (<a href="https://github.com/neuraaak/works-on-my-machine/commit/2865db2c87299362c90761cb5b196db137c05d91">2865db2</a>)</li>
 <li><strong>cli</strong>: Isolate terminal rendering from CI environment (<a href="https://github.com/neuraaak/works-on-my-machine/commit/ae6d2989bb37143a925fa7e2d6a8d5fdb75fc898">ae6d298</a>)</li>
@@ -3210,50 +3304,50 @@
 <h2 id="5110-2026-12-20"><a href="https://github.com/neuraaak/works-on-my-machine/releases/tag/v5.11.0">5.11.0</a> — 2026-12-20<a class="headerlink" href="#5110-2026-12-20" title="Anchor link to this section">&para;</a></h2>
 <h3 id="features_1">Features<a class="headerlink" href="#features_1" title="Anchor link to this section">&para;</a></h3>
 <ul>
-<li><strong>setup</strong>: Guard release tool moves and refuse workspace updates (#37) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/f25da2094e47ed18bd757ddb1d239d70d72f54a6">f25da20</a>)</li>
+<li><strong>setup</strong>: Guard release tool moves and refuse workspace updates (<a class="magiclink magiclink-github magiclink-issue" href="https://github.com/neuraaak/WOMM/issues/37" title="GitHub Issue: neuraaak/WOMM #37">#37</a>) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/f25da2094e47ed18bd757ddb1d239d70d72f54a6">f25da20</a>)</li>
 </ul>
-<h3 id="documentation_1">Documentation<a class="headerlink" href="#documentation_1" title="Anchor link to this section">&para;</a></h3>
+<h3 id="documentation_2">Documentation<a class="headerlink" href="#documentation_2" title="Anchor link to this section">&para;</a></h3>
 <ul>
-<li><strong>templates</strong>: Keep setup --update as the update path of official projects (#38) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/914a3633e7de3049674becd9b60815d725737840">914a363</a>)</li>
+<li><strong>templates</strong>: Keep setup --update as the update path of official projects (<a class="magiclink magiclink-github magiclink-issue" href="https://github.com/neuraaak/WOMM/issues/38" title="GitHub Issue: neuraaak/WOMM #38">#38</a>) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/914a3633e7de3049674becd9b60815d725737840">914a363</a>)</li>
 </ul>
-<h3 id="tests_1">Tests<a class="headerlink" href="#tests_1" title="Anchor link to this section">&para;</a></h3>
+<h3 id="tests_2">Tests<a class="headerlink" href="#tests_2" title="Anchor link to this section">&para;</a></h3>
 <ul>
-<li><strong>path</strong>: Skip the shell file mode check on Windows (#43) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/477f009fed71f993a0eeb1f2d4add9db8c128467">477f009</a>)</li>
-<li><strong>setup</strong>: Validate every official profile through create --setup (#36) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/bcefd706b60f90981c856bbdd459f14dfa24a430">bcefd70</a>)</li>
-<li><strong>context</strong>: Cover the registry writes of the context services (#44) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/c1f3583a30fcf67f1892d0fd6a48aa42025d60c0">c1f3583</a>)</li>
-<li><strong>path</strong>: Cover every user PATH write and its failure path (#43) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/aea7405b106329096054456843065aa8d3b7c421">aea7405</a>)</li>
+<li><strong>path</strong>: Skip the shell file mode check on Windows (<a class="magiclink magiclink-github magiclink-issue" href="https://github.com/neuraaak/WOMM/issues/43" title="GitHub Issue: neuraaak/WOMM #43">#43</a>) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/477f009fed71f993a0eeb1f2d4add9db8c128467">477f009</a>)</li>
+<li><strong>setup</strong>: Validate every official profile through create --setup (<a class="magiclink magiclink-github magiclink-issue" href="https://github.com/neuraaak/WOMM/issues/36" title="GitHub Issue: neuraaak/WOMM #36">#36</a>) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/bcefd706b60f90981c856bbdd459f14dfa24a430">bcefd70</a>)</li>
+<li><strong>context</strong>: Cover the registry writes of the context services (<a class="magiclink magiclink-github magiclink-issue" href="https://github.com/neuraaak/WOMM/issues/44" title="GitHub Issue: neuraaak/WOMM #44">#44</a>) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/c1f3583a30fcf67f1892d0fd6a48aa42025d60c0">c1f3583</a>)</li>
+<li><strong>path</strong>: Cover every user PATH write and its failure path (<a class="magiclink magiclink-github magiclink-issue" href="https://github.com/neuraaak/WOMM/issues/43" title="GitHub Issue: neuraaak/WOMM #43">#43</a>) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/aea7405b106329096054456843065aa8d3b7c421">aea7405</a>)</li>
 </ul>
 <h3 id="build">Build<a class="headerlink" href="#build" title="Anchor link to this section">&para;</a></h3>
 <ul>
-<li><strong>tooling</strong>: Propose updates of the centralised tool versions (#42) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/1787adc569c8600c3b06d09a38237a5564373c25">1787adc</a>)</li>
+<li><strong>tooling</strong>: Propose updates of the centralised tool versions (<a class="magiclink magiclink-github magiclink-issue" href="https://github.com/neuraaak/WOMM/issues/42" title="GitHub Issue: neuraaak/WOMM #42">#42</a>) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/1787adc569c8600c3b06d09a38237a5564373c25">1787adc</a>)</li>
 </ul>
 <h2 id="5100-2026-12-20"><a href="https://github.com/neuraaak/works-on-my-machine/releases/tag/v5.10.0">5.10.0</a> — 2026-12-20<a class="headerlink" href="#5100-2026-12-20" title="Anchor link to this section">&para;</a></h2>
 <h3 id="features_2">Features<a class="headerlink" href="#features_2" title="Anchor link to this section">&para;</a></h3>
 <ul>
-<li><strong>setup</strong>: Preview tooling diffs and explain failure recovery (#39) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/21b766ad838ba8efe10e3601a299a4c73c948f07">21b766a</a>)</li>
+<li><strong>setup</strong>: Preview tooling diffs and explain failure recovery (<a class="magiclink magiclink-github magiclink-issue" href="https://github.com/neuraaak/WOMM/issues/39" title="GitHub Issue: neuraaak/WOMM #39">#39</a>) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/21b766ad838ba8efe10e3601a299a4c73c948f07">21b766a</a>)</li>
 </ul>
-<h3 id="documentation_2">Documentation<a class="headerlink" href="#documentation_2" title="Anchor link to this section">&para;</a></h3>
+<h3 id="documentation_3">Documentation<a class="headerlink" href="#documentation_3" title="Anchor link to this section">&para;</a></h3>
 <ul>
-<li><strong>setup</strong>: Explain pip locking limits and recommend uv (#41) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/5336b879178975596060843118f69b9454ec4f22">5336b87</a>)</li>
-<li><strong>tooling</strong>: Define one supported target minor per tool (#40) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/0863c641cd8587cf77af0d98aac774a66782767a">0863c64</a>)</li>
+<li><strong>setup</strong>: Explain pip locking limits and recommend uv (<a class="magiclink magiclink-github magiclink-issue" href="https://github.com/neuraaak/WOMM/issues/41" title="GitHub Issue: neuraaak/WOMM #41">#41</a>) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/5336b879178975596060843118f69b9454ec4f22">5336b87</a>)</li>
+<li><strong>tooling</strong>: Define one supported target minor per tool (<a class="magiclink magiclink-github magiclink-issue" href="https://github.com/neuraaak/WOMM/issues/40" title="GitHub Issue: neuraaak/WOMM #40">#40</a>) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/0863c641cd8587cf77af0d98aac774a66782767a">0863c64</a>)</li>
 </ul>
-<h3 id="tests_2">Tests<a class="headerlink" href="#tests_2" title="Anchor link to this section">&para;</a></h3>
+<h3 id="tests_3">Tests<a class="headerlink" href="#tests_3" title="Anchor link to this section">&para;</a></h3>
 <ul>
-<li><strong>setup</strong>: Cover interactive VS Code configuration choices (#33) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/6417de6707647f22b7fa05ea32ff215af5724c65">6417de6</a>)</li>
+<li><strong>setup</strong>: Cover interactive VS Code configuration choices (<a class="magiclink magiclink-github magiclink-issue" href="https://github.com/neuraaak/WOMM/issues/33" title="GitHub Issue: neuraaak/WOMM #33">#33</a>) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/6417de6707647f22b7fa05ea32ff215af5724c65">6417de6</a>)</li>
 </ul>
 <h2 id="590-2026-12-20"><a href="https://github.com/neuraaak/works-on-my-machine/releases/tag/v5.9.0">5.9.0</a> — 2026-12-20<a class="headerlink" href="#590-2026-12-20" title="Anchor link to this section">&para;</a></h2>
 <h3 id="bug-fixes_1">Bug Fixes<a class="headerlink" href="#bug-fixes_1" title="Anchor link to this section">&para;</a></h3>
 <ul>
-<li><strong>context</strong>: Enforce script and icon file extensions in wizard (#32) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/3b9b822880e8dfc208febe3e947d789d51380b9d">3b9b822</a>)</li>
-<li><strong>javascript</strong>: Isolate standalone projects from parent workspaces (#27) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/d5e4cac8ae3a8d1aadbeafc7ff0394c81be75258">d5e4cac</a>)</li>
+<li><strong>context</strong>: Enforce script and icon file extensions in wizard (<a class="magiclink magiclink-github magiclink-issue" href="https://github.com/neuraaak/WOMM/issues/32" title="GitHub Issue: neuraaak/WOMM #32">#32</a>) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/3b9b822880e8dfc208febe3e947d789d51380b9d">3b9b822</a>)</li>
+<li><strong>javascript</strong>: Isolate standalone projects from parent workspaces (<a class="magiclink magiclink-github magiclink-issue" href="https://github.com/neuraaak/WOMM/issues/27" title="GitHub Issue: neuraaak/WOMM #27">#27</a>) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/d5e4cac8ae3a8d1aadbeafc7ff0394c81be75258">d5e4cac</a>)</li>
 <li><strong>templates</strong>: Align setup-node pin with CI v7.2.0 (<a href="https://github.com/neuraaak/works-on-my-machine/commit/7df9bbcc34fe88c30483d69d18761575b9170295">7df9bbc</a>)</li>
 </ul>
-<h3 id="documentation_3">Documentation<a class="headerlink" href="#documentation_3" title="Anchor link to this section">&para;</a></h3>
+<h3 id="documentation_4">Documentation<a class="headerlink" href="#documentation_4" title="Anchor link to this section">&para;</a></h3>
 <ul>
 <li><strong>badges</strong>: Set cache duration to 15 minutes (<a href="https://github.com/neuraaak/works-on-my-machine/commit/0cb38a5ddcc83f4d4dd668cf3737a7d8fa1f525b">0cb38a5</a>)</li>
-<li>Add contribution guidelines (#52) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/53eae7762a5d301c2c6c8ebbe7c4f75b3b39ff6d">53eae77</a>)</li>
+<li>Add contribution guidelines (<a class="magiclink magiclink-github magiclink-issue" href="https://github.com/neuraaak/WOMM/issues/52" title="GitHub Issue: neuraaak/WOMM #52">#52</a>) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/53eae7762a5d301c2c6c8ebbe7c4f75b3b39ff6d">53eae77</a>)</li>
 </ul>
-<h3 id="tests_3">Tests<a class="headerlink" href="#tests_3" title="Anchor link to this section">&para;</a></h3>
+<h3 id="tests_4">Tests<a class="headerlink" href="#tests_4" title="Anchor link to this section">&para;</a></h3>
 <ul>
 <li>Bound and profile native commands, cache downloads and clean workspaces (<a href="https://github.com/neuraaak/works-on-my-machine/commit/d88eb5a0bbc727bfbd273fc0a2578b026f5b0011">d88eb5a</a>)</li>
 <li>Classify native E2E cases explicitly and default to fast checks (<a href="https://github.com/neuraaak/works-on-my-machine/commit/408fee3fe29aa7a2c98ce49b0ffa73b40a7796d1">408fee3</a>)</li>
@@ -3276,11 +3370,11 @@
 <li><strong>deps</strong>: Update rich requirement from &lt;16,&gt;=14.0 to &gt;=15.0.0,&lt;16 (<a href="https://github.com/neuraaak/works-on-my-machine/commit/2bc565f576361d831f6944b4fd4b89312910f6fb">2bc565f</a>)</li>
 <li><strong>deps-dev</strong>: Update mkdocs-section-index requirement (<a href="https://github.com/neuraaak/works-on-my-machine/commit/e7d6d469b6d6d1934c3441df259b55c68cbf42f3">e7d6d46</a>)</li>
 <li><strong>deps</strong>: Update packaging requirement from &gt;=25 to &gt;=26.4 (<a href="https://github.com/neuraaak/works-on-my-machine/commit/22477c0d5a21f464a032dd7019128b5f7df3af2b">22477c0</a>)</li>
-<li><strong>maintenance</strong>: Adopt ezplog 2.6 and test python 3.14 (#46) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/47ec93371e403c7e7a93bce42328eaace99f4d06">47ec933</a>)</li>
+<li><strong>maintenance</strong>: Adopt ezplog 2.6 and test python 3.14 (<a class="magiclink magiclink-github magiclink-issue" href="https://github.com/neuraaak/WOMM/issues/46" title="GitHub Issue: neuraaak/WOMM #46">#46</a>) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/47ec93371e403c7e7a93bce42328eaace99f4d06">47ec933</a>)</li>
 <li>Add the test suite speed-up to the backlog (<a href="https://github.com/neuraaak/works-on-my-machine/commit/85628ab8e12233070dab216e62dfe26628ddb505">85628ab</a>)</li>
 <li>Refresh the backlog and link it to GitHub issues (<a href="https://github.com/neuraaak/works-on-my-machine/commit/e9531492cf512b91587ba0edc90319c7892aa601">e953149</a>)</li>
-<li><strong>deps</strong>: Bump setup-uv to 10.4.2 in workflows and template (#31) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/a19c8a75f3a280e5d9be5389468a230325a8ed7f">a19c8a7</a>)</li>
-<li>Add security policy (#30) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/90f6b859ef91ee109a3ec0abd6a924dd142f7f86">90f6b85</a>)</li>
+<li><strong>deps</strong>: Bump setup-uv to 10.4.2 in workflows and template (<a class="magiclink magiclink-github magiclink-issue" href="https://github.com/neuraaak/WOMM/issues/31" title="GitHub Issue: neuraaak/WOMM #31">#31</a>) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/a19c8a75f3a280e5d9be5389468a230325a8ed7f">a19c8a7</a>)</li>
+<li>Add security policy (<a class="magiclink magiclink-github magiclink-issue" href="https://github.com/neuraaak/WOMM/issues/30" title="GitHub Issue: neuraaak/WOMM #30">#30</a>) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/90f6b859ef91ee109a3ec0abd6a924dd142f7f86">90f6b85</a>)</li>
 <li><strong>deps</strong>: Bump astral-sh/setup-uv from 10.4.0 to 10.4.2 (<a href="https://github.com/neuraaak/works-on-my-machine/commit/02b9c1851511379c1d3bb87c7c0c50c4bb4450ff">02b9c18</a>)</li>
 </ul>
 <h3 id="merge">Merge<a class="headerlink" href="#merge" title="Anchor link to this section">&para;</a></h3>
@@ -3291,48 +3385,48 @@
 <h2 id="560-2026-11-27"><a href="https://github.com/neuraaak/works-on-my-machine/releases/tag/v5.6.0">5.6.0</a> — 2026-11-27<a class="headerlink" href="#560-2026-11-27" title="Anchor link to this section">&para;</a></h2>
 <h3 id="features_3">Features<a class="headerlink" href="#features_3" title="Anchor link to this section">&para;</a></h3>
 <ul>
-<li><strong>templates</strong>: Build, update and version templates from a project (#21) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/a906c25c13f75caf35dddac7b3008f9cdcb3c87c">a906c25</a>)</li>
+<li><strong>templates</strong>: Build, update and version templates from a project (<a class="magiclink magiclink-github magiclink-issue" href="https://github.com/neuraaak/WOMM/issues/21" title="GitHub Issue: neuraaak/WOMM #21">#21</a>) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/a906c25c13f75caf35dddac7b3008f9cdcb3c87c">a906c25</a>)</li>
 </ul>
 <h2 id="550-2026-11-26"><a href="https://github.com/neuraaak/works-on-my-machine/releases/tag/v5.5.0">5.5.0</a> — 2026-11-26<a class="headerlink" href="#550-2026-11-26" title="Anchor link to this section">&para;</a></h2>
 <h3 id="features_4">Features<a class="headerlink" href="#features_4" title="Anchor link to this section">&para;</a></h3>
 <ul>
-<li><strong>templates</strong>: Keep a copy of user templates in ~/.womm (#20) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/e59008dd73251de537fd5b56280a8a26136f720d">e59008d</a>)</li>
+<li><strong>templates</strong>: Keep a copy of user templates in ~/.womm (<a class="magiclink magiclink-github magiclink-issue" href="https://github.com/neuraaak/WOMM/issues/20" title="GitHub Issue: neuraaak/WOMM #20">#20</a>) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/e59008dd73251de537fd5b56280a8a26136f720d">e59008d</a>)</li>
 </ul>
 <h2 id="540-2026-11-26"><a href="https://github.com/neuraaak/works-on-my-machine/releases/tag/v5.4.0">5.4.0</a> — 2026-11-26<a class="headerlink" href="#540-2026-11-26" title="Anchor link to this section">&para;</a></h2>
 <h3 id="bug-fixes_2">Bug Fixes<a class="headerlink" href="#bug-fixes_2" title="Anchor link to this section">&para;</a></h3>
 <ul>
-<li><strong>templates</strong>: Render user templates from their working copy (#19) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/51aa7d1d0d8428f0fae9bc960c1913652414b7c5">51aa7d1</a>)</li>
+<li><strong>templates</strong>: Render user templates from their working copy (<a class="magiclink magiclink-github magiclink-issue" href="https://github.com/neuraaak/WOMM/issues/19" title="GitHub Issue: neuraaak/WOMM #19">#19</a>) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/51aa7d1d0d8428f0fae9bc960c1913652414b7c5">51aa7d1</a>)</li>
 </ul>
 <h2 id="530-2026-11-26"><a href="https://github.com/neuraaak/works-on-my-machine/releases/tag/v5.3.0">5.3.0</a> — 2026-11-26<a class="headerlink" href="#530-2026-11-26" title="Anchor link to this section">&para;</a></h2>
 <h3 id="maintenance_3">Maintenance<a class="headerlink" href="#maintenance_3" title="Anchor link to this section">&para;</a></h3>
 <ul>
-<li><strong>tests</strong>: Run the CI test suite in parallel (#18) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/b597e06da6f2f03098f7c075136708987613b7e3">b597e06</a>)</li>
+<li><strong>tests</strong>: Run the CI test suite in parallel (<a class="magiclink magiclink-github magiclink-issue" href="https://github.com/neuraaak/WOMM/issues/18" title="GitHub Issue: neuraaak/WOMM #18">#18</a>) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/b597e06da6f2f03098f7c075136708987613b7e3">b597e06</a>)</li>
 </ul>
 <h2 id="511-2026-11-26"><a href="https://github.com/neuraaak/works-on-my-machine/releases/tag/v5.1.1">5.1.1</a> — 2026-11-26<a class="headerlink" href="#511-2026-11-26" title="Anchor link to this section">&para;</a></h2>
-<h3 id="documentation_4">Documentation<a class="headerlink" href="#documentation_4" title="Anchor link to this section">&para;</a></h3>
+<h3 id="documentation_5">Documentation<a class="headerlink" href="#documentation_5" title="Anchor link to this section">&para;</a></h3>
 <ul>
-<li><strong>todo</strong>: Refresh the backlog after the 5.1.0 release (#14) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/683e5fdba343fc3edca73ebfa7420faa8ed75a72">683e5fd</a>)</li>
+<li><strong>todo</strong>: Refresh the backlog after the 5.1.0 release (<a class="magiclink magiclink-github magiclink-issue" href="https://github.com/neuraaak/WOMM/issues/14" title="GitHub Issue: neuraaak/WOMM #14">#14</a>) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/683e5fdba343fc3edca73ebfa7420faa8ed75a72">683e5fd</a>)</li>
 </ul>
 <h2 id="500-2026-11-24"><a href="https://github.com/neuraaak/works-on-my-machine/releases/tag/v5.0.0">5.0.0</a> — 2026-11-24<a class="headerlink" href="#500-2026-11-24" title="Anchor link to this section">&para;</a></h2>
 <h3 id="features_5">Features<a class="headerlink" href="#features_5" title="Anchor link to this section">&para;</a></h3>
 <ul>
 <li><strong>docs</strong>: Publish versioned docs with mike after release (<a href="https://github.com/neuraaak/works-on-my-machine/commit/598c10c0044acd8ddd04951048eb933e26126bb9">598c10c</a>)</li>
 </ul>
-<h3 id="documentation_5">Documentation<a class="headerlink" href="#documentation_5" title="Anchor link to this section">&para;</a></h3>
+<h3 id="documentation_6">Documentation<a class="headerlink" href="#documentation_6" title="Anchor link to this section">&para;</a></h3>
 <ul>
 <li><strong>readme</strong>: Add PyPI badges to the README and docs (<a href="https://github.com/neuraaak/works-on-my-machine/commit/650a04fb4aa2f7a0c4437d1e5a260dac50779e89">650a04f</a>)</li>
 </ul>
 <h3 id="maintenance_4">Maintenance<a class="headerlink" href="#maintenance_4" title="Anchor link to this section">&para;</a></h3>
 <ul>
-<li><strong>deps</strong>: Bump astral-sh/setup-uv from 10.3.3 to 10.4.0 (#11) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/4d275f1e44e7d9ce81ee8e246a65f132f817314e">4d275f1</a>)</li>
-<li><strong>deps</strong>: Bump actions/upload-artifact from 7.0.1 to 7.0.2 (#10) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/3c2207e7db13bc8b1fd07900c77c05d6aa2d0423">3c2207e</a>)</li>
-<li><strong>deps</strong>: Bump astral-sh/setup-uv from 10.3.1 to 10.3.3 (#9) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/dd118cf0b24b38e9a9a66b024e69a4f2f1fd772c">dd118cf</a>)</li>
-<li><strong>deps</strong>: Bump actions/setup-python from 5.6.0 to 7.1.0 (#8) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/1a423755c2df9d78a43024dffcae8422b6a66fc9">1a42375</a>)</li>
+<li><strong>deps</strong>: Bump astral-sh/setup-uv from 10.3.3 to 10.4.0 (<a class="magiclink magiclink-github magiclink-issue" href="https://github.com/neuraaak/WOMM/issues/11" title="GitHub Issue: neuraaak/WOMM #11">#11</a>) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/4d275f1e44e7d9ce81ee8e246a65f132f817314e">4d275f1</a>)</li>
+<li><strong>deps</strong>: Bump actions/upload-artifact from 7.0.1 to 7.0.2 (<a class="magiclink magiclink-github magiclink-issue" href="https://github.com/neuraaak/WOMM/issues/10" title="GitHub Issue: neuraaak/WOMM #10">#10</a>) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/3c2207e7db13bc8b1fd07900c77c05d6aa2d0423">3c2207e</a>)</li>
+<li><strong>deps</strong>: Bump astral-sh/setup-uv from 10.3.1 to 10.3.3 (<a class="magiclink magiclink-github magiclink-issue" href="https://github.com/neuraaak/WOMM/issues/9" title="GitHub Issue: neuraaak/WOMM #9">#9</a>) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/dd118cf0b24b38e9a9a66b024e69a4f2f1fd772c">dd118cf</a>)</li>
+<li><strong>deps</strong>: Bump actions/setup-python from 5.6.0 to 7.1.0 (<a class="magiclink magiclink-github magiclink-issue" href="https://github.com/neuraaak/WOMM/issues/8" title="GitHub Issue: neuraaak/WOMM #8">#8</a>) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/1a423755c2df9d78a43024dffcae8422b6a66fc9">1a42375</a>)</li>
 </ul>
 <h2 id="400-2026-10-29"><a href="https://github.com/neuraaak/works-on-my-machine/releases/tag/v4.0.0">4.0.0</a> — 2026-10-29<a class="headerlink" href="#400-2026-10-29" title="Anchor link to this section">&para;</a></h2>
 <h3 id="bug-fixes_3">Bug Fixes<a class="headerlink" href="#bug-fixes_3" title="Anchor link to this section">&para;</a></h3>
 <ul>
-<li><strong>ci</strong>: Grant id-token: write to the publish job (#7) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/51a35cf55327daae15bab402c2b25981a925e0ec">51a35cf</a>)</li>
+<li><strong>ci</strong>: Grant id-token: write to the publish job (<a class="magiclink magiclink-github magiclink-issue" href="https://github.com/neuraaak/WOMM/issues/7" title="GitHub Issue: neuraaak/WOMM #7">#7</a>) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/51a35cf55327daae15bab402c2b25981a925e0ec">51a35cf</a>)</li>
 </ul>
 <h2 id="324-2026-10-25"><a href="https://github.com/neuraaak/works-on-my-machine/releases/tag/v3.2.4">3.2.4</a> — 2026-10-25<a class="headerlink" href="#324-2026-10-25" title="Anchor link to this section">&para;</a></h2>
 <h3 id="bug-fixes_4">Bug Fixes<a class="headerlink" href="#bug-fixes_4" title="Anchor link to this section">&para;</a></h3>
@@ -3340,15 +3434,15 @@
 <li><strong>pre-commit</strong>: Correct Ruff and Bandit hook arguments (<a href="https://github.com/neuraaak/works-on-my-machine/commit/3886e2b993c051038b5ab3ef0fc6258759d05956">3886e2b</a>)</li>
 </ul>
 <h2 id="323-2026-10-25"><a href="https://github.com/neuraaak/works-on-my-machine/releases/tag/v3.2.3">3.2.3</a> — 2026-10-25<a class="headerlink" href="#323-2026-10-25" title="Anchor link to this section">&para;</a></h2>
-<h3 id="documentation_6">Documentation<a class="headerlink" href="#documentation_6" title="Anchor link to this section">&para;</a></h3>
+<h3 id="documentation_7">Documentation<a class="headerlink" href="#documentation_7" title="Anchor link to this section">&para;</a></h3>
 <ul>
 <li>Improving documentation, dummy tests and workflows (<a href="https://github.com/neuraaak/works-on-my-machine/commit/2e98d987a460cac02767ec18dcd6b22aadb2219f">2e98d98</a>)</li>
 </ul>
 <h3 id="maintenance_5">Maintenance<a class="headerlink" href="#maintenance_5" title="Anchor link to this section">&para;</a></h3>
 <ul>
-<li><strong>deps-dev</strong>: Update pyright requirement from &gt;=1.1.0 to &gt;=1.1.414 (#5) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/df4abc6959a73e988730b5ceb2a17447522c01c7">df4abc6</a>)</li>
-<li><strong>deps</strong>: Bump actions/setup-python from 5 to 7 (#4) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/25fd551cc3c3f8c514e0aa5eb1d27fb0e6c8c3b0">25fd551</a>)</li>
-<li><strong>deps</strong>: Bump actions/checkout from 4 to 7 (#3) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/1f6886c4c5c183761f14019e9d92d25067f66d83">1f6886c</a>)</li>
+<li><strong>deps-dev</strong>: Update pyright requirement from &gt;=1.1.0 to &gt;=1.1.414 (<a class="magiclink magiclink-github magiclink-issue" href="https://github.com/neuraaak/WOMM/issues/5" title="GitHub Issue: neuraaak/WOMM #5">#5</a>) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/df4abc6959a73e988730b5ceb2a17447522c01c7">df4abc6</a>)</li>
+<li><strong>deps</strong>: Bump actions/setup-python from 5 to 7 (<a class="magiclink magiclink-github magiclink-issue" href="https://github.com/neuraaak/WOMM/issues/4" title="GitHub Issue: neuraaak/WOMM #4">#4</a>) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/25fd551cc3c3f8c514e0aa5eb1d27fb0e6c8c3b0">25fd551</a>)</li>
+<li><strong>deps</strong>: Bump actions/checkout from 4 to 7 (<a class="magiclink magiclink-github magiclink-issue" href="https://github.com/neuraaak/WOMM/issues/3" title="GitHub Issue: neuraaak/WOMM #3">#3</a>) (<a href="https://github.com/neuraaak/works-on-my-machine/commit/1f6886c4c5c183761f14019e9d92d25067f66d83">1f6886c</a>)</li>
 </ul>
 <h3 id="security">Security<a class="headerlink" href="#security" title="Anchor link to this section">&para;</a></h3>
 <ul>
@@ -3422,7 +3516,7 @@
 <li>Major CLI architecture overhaul and documentation update (<a href="https://github.com/neuraaak/works-on-my-machine/commit/a8f9cd85d8906b49dcbd1ee20a1bfe42b4a4939b">a8f9cd8</a>)</li>
 <li><strong>cli</strong>: Improve wom.py formatting and imports (<a href="https://github.com/neuraaak/works-on-my-machine/commit/4d02fe94c5c70aabe5ef8025044edc400ee6536b">4d02fe9</a>)</li>
 </ul>
-<h3 id="documentation_7">Documentation<a class="headerlink" href="#documentation_7" title="Anchor link to this section">&para;</a></h3>
+<h3 id="documentation_8">Documentation<a class="headerlink" href="#documentation_8" title="Anchor link to this section">&para;</a></h3>
 <ul>
 <li>Update CLI manager docstring to English for consistency (<a href="https://github.com/neuraaak/works-on-my-machine/commit/e1cb6a372aac163c577e63b88e792d5be30ec75a">e1cb6a3</a>)</li>
 </ul>
@@ -3542,6 +3636,9 @@
       <div class="md-dialog__inner md-typeset"></div>
     </div>
     
+      
+<div class="md-progress" data-md-component="progress" role="progressbar" aria-label="Loading"></div>
+    
     
     
       
@@ -3550,11 +3647,21 @@
       
         
         
-      <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["navigation.tabs","navigation.tabs.sticky","navigation.sections","navigation.path","navigation.top","navigation.footer","navigation.indexes","search.suggest","search.highlight","search.share","content.code.copy","content.code.annotate","content.tabs.link","toc.follow"],"redirect":null,"search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"provider":"mike"}}</script>
+      <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["announce.dismiss","navigation.instant","navigation.instant.prefetch","navigation.instant.progress","navigation.tabs","navigation.tabs.sticky","navigation.sections","navigation.path","navigation.top","navigation.footer","navigation.indexes","navigation.tracking","search.suggest","search.highlight","search.share","content.action.edit","content.code.copy","content.code.select","content.code.annotate","content.footnote.tooltips","content.tabs.link","content.tooltips","toc.follow"],"redirect":null,"search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"provider":"mike"}}</script>
     
     
       <script src="../assets/javascripts/bundle.40ef154a.min.js"></script>
       
+      
+        <script src="../javascripts/vendor/tablesort.min.js"></script>
+      
+        <script src="../javascripts/vendor/tablesort.number.min.js"></script>
+      
+        <script src="../javascripts/tablesort.js"></script>
+      
+        <script src="../javascripts/create-demo.js"></script>
+      
+        <script src="../javascripts/command-generator.js"></script>
       
     
   </body>
