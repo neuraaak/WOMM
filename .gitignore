@@ -235,6 +235,7 @@ tmpclaude-*
 
 # MkDocs build output
 site/
+/docs/assets/branding/
 
 # =============================================================================
 # ROOT-PROJECT-SPECIFIC EXCLUSIONS

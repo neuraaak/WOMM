@@ -27,6 +27,14 @@ behavior changes. Run `uv run poe check` again before submitting code and
 uses the pinned Zensical-compatible Mike fork (see
 [workflow documentation](.github/workflows/README.md)).
 
+Edit the originals in `assets/branding/`. Both `uv run poe docs` and
+`uv run poe docs-build` stage them before Zensical starts. Restart the
+preview after changing the originals.
+
+The browser tab for `womm serve` uses the same favicon as the docs.
+Hatch includes it as `womm/tui/favicon.ico` in the wheel. The terminal
+renders the pixel grid in `src/womm/tui/widgets/logo.py`.
+
 Run project generation in a temporary directory. Mock changes to the user
 profile and system settings. Include the CLI invocation and expected exit code.
 

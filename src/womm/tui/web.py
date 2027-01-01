@@ -55,7 +55,10 @@ _TERMINAL_MODES = (
     b"\x1b[?1049h\x1b[?1000h\x1b[?1003h\x1b[?1015h\x1b[?1006h\x1b[?25l\x1b[?2004h"
 )
 
+# Wheels bundle the icon next to this module. Source checkouts use the original.
 _FAVICON = Path(__file__).with_name("favicon.ico")
+if not _FAVICON.is_file():
+    _FAVICON = Path(__file__).resolve().parents[3] / "assets/branding/favicon.ico"
 
 # The page of textual-serve has neither a title nor an icon.
 _PAGE_HEAD = """<title>WOMM Web</title>
