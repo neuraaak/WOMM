@@ -92,7 +92,9 @@ def _own_data_directory(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None
     monkeypatch.setenv("WOMM_HOME", str(tmp_path / "womm-home"))
 
 
-@pytest.mark.parametrize("path", ["/", "/?token=wrong", "/ws", "/static/js/textual.js"])
+@pytest.mark.parametrize(
+    "path", ["/", "/?token=wrong", "/ws", "/static/js/textual.js", "/favicon.ico"]
+)
 def test_every_route_requires_the_token(path: str) -> None:
     async def scenario(server: InterfaceServer, session: ClientSession) -> None:
         async with session.get(server.public_url + path) as response:
@@ -115,6 +117,20 @@ def test_another_origin_cannot_open_the_websocket() -> None:
             assert refused.value.status == 403
 
     assert run_server(scenario)._application is None
+
+
+def test_the_tab_has_a_title_and_an_icon() -> None:
+    async def scenario(server: InterfaceServer, session: ClientSession) -> None:
+        async with session.get(server.url) as page:
+            content = await page.text()
+        assert "<title>WOMM Web</title>" in content
+        assert '<link rel="icon" href="/favicon.ico">' in content
+        async with session.get(f"{server.public_url}/favicon.ico") as icon:
+            assert icon.status == 200
+            assert icon.content_type == "image/x-icon"
+            assert (await icon.read()).startswith(b"\0\0\1\0")
+
+    run_server(scenario)
 
 
 def test_only_this_machine_can_connect() -> None:

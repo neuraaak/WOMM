@@ -32,6 +32,7 @@ import sys
 import webbrowser
 from collections.abc import Awaitable, Callable
 from contextlib import suppress
+from pathlib import Path
 
 # Third-party imports
 from aiohttp import web
@@ -53,6 +54,13 @@ _STOP_TIMEOUT = 10.0
 _TERMINAL_MODES = (
     b"\x1b[?1049h\x1b[?1000h\x1b[?1003h\x1b[?1015h\x1b[?1006h\x1b[?25l\x1b[?2004h"
 )
+
+_FAVICON = Path(__file__).with_name("favicon.ico")
+
+# The page of textual-serve has neither a title nor an icon.
+_PAGE_HEAD = """<title>WOMM Web</title>
+<link rel="icon" href="/favicon.ico">
+</head>"""
 
 # Added to the page of textual-serve, which waits for a click before it takes
 # key presses, and sends Ctrl+V as a key: left to the browser, it pastes.
@@ -161,6 +169,7 @@ class InterfaceServer(Server):
     async def _make_app(self) -> web.Application:
         app = await super()._make_app()
         app.middlewares.append(self._require_access)
+        app.router.add_get("/favicon.ico", self._handle_favicon)
         return app
 
     async def on_startup(self, app: web.Application) -> None:
@@ -192,6 +201,12 @@ class InterfaceServer(Server):
     # PRIVATE METHODS
     # ------------------------------------------------
 
+    async def _handle_favicon(
+        self,
+        request: web.Request,  # noqa: ARG002 - aiohttp's signature
+    ) -> web.FileResponse:
+        return web.FileResponse(_FAVICON, headers={"Content-Type": "image/x-icon"})
+
     @web.middleware
     async def _require_access(
         self,
@@ -210,7 +225,11 @@ class InterfaceServer(Server):
             raise web.HTTPForbidden(text="Unexpected origin.")
         response = await handler(request)
         if request.path == "/" and isinstance(response, web.Response):
-            response.text = (response.text or "").replace("</body>", _PAGE_SCRIPT)
+            response.text = (
+                (response.text or "")
+                .replace("</head>", _PAGE_HEAD)
+                .replace("</body>", _PAGE_SCRIPT)
+            )
         if in_url and not response.prepared:
             response.set_cookie(
                 self._cookie, self._token, httponly=True, samesite="Strict"
