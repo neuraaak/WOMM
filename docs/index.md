@@ -6,7 +6,7 @@ hide:
 
 <div class="ez-hero" markdown>
 
-![](assets/logo.svg){ .ez-hero__logo }
+![](assets/branding/logo.svg){ .ez-hero__logo }
 
 # WOMM
 

@@ -5,7 +5,7 @@ from __future__ import annotations
 from rich.style import Style
 from rich.text import Text
 
-# docs/assets/logo.svg, redrawn on a 12x10 grid. "." is the background.
+# assets/branding/logo.svg, redrawn on a 12x10 grid. "." is the background.
 _PIXELS = (
     "..........ry",
     "ncc.......rO",

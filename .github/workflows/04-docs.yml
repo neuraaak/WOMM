@@ -22,6 +22,7 @@ on:
     branches: [main]
     paths:
       - "docs/**"
+      - "assets/branding/**"
       - "includes/**"
       - "mkdocs.yml"
       - "overrides/**"
@@ -103,6 +104,9 @@ jobs:
       # build allowed; the mike steps below run with --no-sync so they never
       # resolve or build anything. Every other job keeps --no-build.
       - run: uv sync --frozen --group docs --group deploy
+
+      - name: Stage branding for Mike
+        run: uv run --no-sync poe docs-assets
 
       - name: Generate changelog
         uses: orhun/git-cliff-action@a9a95522b26fe6403f7bb24031f21fb573d0f5ff # v4

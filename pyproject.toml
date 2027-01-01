@@ -14,7 +14,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "womm-cli"
-version = "6.1.1"
+version = "6.1.2"
 description = "Create and configure Python and JavaScript projects from templates, manage the user PATH and Windows context menu"
 readme = "README.md"
 license = { text = "MIT" }
@@ -160,6 +160,7 @@ type = "uv"
 no-sync = true
 
 [tool.poe.tasks]
+docs-assets = '''python -c "import shutil; shutil.copytree('assets/branding', 'docs/assets/branding', dirs_exist_ok=True)"'''
 format = { cmd = "ruff format src tests .scripts", help = "Format code with Ruff" }
 format-check = { cmd = "ruff format --check src tests .scripts", help = "Check formatting without modifying files" }
 lint = { cmd = "ruff check src tests .scripts", help = "Check code with Ruff" }
@@ -177,10 +178,10 @@ test-all = { cmd = "pytest -m ''", help = "Run all tests, including native E2E i
 test-parallel = { cmd = "pytest -n auto", help = "Run tests in parallel" }
 pre-commit = { cmd = "pre-commit run --all-files", help = "Run every pre-commit hook" }
 sync-version = { cmd = "python .scripts/dev/update_version.py", help = "Synchronize _version.py with pyproject.toml" }
-docs-build = { cmd = "zensical build --clean --strict", help = "Build the documentation site" }
+docs-build = { deps = ["docs-assets"], cmd = "zensical build --clean --strict", help = "Build the documentation site" }
 docs-demo = { cmd = "python .scripts/dev/record_docs_demo.py", help = "Record the terminal session of the docs demo (Linux, macOS)" }
 docs-widgets = { cmd = "python .scripts/dev/generate_docs_widgets.py", help = "Generate the interactive docs widgets" }
-docs = { cmd = "zensical serve", help = "Serve the documentation locally" }
+docs = { deps = ["docs-assets"], cmd = "zensical serve", help = "Serve the documentation locally" }
 build = { cmd = "uv build", help = "Build the wheel and the sdist" }
 # Machine-readable version for CI: the single source the workflows read,
 # instead of each one re-implementing a grep/sed on pyproject.toml.
@@ -226,6 +227,9 @@ sequence = [
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/womm"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"assets/branding/favicon.ico" = "womm/tui/favicon.ico"
 
 [tool.hatch.build.targets.sdist]
 exclude = [

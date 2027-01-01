@@ -128,7 +128,8 @@ def test_the_tab_has_a_title_and_an_icon() -> None:
         async with session.get(f"{server.public_url}/favicon.ico") as icon:
             assert icon.status == 200
             assert icon.content_type == "image/x-icon"
-            assert (await icon.read()).startswith(b"\0\0\1\0")
+            expected = Path(__file__).parents[2] / "assets/branding/favicon.ico"
+            assert await icon.read() == expected.read_bytes()
 
     run_server(scenario)
 
