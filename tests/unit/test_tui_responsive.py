@@ -256,3 +256,15 @@ def test_native_form_has_fixed_actions_and_keeps_fields_on_resize(size):
         assert app.return_value["flag11"] is False
 
     asyncio.run(scenario())
+
+
+@pytest.mark.parametrize(
+    "size,shown", [((120, 36), True), ((100, 30), True), ((120, 24), False)]
+)
+def test_overview_logo_leaves_room_for_the_cards(size, shown):
+    async def scenario(app, pilot):  # noqa: ARG001
+        assert app.query_one("#logo").display is shown
+        for card in ("#card-runtime", "#card-toolchain", "#card-directory"):
+            inside(app.query_one(card), *size)
+
+    run_small(size, scenario)
