@@ -5,26 +5,21 @@ from __future__ import annotations
 from rich.style import Style
 from rich.text import Text
 
-# docs/assets/logo.svg, redrawn on a 16x14 grid. "." is the background.
+# docs/assets/logo.svg, redrawn on a 12x10 grid. "." is the background.
 _PIXELS = (
-    "............ry..",
-    ".ccc.......rOyyy",
-    "nccl.......rOOO.",
-    "nttcl.....rOOOk.",
-    ".nttl.nllorOOk..",
-    ".ntttbctoorOOk..",
-    "..ntttcctoOOk...",
-    "..nttttcnoOOk...",
-    "...ntttnnooOk...",
-    "...pptn.dook....",
-    "...nppn.dook....",
-    "....pn..dok.....",
-    "....pn...r......",
-    "....n...........",
+    "..........ry",
+    "ncc.......rO",
+    "ntc......rOk",
+    ".ttc.lo..rOk",
+    ".ntc.co.rOk.",
+    "..ttctoorOk.",
+    "..ptt.noOk..",
+    "..npn.noOk..",
+    "...pn..ok...",
+    "...n...d....",
 )
 _COLORS = {
     "n": "#4c7896",
-    "b": "#2f83b0",
     "t": "#2fb4d4",
     "c": "#35d0f7",
     "l": "#7fdcf7",
@@ -39,7 +34,7 @@ _COLORS = {
 
 
 def logo() -> Text:
-    """Return the logo, 16 columns by 7 lines."""
+    """Return the logo, 12 columns by 5 lines."""
     text = Text(no_wrap=True)
     for upper, lower in zip(_PIXELS[::2], _PIXELS[1::2], strict=True):
         if text:

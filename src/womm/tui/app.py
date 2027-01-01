@@ -205,7 +205,7 @@ class WommApp(App[None]):
         self.set_class(narrow, "-narrow")
         self.set_class(size.height < 30, "-short")
         # The overview still fits without scrolling; narrow, its cards stack.
-        self.set_class(size.height >= (32 if narrow else 24), "-logo")
+        self.set_class(size.height >= (30 if narrow else 22), "-logo")
         self.set_class(size.width < MIN_WIDTH or size.height < MIN_HEIGHT, "-too-small")
         sidebar = self.query("#sidebar")
         if sidebar:
