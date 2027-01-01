@@ -1,0 +1,1832 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Documentation for WOMM, a CLI that scaffolds and manages development environments for Python and JavaScript projects.">
+      
+      
+        <meta name="author" content="Neuraaak">
+      
+      
+        <link rel="canonical" href="https://neuraaak.github.io/WOMM/6.1.2/">
+      
+      
+      
+      
+      
+        <link rel="next" href="./get-started/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="./assets/branding/favicon.ico">
+      <meta name="generator" content="zensical-0.1.7">
+    
+    
+      
+        <title>Home - WOMM Documentation</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="./assets/stylesheets/modern/main.eb881c21.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="./assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="./stylesheets/ez-base.css">
+    
+      <link rel="stylesheet" href="./stylesheets/theme.css">
+    
+    <script>__md_scope=new URL(".",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+        <aside class="md-banner">
+          <div class="md-banner__inner md-grid md-typeset">
+            
+              <button class="md-banner__button md-icon" aria-label="Don't show this again">
+                
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+              </button>
+            
+            
+  New releases are listed in the
+  <a href="https://neuraaak.github.io/WOMM/latest/release-notes/">release notes</a>.
+  Upgrade with <code>uv tool upgrade womm-cli</code>.
+
+          </div>
+          
+            <script>var el=document.querySelector("[data-md-component=announce]");if(el){var content=el.querySelector(".md-typeset");__md_hash(content.innerHTML)===__md_get("__announce")&&(el.hidden=!0)}</script>
+          
+        </aside>
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="" title="WOMM Documentation" class="md-header__button md-logo" aria-label="WOMM Documentation" data-md-component="logo">
+      
+  <img src="./assets/branding/logo.svg" alt="WOMM Documentation">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            WOMM Documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Home
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to system preference"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Switch to system preference" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/neuraaak/WOMM" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5v52c0 15 12.5 23.5 27.5 17.5C441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5v-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21"/></svg>
+  </div>
+  <div class="md-source__repository">
+    neuraaak/WOMM
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+    
+      
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+    
+  
+  
+    <li class="md-tabs__item md-tabs__item--active">
+      <a href="" class="md-tabs__link">
+        
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="./get-started/" class="md-tabs__link">
+        
+  
+  Get started
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="./tasks/" class="md-tabs__link">
+          
+  
+  Guides
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="./concepts/template-catalog/" class="md-tabs__link">
+          
+  
+  Concepts
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="./reference/commands/" class="md-tabs__link">
+          
+  
+  Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="./troubleshooting/" class="md-tabs__link">
+        
+  
+  Troubleshooting
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="./faq/" class="md-tabs__link">
+        
+  
+  FAQ
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="./release-notes/" class="md-tabs__link">
+        
+  
+  Release notes
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="./changelog/" class="md-tabs__link">
+        
+  
+  Changelog
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+    
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+                
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" hidden>
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="" title="WOMM Documentation" class="md-nav__button md-logo" aria-label="WOMM Documentation" data-md-component="logo">
+      
+  <img src="./assets/branding/logo.svg" alt="WOMM Documentation">
+
+    </a>
+    WOMM Documentation
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/neuraaak/WOMM" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5v52c0 15 12.5 23.5 27.5 17.5C441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5v-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21"/></svg>
+  </div>
+  <div class="md-source__repository">
+    neuraaak/WOMM
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Home
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Home
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#quick-start" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        🚀 Quick start
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#documentation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        📚 Documentation
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#requirements" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        📋 Requirements
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#license" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        ⚖️ License
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./get-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Get started
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="./tasks/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Guides
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Guides
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./tasks/create-a-project/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Create a project
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./tasks/configure-an-existing-project/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Configure an existing project
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./tasks/manage-templates/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Manage templates
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./tasks/check-dependencies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Check what WOMM needs
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./tasks/manage-your-path/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Manage your PATH
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./tasks/use-the-windows-context-menu/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Use the Windows context menu
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./tasks/diagnose-your-installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Diagnose your installation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./tasks/use-the-interface-in-a-browser/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Use the interface in a browser
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Concepts
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Concepts
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./concepts/template-catalog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  The template catalog
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./concepts/dependencies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Dependencies
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./concepts/your-womm-data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Your WOMM data
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Reference
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_5">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Reference
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./reference/commands/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Commands
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./reference/files-and-variables/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Files and variables
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Troubleshooting
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./faq/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  FAQ
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./release-notes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Release notes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./changelog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Changelog
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+                
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" hidden>
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#quick-start" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        🚀 Quick start
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#documentation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        📚 Documentation
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#requirements" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        📋 Requirements
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#license" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        ⚖️ License
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+  
+
+
+
+  
+
+
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+    <a href="https://github.com/neuraaak/WOMM/edit/main/docs/index.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <span aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20.71 7.04c.39-.39.39-1.04 0-1.41l-2.34-2.34c-.37-.39-1.02-.39-1.41 0l-1.84 1.83 3.75 3.75M3 17.25V21h3.75L17.81 9.93l-3.75-3.75z"/></svg>
+      </span>
+      <span class="md-visually-hidden">Edit this page</span>
+    </a>
+  
+  
+
+
+<div class="ez-hero">
+<p><img alt="" class="ez-hero__logo" src="assets/branding/logo.svg" /></p>
+<h1 id="womm">WOMM<a class="headerlink" href="#womm" title="Anchor link to this section">&para;</a></h1>
+<p class="ez-hero__tagline">Works On My Machine. And on the next one: projects created, configured and ready to run.</p>
+<p><a class="md-button md-button--primary" data-preview="" href="get-started/">Get started</a>
+<a class="md-button" data-preview="" href="tasks/create-a-project/#build-your-command">Build your command</a></p>
+<div class="ez-hero__flow">
+<ol>
+<li><a data-preview="" href="tasks/create-a-project/"><code>womm create</code></a></li>
+<li><a data-preview="" href="tasks/configure-an-existing-project/"><code>womm setup</code></a></li>
+<li><a data-preview="" href="tasks/diagnose-your-installation/"><code>womm doctor</code></a></li>
+</ol>
+</div>
+</div>
+<!-- Generated by `uv run poe docs-widgets`. Do not edit. -->
+
+<div class="ez-demo">
+<script type="application/json">[{"label":"Create and set up","start":300,"typed":3450,"done":7877,"end":9700,"frames":[{"at":3870,"from":0,"lines":["\u003cspan class=\"t-dim\">[Resolve template] \u003c/span>Template: official/python","\u003cspan class=\"t-bold t-fg-6\">Create project\u003c/span> \u003cspan class=\"t-dim\">/home/you/code/hello-womm                                              1/3 · 0.0s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> Check destination  \u003cspan class=\"t-dim\">                                                                      0.0s\u003c/span>","\u003cspan class=\"t-bold t-fg-6\">⠋ \u003c/span> \u003cspan class=\"t-bold\">Resolve template  \u003c/span> \u003cspan class=\"t-dim\">                                                                      0.0s\u003c/span>","\u003cspan class=\"t-dim\">○ \u003c/span> \u003cspan class=\"t-dim\">Render with Copier\u003c/span> ","\u003cspan class=\"t-dim\">l: show journal\u003c/span>"]},{"at":3960,"from":1,"lines":["\u003cspan class=\"t-dim\">[Render with Copier] \u003c/span>Destination: hello-womm","\u003cspan class=\"t-bold t-fg-6\">Create project\u003c/span> \u003cspan class=\"t-dim\">/home/you/code/hello-womm                                              2/3 · 0.0s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> Check destination  \u003cspan class=\"t-dim\">                                                                      0.0s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> Resolve template   \u003cspan class=\"t-dim\">official/python                                                       0.0s\u003c/span>","\u003cspan class=\"t-bold t-fg-6\">⠋ \u003c/span> \u003cspan class=\"t-bold\">Render with Copier\u003c/span> \u003cspan class=\"t-dim\">                                                                      0.0s\u003c/span>","\u003cspan class=\"t-dim\">l: show journal\u003c/span>"]},{"at":4323,"from":2,"lines":["\u003cspan class=\"t-bold t-fg-6\">Create project\u003c/span> \u003cspan class=\"t-dim\">/home/you/code/hello-womm                                              3/3 · 0.4s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> Check destination  \u003cspan class=\"t-dim\">                                                                      0.0s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> Resolve template   \u003cspan class=\"t-dim\">official/python                                                       0.0s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> Render with Copier \u003cspan class=\"t-dim\">Project files rendered                                                0.4s\u003c/span>"]},{"at":4413,"from":6,"lines":["\u003cspan class=\"t-dim\">[Check Python] \u003c/span>\u003cspan class=\"t-bold t-fg-6\">$ python --version\u003c/span>","\u003cspan class=\"t-bold t-fg-6\">Setup project\u003c/span> \u003cspan class=\"t-dim\">/home/you/code/hello-womm                                               0/5 · 0.0s\u003c/span>","\u003cspan class=\"t-bold t-fg-6\">⠋ \u003c/span> \u003cspan class=\"t-bold\">Check Python    \u003c/span> \u003cspan class=\"t-dim\">                                                                        0.0s\u003c/span>","\u003cspan class=\"t-dim\">○ \u003c/span> \u003cspan class=\"t-dim\">VS Code settings\u003c/span> ","\u003cspan class=\"t-dim\">○ \u003c/span> \u003cspan class=\"t-dim\">uv environment  \u003c/span> ","\u003cspan class=\"t-dim\">○ \u003c/span> \u003cspan class=\"t-dim\">Git repository  \u003c/span> ","\u003cspan class=\"t-dim\">○ \u003c/span> \u003cspan class=\"t-dim\">Pre-commit hooks\u003c/span> ","\u003cspan class=\"t-dim\">l: show journal\u003c/span>"]},{"at":4503,"from":7,"lines":["\u003cspan class=\"t-dim\">[Check Python] \u003c/span>Python 3.13.18","\u003cspan class=\"t-bold t-fg-6\">Setup project\u003c/span> \u003cspan class=\"t-dim\">/home/you/code/hello-womm                                               0/5 · 0.0s\u003c/span>","\u003cspan class=\"t-bold t-fg-6\">⠋ \u003c/span> \u003cspan class=\"t-bold\">Check Python    \u003c/span> \u003cspan class=\"t-dim\">                                                                        0.0s\u003c/span>","\u003cspan class=\"t-dim\">○ \u003c/span> \u003cspan class=\"t-dim\">VS Code settings\u003c/span> ","\u003cspan class=\"t-dim\">○ \u003c/span> \u003cspan class=\"t-dim\">uv environment  \u003c/span> ","\u003cspan class=\"t-dim\">○ \u003c/span> \u003cspan class=\"t-dim\">Git repository  \u003c/span> ","\u003cspan class=\"t-dim\">○ \u003c/span> \u003cspan class=\"t-dim\">Pre-commit hooks\u003c/span> ","\u003cspan class=\"t-dim\">l: show journal\u003c/span>"]},{"at":4593,"from":8,"lines":["\u003cspan class=\"t-bold t-fg-6\">Setup project\u003c/span> \u003cspan class=\"t-dim\">/home/you/code/hello-womm                                               1/5 · 0.1s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> Check Python     \u003cspan class=\"t-dim\">official/python                                                         0.0s\u003c/span>","\u003cspan class=\"t-bold t-fg-6\">⠋ \u003c/span> \u003cspan class=\"t-bold\">VS Code settings\u003c/span> \u003cspan class=\"t-dim\">                                                                        0.1s\u003c/span>","\u003cspan class=\"t-dim\">○ \u003c/span> \u003cspan class=\"t-dim\">uv environment  \u003c/span> ","\u003cspan class=\"t-dim\">○ \u003c/span> \u003cspan class=\"t-dim\">Git repository  \u003c/span> ","\u003cspan class=\"t-dim\">○ \u003c/span> \u003cspan class=\"t-dim\">Pre-commit hooks\u003c/span> ","\u003cspan class=\"t-dim\">l: show journal\u003c/span>"]},{"at":4684,"from":8,"lines":["\u003cspan class=\"t-dim\">[uv environment] \u003c/span>\u003cspan class=\"t-bold t-fg-6\">$ uv sync --group dev\u003c/span>","\u003cspan class=\"t-bold t-fg-6\">Setup project\u003c/span> \u003cspan class=\"t-dim\">/home/you/code/hello-womm                                               2/5 · 0.2s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> Check Python     \u003cspan class=\"t-dim\">official/python                                                         0.0s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> VS Code settings \u003cspan class=\"t-dim\">.vscode/                                                                0.2s\u003c/span>","\u003cspan class=\"t-bold t-fg-6\">⠋ \u003c/span> \u003cspan class=\"t-bold\">uv environment  \u003c/span> \u003cspan class=\"t-dim\">uv sync                                                                 0.0s\u003c/span>","\u003cspan class=\"t-dim\">○ \u003c/span> \u003cspan class=\"t-dim\">Git repository  \u003c/span> ","\u003cspan class=\"t-dim\">○ \u003c/span> \u003cspan class=\"t-dim\">Pre-commit hooks\u003c/span> ","\u003cspan class=\"t-dim\">l: show journal\u003c/span>"]},{"at":4774,"from":9,"lines":["\u003cspan class=\"t-dim\">[uv environment] stderr: \u003c/span>Using CPython 3.13.18 interpreter at: /usr/local/bin/python3.13","\u003cspan class=\"t-bold t-fg-6\">Setup project\u003c/span> \u003cspan class=\"t-dim\">/home/you/code/hello-womm                                               2/5 · 0.2s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> Check Python     \u003cspan class=\"t-dim\">official/python                                                         0.0s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> VS Code settings \u003cspan class=\"t-dim\">.vscode/                                                                0.2s\u003c/span>","\u003cspan class=\"t-bold t-fg-6\">⠋ \u003c/span> \u003cspan class=\"t-bold\">uv environment  \u003c/span> \u003cspan class=\"t-dim\">uv sync                                                                 0.0s\u003c/span>","\u003cspan class=\"t-dim\">○ \u003c/span> \u003cspan class=\"t-dim\">Git repository  \u003c/span> ","\u003cspan class=\"t-dim\">○ \u003c/span> \u003cspan class=\"t-dim\">Pre-commit hooks\u003c/span> ","\u003cspan class=\"t-dim\">l: show journal\u003c/span>"]},{"at":4864,"from":10,"lines":["\u003cspan class=\"t-dim\">[uv environment] stderr: \u003c/span>Creating virtual environment at: .venv","\u003cspan class=\"t-bold t-fg-6\">Setup project\u003c/span> \u003cspan class=\"t-dim\">/home/you/code/hello-womm                                               2/5 · 0.2s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> Check Python     \u003cspan class=\"t-dim\">official/python                                                         0.0s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> VS Code settings \u003cspan class=\"t-dim\">.vscode/                                                                0.2s\u003c/span>","\u003cspan class=\"t-bold t-fg-6\">⠋ \u003c/span> \u003cspan class=\"t-bold\">uv environment  \u003c/span> \u003cspan class=\"t-dim\">uv sync                                                                 0.0s\u003c/span>","\u003cspan class=\"t-dim\">○ \u003c/span> \u003cspan class=\"t-dim\">Git repository  \u003c/span> ","\u003cspan class=\"t-dim\">○ \u003c/span> \u003cspan class=\"t-dim\">Pre-commit hooks\u003c/span> ","\u003cspan class=\"t-dim\">l: show journal\u003c/span>"]},{"at":5222,"from":11,"lines":["\u003cspan class=\"t-dim\">[uv environment] stderr: \u003c/span>Resolved 21 packages in 359ms","\u003cspan class=\"t-bold t-fg-6\">Setup project\u003c/span> \u003cspan class=\"t-dim\">/home/you/code/hello-womm                                               2/5 · 0.6s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> Check Python     \u003cspan class=\"t-dim\">official/python                                                         0.0s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> VS Code settings \u003cspan class=\"t-dim\">.vscode/                                                                0.2s\u003c/span>","\u003cspan class=\"t-bold t-fg-6\">⠼ \u003c/span> \u003cspan class=\"t-bold\">uv environment  \u003c/span> \u003cspan class=\"t-dim\">uv sync                                                                 0.4s\u003c/span>","\u003cspan class=\"t-dim\">○ \u003c/span> \u003cspan class=\"t-dim\">Git repository  \u003c/span> ","\u003cspan class=\"t-dim\">○ \u003c/span> \u003cspan class=\"t-dim\">Pre-commit hooks\u003c/span> ","\u003cspan class=\"t-dim\">l: show journal\u003c/span>"]},{"at":5312,"from":12,"lines":["\u003cspan class=\"t-dim\">[uv environment] stderr: \u003c/span>   Building hello-womm @ file:///home/you/code/hello-womm","\u003cspan class=\"t-bold t-fg-6\">Setup project\u003c/span> \u003cspan class=\"t-dim\">/home/you/code/hello-womm                                               2/5 · 0.6s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> Check Python     \u003cspan class=\"t-dim\">official/python                                                         0.0s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> VS Code settings \u003cspan class=\"t-dim\">.vscode/                                                                0.2s\u003c/span>","\u003cspan class=\"t-bold t-fg-6\">⠼ \u003c/span> \u003cspan class=\"t-bold\">uv environment  \u003c/span> \u003cspan class=\"t-dim\">uv sync                                                                 0.4s\u003c/span>","\u003cspan class=\"t-dim\">○ \u003c/span> \u003cspan class=\"t-dim\">Git repository  \u003c/span> ","\u003cspan class=\"t-dim\">○ \u003c/span> \u003cspan class=\"t-dim\">Pre-commit hooks\u003c/span> ","\u003cspan class=\"t-dim\">l: show journal\u003c/span>"]},{"at":5439,"from":13,"lines":["\u003cspan class=\"t-dim\">[uv environment] stderr: \u003c/span>      Built hello-womm @ file:///home/you/code/hello-womm","\u003cspan class=\"t-bold t-fg-6\">Setup project\u003c/span> \u003cspan class=\"t-dim\">/home/you/code/hello-womm                                               2/5 · 0.7s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> Check Python     \u003cspan class=\"t-dim\">official/python                                                         0.0s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> VS Code settings \u003cspan class=\"t-dim\">.vscode/                                                                0.2s\u003c/span>","\u003cspan class=\"t-bold t-fg-6\">⠦ \u003c/span> \u003cspan class=\"t-bold\">uv environment  \u003c/span> \u003cspan class=\"t-dim\">uv sync                                                                 0.5s\u003c/span>","\u003cspan class=\"t-dim\">○ \u003c/span> \u003cspan class=\"t-dim\">Git repository  \u003c/span> ","\u003cspan class=\"t-dim\">○ \u003c/span> \u003cspan class=\"t-dim\">Pre-commit hooks\u003c/span> ","\u003cspan class=\"t-dim\">l: show journal\u003c/span>"]},{"at":5529,"from":14,"lines":["\u003cspan class=\"t-dim\">[uv environment] stderr: \u003c/span>Prepared 1 package in 127ms","\u003cspan class=\"t-bold t-fg-6\">Setup project\u003c/span> \u003cspan class=\"t-dim\">/home/you/code/hello-womm                                               2/5 · 0.7s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> Check Python     \u003cspan class=\"t-dim\">official/python                                                         0.0s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> VS Code settings \u003cspan class=\"t-dim\">.vscode/                                                                0.2s\u003c/span>","\u003cspan class=\"t-bold t-fg-6\">⠦ \u003c/span> \u003cspan class=\"t-bold\">uv environment  \u003c/span> \u003cspan class=\"t-dim\">uv sync                                                                 0.5s\u003c/span>","\u003cspan class=\"t-dim\">○ \u003c/span> \u003cspan class=\"t-dim\">Git repository  \u003c/span> ","\u003cspan class=\"t-dim\">○ \u003c/span> \u003cspan class=\"t-dim\">Pre-commit hooks\u003c/span> ","\u003cspan class=\"t-dim\">l: show journal\u003c/span>"]},{"at":5619,"from":15,"lines":["\u003cspan class=\"t-dim\">[uv environment] stderr: \u003c/span>Installed 20 packages in 6ms","\u003cspan class=\"t-bold t-fg-6\">Setup project\u003c/span> \u003cspan class=\"t-dim\">/home/you/code/hello-womm                                               2/5 · 0.7s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> Check Python     \u003cspan class=\"t-dim\">official/python                                                         0.0s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> VS Code settings \u003cspan class=\"t-dim\">.vscode/                                                                0.2s\u003c/span>","\u003cspan class=\"t-bold t-fg-6\">⠦ \u003c/span> \u003cspan class=\"t-bold\">uv environment  \u003c/span> \u003cspan class=\"t-dim\">uv sync                                                                 0.5s\u003c/span>","\u003cspan class=\"t-dim\">○ \u003c/span> \u003cspan class=\"t-dim\">Git repository  \u003c/span> ","\u003cspan class=\"t-dim\">○ \u003c/span> \u003cspan class=\"t-dim\">Pre-commit hooks\u003c/span> ","\u003cspan class=\"t-dim\">l: show journal\u003c/span>"]},{"at":5709,"from":16,"lines":["\u003cspan class=\"t-dim\">[uv environment] stderr: \u003c/span> + cfgv==3.5.0","\u003cspan class=\"t-bold t-fg-6\">Setup project\u003c/span> \u003cspan class=\"t-dim\">/home/you/code/hello-womm                                               2/5 · 0.7s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> Check Python     \u003cspan class=\"t-dim\">official/python                                                         0.0s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> VS Code settings \u003cspan class=\"t-dim\">.vscode/                                                                0.2s\u003c/span>","\u003cspan class=\"t-bold t-fg-6\">⠦ \u003c/span> \u003cspan class=\"t-bold\">uv environment  \u003c/span> \u003cspan class=\"t-dim\">uv sync                                                                 0.5s\u003c/span>","\u003cspan class=\"t-dim\">○ \u003c/span> \u003cspan class=\"t-dim\">Git repository  \u003c/span> ","\u003cspan class=\"t-dim\">○ \u003c/span> \u003cspan class=\"t-dim\">Pre-commit hooks\u003c/span> ","\u003cspan class=\"t-dim\">l: show journal\u003c/span>"]},{"at":5799,"from":17,"lines":["\u003cspan class=\"t-dim\">[uv environment] stderr: \u003c/span> + coverage==7.18.1","\u003cspan class=\"t-bold t-fg-6\">Setup project\u003c/span> \u003cspan class=\"t-dim\">/home/you/code/hello-womm                                               2/5 · 0.7s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> Check Python     \u003cspan class=\"t-dim\">official/python                                                         0.0s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> VS Code settings \u003cspan class=\"t-dim\">.vscode/                                                                0.2s\u003c/span>","\u003cspan class=\"t-bold t-fg-6\">⠦ \u003c/span> \u003cspan class=\"t-bold\">uv environment  \u003c/span> \u003cspan class=\"t-dim\">uv sync                                                                 0.5s\u003c/span>","\u003cspan class=\"t-dim\">○ \u003c/span> \u003cspan class=\"t-dim\">Git repository  \u003c/span> ","\u003cspan class=\"t-dim\">○ \u003c/span> \u003cspan class=\"t-dim\">Pre-commit hooks\u003c/span> ","\u003cspan class=\"t-dim\">l: show journal\u003c/span>"]},{"at":5889,"from":18,"lines":["\u003cspan class=\"t-dim\">[uv environment] stderr: \u003c/span> + distlib==0.4.5","\u003cspan class=\"t-dim\">[uv environment] stderr: \u003c/span> + filelock==4.7.0","\u003cspan class=\"t-bold t-fg-6\">Setup project\u003c/span> \u003cspan class=\"t-dim\">/home/you/code/hello-womm                                               2/5 · 0.7s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> Check Python     \u003cspan class=\"t-dim\">official/python                                                         0.0s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> VS Code settings \u003cspan class=\"t-dim\">.vscode/                                                                0.2s\u003c/span>","\u003cspan class=\"t-bold t-fg-6\">⠦ \u003c/span> \u003cspan class=\"t-bold\">uv environment  \u003c/span> \u003cspan class=\"t-dim\">uv sync                                                                 0.5s\u003c/span>","\u003cspan class=\"t-dim\">○ \u003c/span> \u003cspan class=\"t-dim\">Git repository  \u003c/span> ","\u003cspan class=\"t-dim\">○ \u003c/span> \u003cspan class=\"t-dim\">Pre-commit hooks\u003c/span> ","\u003cspan class=\"t-dim\">l: show journal\u003c/span>"]},{"at":5979,"from":20,"lines":["\u003cspan class=\"t-dim\">[uv environment] stderr: \u003c/span> + hello-womm==0.1.0 (from file:///home/you/code/hello-womm)","\u003cspan class=\"t-bold t-fg-6\">Setup project\u003c/span> \u003cspan class=\"t-dim\">/home/you/code/hello-womm                                               2/5 · 0.7s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> Check Python     \u003cspan class=\"t-dim\">official/python                                                         0.0s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> VS Code settings \u003cspan class=\"t-dim\">.vscode/                                                                0.2s\u003c/span>","\u003cspan class=\"t-bold t-fg-6\">⠦ \u003c/span> \u003cspan class=\"t-bold\">uv environment  \u003c/span> \u003cspan class=\"t-dim\">uv sync                                                                 0.5s\u003c/span>","\u003cspan class=\"t-dim\">○ \u003c/span> \u003cspan class=\"t-dim\">Git repository  \u003c/span> ","\u003cspan class=\"t-dim\">○ \u003c/span> \u003cspan class=\"t-dim\">Pre-commit hooks\u003c/span> ","\u003cspan class=\"t-dim\">l: show journal\u003c/span>"]},{"at":6069,"from":21,"lines":["\u003cspan class=\"t-dim\">[uv environment] stderr: \u003c/span> + identify==2.6.20","\u003cspan class=\"t-bold t-fg-6\">Setup project\u003c/span> \u003cspan class=\"t-dim\">/home/you/code/hello-womm                                               2/5 · 0.7s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> Check Python     \u003cspan class=\"t-dim\">official/python                                                         0.0s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> VS Code settings \u003cspan class=\"t-dim\">.vscode/                                                                0.2s\u003c/span>","\u003cspan class=\"t-bold t-fg-6\">⠦ \u003c/span> \u003cspan class=\"t-bold\">uv environment  \u003c/span> \u003cspan class=\"t-dim\">uv sync                                                                 0.5s\u003c/span>","\u003cspan class=\"t-dim\">○ \u003c/span> \u003cspan class=\"t-dim\">Git repository  \u003c/span> ","\u003cspan class=\"t-dim\">○ \u003c/span> \u003cspan class=\"t-dim\">Pre-commit hooks\u003c/span> ","\u003cspan class=\"t-dim\">l: show journal\u003c/span>"]},{"at":6159,"from":22,"lines":["\u003cspan class=\"t-dim\">[uv environment] stderr: \u003c/span> + iniconfig==2.3.1","\u003cspan class=\"t-dim\">[uv environment] stderr: \u003c/span> + nodeenv==1.12.0","\u003cspan class=\"t-bold t-fg-6\">Setup project\u003c/span> \u003cspan class=\"t-dim\">/home/you/code/hello-womm                                               2/5 · 0.7s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> Check Python     \u003cspan class=\"t-dim\">official/python                                                         0.0s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> VS Code settings \u003cspan class=\"t-dim\">.vscode/                                                                0.2s\u003c/span>","\u003cspan class=\"t-bold t-fg-6\">⠦ \u003c/span> \u003cspan class=\"t-bold\">uv environment  \u003c/span> \u003cspan class=\"t-dim\">uv sync                                                                 0.5s\u003c/span>","\u003cspan class=\"t-dim\">○ \u003c/span> \u003cspan class=\"t-dim\">Git repository  \u003c/span> ","\u003cspan class=\"t-dim\">○ \u003c/span> \u003cspan class=\"t-dim\">Pre-commit hooks\u003c/span> ","\u003cspan class=\"t-dim\">l: show journal\u003c/span>"]},{"at":6249,"from":24,"lines":["\u003cspan class=\"t-dim\">[uv environment] stderr: \u003c/span> + packaging==26.4","\u003cspan class=\"t-bold t-fg-6\">Setup project\u003c/span> \u003cspan class=\"t-dim\">/home/you/code/hello-womm                                               2/5 · 0.7s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> Check Python     \u003cspan class=\"t-dim\">official/python                                                         0.0s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> VS Code settings \u003cspan class=\"t-dim\">.vscode/                                                                0.2s\u003c/span>","\u003cspan class=\"t-bold t-fg-6\">⠦ \u003c/span> \u003cspan class=\"t-bold\">uv environment  \u003c/span> \u003cspan class=\"t-dim\">uv sync                                                                 0.5s\u003c/span>","\u003cspan class=\"t-dim\">○ \u003c/span> \u003cspan class=\"t-dim\">Git repository  \u003c/span> ","\u003cspan class=\"t-dim\">○ \u003c/span> \u003cspan class=\"t-dim\">Pre-commit hooks\u003c/span> ","\u003cspan class=\"t-dim\">l: show journal\u003c/span>"]},{"at":6339,"from":25,"lines":["\u003cspan class=\"t-dim\">[uv environment] stderr: \u003c/span> + platformdirs==4.16.0","\u003cspan class=\"t-bold t-fg-6\">Setup project\u003c/span> \u003cspan class=\"t-dim\">/home/you/code/hello-womm                                               2/5 · 0.7s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> Check Python     \u003cspan class=\"t-dim\">official/python                                                         0.0s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> VS Code settings \u003cspan class=\"t-dim\">.vscode/                                                                0.2s\u003c/span>","\u003cspan class=\"t-bold t-fg-6\">⠦ \u003c/span> \u003cspan class=\"t-bold\">uv environment  \u003c/span> \u003cspan class=\"t-dim\">uv sync                                                                 0.5s\u003c/span>","\u003cspan class=\"t-dim\">○ \u003c/span> \u003cspan class=\"t-dim\">Git repository  \u003c/span> ","\u003cspan class=\"t-dim\">○ \u003c/span> \u003cspan class=\"t-dim\">Pre-commit hooks\u003c/span> ","\u003cspan class=\"t-dim\">l: show journal\u003c/span>"]},{"at":6429,"from":26,"lines":["\u003cspan class=\"t-dim\">[uv environment] stderr: \u003c/span> + pluggy==1.7.0","\u003cspan class=\"t-bold t-fg-6\">Setup project\u003c/span> \u003cspan class=\"t-dim\">/home/you/code/hello-womm                                               2/5 · 0.7s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> Check Python     \u003cspan class=\"t-dim\">official/python                                                         0.0s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> VS Code settings \u003cspan class=\"t-dim\">.vscode/                                                                0.2s\u003c/span>","\u003cspan class=\"t-bold t-fg-6\">⠦ \u003c/span> \u003cspan class=\"t-bold\">uv environment  \u003c/span> \u003cspan class=\"t-dim\">uv sync                                                                 0.5s\u003c/span>","\u003cspan class=\"t-dim\">○ \u003c/span> \u003cspan class=\"t-dim\">Git repository  \u003c/span> ","\u003cspan class=\"t-dim\">○ \u003c/span> \u003cspan class=\"t-dim\">Pre-commit hooks\u003c/span> ","\u003cspan class=\"t-dim\">l: show journal\u003c/span>"]},{"at":6519,"from":27,"lines":["\u003cspan class=\"t-dim\">[uv environment] stderr: \u003c/span> + pre-commit==4.7.0","\u003cspan class=\"t-bold t-fg-6\">Setup project\u003c/span> \u003cspan class=\"t-dim\">/home/you/code/hello-womm                                               2/5 · 0.7s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> Check Python     \u003cspan class=\"t-dim\">official/python                                                         0.0s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> VS Code settings \u003cspan class=\"t-dim\">.vscode/                                                                0.2s\u003c/span>","\u003cspan class=\"t-bold t-fg-6\">⠦ \u003c/span> \u003cspan class=\"t-bold\">uv environment  \u003c/span> \u003cspan class=\"t-dim\">uv sync                                                                 0.6s\u003c/span>","\u003cspan class=\"t-dim\">○ \u003c/span> \u003cspan class=\"t-dim\">Git repository  \u003c/span> ","\u003cspan class=\"t-dim\">○ \u003c/span> \u003cspan class=\"t-dim\">Pre-commit hooks\u003c/span> ","\u003cspan class=\"t-dim\">l: show journal\u003c/span>"]},{"at":6609,"from":28,"lines":["\u003cspan class=\"t-dim\">[uv environment] stderr: \u003c/span> + pygments==2.21.1","\u003cspan class=\"t-bold t-fg-6\">Setup project\u003c/span> \u003cspan class=\"t-dim\">/home/you/code/hello-womm                                               2/5 · 0.7s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> Check Python     \u003cspan class=\"t-dim\">official/python                                                         0.0s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> VS Code settings \u003cspan class=\"t-dim\">.vscode/                                                                0.2s\u003c/span>","\u003cspan class=\"t-bold t-fg-6\">⠦ \u003c/span> \u003cspan class=\"t-bold\">uv environment  \u003c/span> \u003cspan class=\"t-dim\">uv sync                                                                 0.6s\u003c/span>","\u003cspan class=\"t-dim\">○ \u003c/span> \u003cspan class=\"t-dim\">Git repository  \u003c/span> ","\u003cspan class=\"t-dim\">○ \u003c/span> \u003cspan class=\"t-dim\">Pre-commit hooks\u003c/span> ","\u003cspan class=\"t-dim\">l: show journal\u003c/span>"]},{"at":6699,"from":29,"lines":["\u003cspan class=\"t-dim\">[uv environment] stderr: \u003c/span> + pytest==9.1.1","\u003cspan class=\"t-bold t-fg-6\">Setup project\u003c/span> \u003cspan class=\"t-dim\">/home/you/code/hello-womm                                               2/5 · 0.7s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> Check Python     \u003cspan class=\"t-dim\">official/python                                                         0.0s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> VS Code settings \u003cspan class=\"t-dim\">.vscode/                                                                0.2s\u003c/span>","\u003cspan class=\"t-bold t-fg-6\">⠦ \u003c/span> \u003cspan class=\"t-bold\">uv environment  \u003c/span> \u003cspan class=\"t-dim\">uv sync                                                                 0.6s\u003c/span>","\u003cspan class=\"t-dim\">○ \u003c/span> \u003cspan class=\"t-dim\">Git repository  \u003c/span> ","\u003cspan class=\"t-dim\">○ \u003c/span> \u003cspan class=\"t-dim\">Pre-commit hooks\u003c/span> ","\u003cspan class=\"t-dim\">l: show journal\u003c/span>"]},{"at":6789,"from":30,"lines":["\u003cspan class=\"t-dim\">[uv environment] stderr: \u003c/span> + pytest-cov==7.1.0","\u003cspan class=\"t-dim\">[uv environment] stderr: \u003c/span> + python-discovery==1.9.16","\u003cspan class=\"t-bold t-fg-6\">Setup project\u003c/span> \u003cspan class=\"t-dim\">/home/you/code/hello-womm                                               2/5 · 0.7s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> Check Python     \u003cspan class=\"t-dim\">official/python                                                         0.0s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> VS Code settings \u003cspan class=\"t-dim\">.vscode/                                                                0.2s\u003c/span>","\u003cspan class=\"t-bold t-fg-6\">⠦ \u003c/span> \u003cspan class=\"t-bold\">uv environment  \u003c/span> \u003cspan class=\"t-dim\">uv sync                                                                 0.6s\u003c/span>","\u003cspan class=\"t-dim\">○ \u003c/span> \u003cspan class=\"t-dim\">Git repository  \u003c/span> ","\u003cspan class=\"t-dim\">○ \u003c/span> \u003cspan class=\"t-dim\">Pre-commit hooks\u003c/span> ","\u003cspan class=\"t-dim\">l: show journal\u003c/span>"]},{"at":6879,"from":32,"lines":["\u003cspan class=\"t-dim\">[uv environment] stderr: \u003c/span> + pyyaml==6.0.5","\u003cspan class=\"t-bold t-fg-6\">Setup project\u003c/span> \u003cspan class=\"t-dim\">/home/you/code/hello-womm                                               2/5 · 0.7s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> Check Python     \u003cspan class=\"t-dim\">official/python                                                         0.0s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> VS Code settings \u003cspan class=\"t-dim\">.vscode/                                                                0.2s\u003c/span>","\u003cspan class=\"t-bold t-fg-6\">⠦ \u003c/span> \u003cspan class=\"t-bold\">uv environment  \u003c/span> \u003cspan class=\"t-dim\">uv sync                                                                 0.6s\u003c/span>","\u003cspan class=\"t-dim\">○ \u003c/span> \u003cspan class=\"t-dim\">Git repository  \u003c/span> ","\u003cspan class=\"t-dim\">○ \u003c/span> \u003cspan class=\"t-dim\">Pre-commit hooks\u003c/span> ","\u003cspan class=\"t-dim\">l: show journal\u003c/span>"]},{"at":6969,"from":33,"lines":["\u003cspan class=\"t-dim\">[uv environment] stderr: \u003c/span> + ruff==0.17.8","\u003cspan class=\"t-bold t-fg-6\">Setup project\u003c/span> \u003cspan class=\"t-dim\">/home/you/code/hello-womm                                               2/5 · 0.7s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> Check Python     \u003cspan class=\"t-dim\">official/python                                                         0.0s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> VS Code settings \u003cspan class=\"t-dim\">.vscode/                                                                0.2s\u003c/span>","\u003cspan class=\"t-bold t-fg-6\">⠧ \u003c/span> \u003cspan class=\"t-bold\">uv environment  \u003c/span> \u003cspan class=\"t-dim\">uv sync                                                                 0.6s\u003c/span>","\u003cspan class=\"t-dim\">○ \u003c/span> \u003cspan class=\"t-dim\">Git repository  \u003c/span> ","\u003cspan class=\"t-dim\">○ \u003c/span> \u003cspan class=\"t-dim\">Pre-commit hooks\u003c/span> ","\u003cspan class=\"t-dim\">l: show journal\u003c/span>"]},{"at":7059,"from":34,"lines":["\u003cspan class=\"t-dim\">[uv environment] stderr: \u003c/span> + ty==0.0.115","\u003cspan class=\"t-bold t-fg-6\">Setup project\u003c/span> \u003cspan class=\"t-dim\">/home/you/code/hello-womm                                               2/5 · 0.7s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> Check Python     \u003cspan class=\"t-dim\">official/python                                                         0.0s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> VS Code settings \u003cspan class=\"t-dim\">.vscode/                                                                0.2s\u003c/span>","\u003cspan class=\"t-bold t-fg-6\">⠧ \u003c/span> \u003cspan class=\"t-bold\">uv environment  \u003c/span> \u003cspan class=\"t-dim\">uv sync                                                                 0.6s\u003c/span>","\u003cspan class=\"t-dim\">○ \u003c/span> \u003cspan class=\"t-dim\">Git repository  \u003c/span> ","\u003cspan class=\"t-dim\">○ \u003c/span> \u003cspan class=\"t-dim\">Pre-commit hooks\u003c/span> ","\u003cspan class=\"t-dim\">l: show journal\u003c/span>"]},{"at":7149,"from":35,"lines":["\u003cspan class=\"t-dim\">[uv environment] stderr: \u003c/span> + virtualenv==21.19.0","\u003cspan class=\"t-bold t-fg-6\">Setup project\u003c/span> \u003cspan class=\"t-dim\">/home/you/code/hello-womm                                               2/5 · 0.7s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> Check Python     \u003cspan class=\"t-dim\">official/python                                                         0.0s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> VS Code settings \u003cspan class=\"t-dim\">.vscode/                                                                0.2s\u003c/span>","\u003cspan class=\"t-bold t-fg-6\">⠧ \u003c/span> \u003cspan class=\"t-bold\">uv environment  \u003c/span> \u003cspan class=\"t-dim\">uv sync                                                                 0.6s\u003c/span>","\u003cspan class=\"t-dim\">○ \u003c/span> \u003cspan class=\"t-dim\">Git repository  \u003c/span> ","\u003cspan class=\"t-dim\">○ \u003c/span> \u003cspan class=\"t-dim\">Pre-commit hooks\u003c/span> ","\u003cspan class=\"t-dim\">l: show journal\u003c/span>"]},{"at":7239,"from":36,"lines":["\u003cspan class=\"t-dim\">[Git repository] \u003c/span>\u003cspan class=\"t-bold t-fg-6\">$ git init\u003c/span>","\u003cspan class=\"t-bold t-fg-6\">Setup project\u003c/span> \u003cspan class=\"t-dim\">/home/you/code/hello-womm                                               3/5 · 0.7s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> Check Python     \u003cspan class=\"t-dim\">official/python                                                         0.0s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> VS Code settings \u003cspan class=\"t-dim\">.vscode/                                                                0.2s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> uv environment   \u003cspan class=\"t-dim\">uv sync                                                                 0.6s\u003c/span>","\u003cspan class=\"t-bold t-fg-6\">⠋ \u003c/span> \u003cspan class=\"t-bold\">Git repository  \u003c/span> \u003cspan class=\"t-dim\">                                                                        0.0s\u003c/span>","\u003cspan class=\"t-dim\">○ \u003c/span> \u003cspan class=\"t-dim\">Pre-commit hooks\u003c/span> ","\u003cspan class=\"t-dim\">l: show journal\u003c/span>"]},{"at":7329,"from":37,"lines":["\u003cspan class=\"t-dim\">[Git repository] \u003c/span>Initialized empty Git repository in /home/you/code/hello-womm/.git/","\u003cspan class=\"t-bold t-fg-6\">Setup project\u003c/span> \u003cspan class=\"t-dim\">/home/you/code/hello-womm                                               3/5 · 0.8s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> Check Python     \u003cspan class=\"t-dim\">official/python                                                         0.0s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> VS Code settings \u003cspan class=\"t-dim\">.vscode/                                                                0.2s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> uv environment   \u003cspan class=\"t-dim\">uv sync                                                                 0.6s\u003c/span>","\u003cspan class=\"t-bold t-fg-6\">⠋ \u003c/span> \u003cspan class=\"t-bold\">Git repository  \u003c/span> \u003cspan class=\"t-dim\">                                                                        0.0s\u003c/span>","\u003cspan class=\"t-dim\">○ \u003c/span> \u003cspan class=\"t-dim\">Pre-commit hooks\u003c/span> ","\u003cspan class=\"t-dim\">l: show journal\u003c/span>"]},{"at":7419,"from":38,"lines":["\u003cspan class=\"t-dim\">[Pre-commit hooks] \u003c/span>\u003cspan class=\"t-bold t-fg-6\">$ /home/you/code/hello-womm/.venv/bin/pre-commit install\u003c/span>","\u003cspan class=\"t-bold t-fg-6\">Setup project\u003c/span> \u003cspan class=\"t-dim\">/home/you/code/hello-womm                                               4/5 · 0.8s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> Check Python     \u003cspan class=\"t-dim\">official/python                                                         0.0s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> VS Code settings \u003cspan class=\"t-dim\">.vscode/                                                                0.2s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> uv environment   \u003cspan class=\"t-dim\">uv sync                                                                 0.6s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> Git repository   \u003cspan class=\"t-dim\">                                                                        0.0s\u003c/span>","\u003cspan class=\"t-bold t-fg-6\">⠋ \u003c/span> \u003cspan class=\"t-bold\">Pre-commit hooks\u003c/span> \u003cspan class=\"t-dim\">                                                                        0.0s\u003c/span>","\u003cspan class=\"t-dim\">l: show journal\u003c/span>"]},{"at":7697,"from":39,"lines":["\u003cspan class=\"t-dim\">[Pre-commit hooks] \u003c/span>pre-commit installed at .git/hooks/pre-commit","\u003cspan class=\"t-bold t-fg-6\">Setup project\u003c/span> \u003cspan class=\"t-dim\">/home/you/code/hello-womm                                               4/5 · 1.0s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> Check Python     \u003cspan class=\"t-dim\">official/python                                                         0.0s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> VS Code settings \u003cspan class=\"t-dim\">.vscode/                                                                0.2s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> uv environment   \u003cspan class=\"t-dim\">uv sync                                                                 0.6s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> Git repository   \u003cspan class=\"t-dim\">                                                                        0.0s\u003c/span>","\u003cspan class=\"t-bold t-fg-6\">⠸ \u003c/span> \u003cspan class=\"t-bold\">Pre-commit hooks\u003c/span> \u003cspan class=\"t-dim\">                                                                        0.3s\u003c/span>","\u003cspan class=\"t-dim\">l: show journal\u003c/span>"]},{"at":7787,"from":40,"lines":["\u003cspan class=\"t-bold t-fg-6\">Setup project\u003c/span> \u003cspan class=\"t-dim\">/home/you/code/hello-womm                                               5/5 · 1.1s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> Check Python     \u003cspan class=\"t-dim\">official/python                                                         0.0s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> VS Code settings \u003cspan class=\"t-dim\">.vscode/                                                                0.2s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> uv environment   \u003cspan class=\"t-dim\">uv sync                                                                 0.6s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> Git repository   \u003cspan class=\"t-dim\">                                                                        0.0s\u003c/span>","\u003cspan class=\"t-bold t-fg-2\">✔ \u003c/span> Pre-commit hooks \u003cspan class=\"t-dim\">                                                                        0.3s\u003c/span>"]},{"at":7877,"from":46,"lines":["\u003cspan class=\"t-dim\">[ok] \u003c/span>Project created from official/python","\u003cspan class=\"t-dim\">[path] \u003c/span>/home/you/code/hello-womm"]}]},{"label":"Run the tests","start":9700,"typed":11380,"done":11887,"end":13700,"frames":[{"at":11887,"from":0,"lines":["\u003cspan class=\"t-fg-2\">..                                                                                       [100%]\u003c/span>","\u003cspan class=\"t-fg-2 t-bold\">2 passed\u003c/span>\u003cspan class=\"t-fg-2\"> in 0.01s\u003c/span>"]}]}]</script>
+<div class="ez-demo__stage">
+<div class="ez-demo__column">
+<figure class="ez-window ez-terminal">
+<figcaption>Terminal</figcaption>
+<pre aria-label="Terminal session" role="region" tabindex="0"><span class="ez-demo__command"><span class="ez-demo__prompt">$ </span><kbd>womm create official/python ./hello-womm --defaults --data project_name=hello-womm --setup</kbd>
+</span><span class="ez-demo__output"><span><span class="t-dim">[Resolve template] </span>Template: official/python
+</span><span><span class="t-dim">[Render with Copier] </span>Destination: hello-womm
+</span><span><span class="t-bold t-fg-6">Create project</span> <span class="t-dim">/home/you/code/hello-womm                                              3/3 · 0.4s</span>
+</span><span><span class="t-bold t-fg-2">✔ </span> Check destination  <span class="t-dim">                                                                      0.0s</span>
+</span><span><span class="t-bold t-fg-2">✔ </span> Resolve template   <span class="t-dim">official/python                                                       0.0s</span>
+</span><span><span class="t-bold t-fg-2">✔ </span> Render with Copier <span class="t-dim">Project files rendered                                                0.4s</span>
+</span><span><span class="t-dim">[Check Python] </span><span class="t-bold t-fg-6">$ python --version</span>
+</span><span><span class="t-dim">[Check Python] </span>Python 3.13.18
+</span><span><span class="t-dim">[uv environment] </span><span class="t-bold t-fg-6">$ uv sync --group dev</span>
+</span><span><span class="t-dim">[uv environment] stderr: </span>Using CPython 3.13.18 interpreter at: /usr/local/bin/python3.13
+</span><span><span class="t-dim">[uv environment] stderr: </span>Creating virtual environment at: .venv
+</span><span><span class="t-dim">[uv environment] stderr: </span>Resolved 21 packages in 359ms
+</span><span><span class="t-dim">[uv environment] stderr: </span>   Building hello-womm @ file:///home/you/code/hello-womm
+</span><span><span class="t-dim">[uv environment] stderr: </span>      Built hello-womm @ file:///home/you/code/hello-womm
+</span><span><span class="t-dim">[uv environment] stderr: </span>Prepared 1 package in 127ms
+</span><span><span class="t-dim">[uv environment] stderr: </span>Installed 20 packages in 6ms
+</span><span><span class="t-dim">[uv environment] stderr: </span> + cfgv==3.5.0
+</span><span><span class="t-dim">[uv environment] stderr: </span> + coverage==7.18.1
+</span><span><span class="t-dim">[uv environment] stderr: </span> + distlib==0.4.5
+</span><span><span class="t-dim">[uv environment] stderr: </span> + filelock==4.7.0
+</span><span><span class="t-dim">[uv environment] stderr: </span> + hello-womm==0.1.0 (from file:///home/you/code/hello-womm)
+</span><span><span class="t-dim">[uv environment] stderr: </span> + identify==2.6.20
+</span><span><span class="t-dim">[uv environment] stderr: </span> + iniconfig==2.3.1
+</span><span><span class="t-dim">[uv environment] stderr: </span> + nodeenv==1.12.0
+</span><span><span class="t-dim">[uv environment] stderr: </span> + packaging==26.4
+</span><span><span class="t-dim">[uv environment] stderr: </span> + platformdirs==4.16.0
+</span><span><span class="t-dim">[uv environment] stderr: </span> + pluggy==1.7.0
+</span><span><span class="t-dim">[uv environment] stderr: </span> + pre-commit==4.7.0
+</span><span><span class="t-dim">[uv environment] stderr: </span> + pygments==2.21.1
+</span><span><span class="t-dim">[uv environment] stderr: </span> + pytest==9.1.1
+</span><span><span class="t-dim">[uv environment] stderr: </span> + pytest-cov==7.1.0
+</span><span><span class="t-dim">[uv environment] stderr: </span> + python-discovery==1.9.16
+</span><span><span class="t-dim">[uv environment] stderr: </span> + pyyaml==6.0.5
+</span><span><span class="t-dim">[uv environment] stderr: </span> + ruff==0.17.8
+</span><span><span class="t-dim">[uv environment] stderr: </span> + ty==0.0.115
+</span><span><span class="t-dim">[uv environment] stderr: </span> + virtualenv==21.19.0
+</span><span><span class="t-dim">[Git repository] </span><span class="t-bold t-fg-6">$ git init</span>
+</span><span><span class="t-dim">[Git repository] </span>Initialized empty Git repository in /home/you/code/hello-womm/.git/
+</span><span><span class="t-dim">[Pre-commit hooks] </span><span class="t-bold t-fg-6">$ /home/you/code/hello-womm/.venv/bin/pre-commit install</span>
+</span><span><span class="t-dim">[Pre-commit hooks] </span>pre-commit installed at .git/hooks/pre-commit
+</span><span><span class="t-bold t-fg-6">Setup project</span> <span class="t-dim">/home/you/code/hello-womm                                               5/5 · 1.1s</span>
+</span><span><span class="t-bold t-fg-2">✔ </span> Check Python     <span class="t-dim">official/python                                                         0.0s</span>
+</span><span><span class="t-bold t-fg-2">✔ </span> VS Code settings <span class="t-dim">.vscode/                                                                0.2s</span>
+</span><span><span class="t-bold t-fg-2">✔ </span> uv environment   <span class="t-dim">uv sync                                                                 0.6s</span>
+</span><span><span class="t-bold t-fg-2">✔ </span> Git repository   <span class="t-dim">                                                                        0.0s</span>
+</span><span><span class="t-bold t-fg-2">✔ </span> Pre-commit hooks <span class="t-dim">                                                                        0.3s</span>
+</span><span><span class="t-dim">[ok] </span>Project created from official/python
+</span><span><span class="t-dim">[path] </span>/home/you/code/hello-womm
+</span></span><span class="ez-demo__command"><span class="ez-demo__prompt">$ </span><kbd>uv run --directory hello-womm pytest -q --no-cov</kbd>
+</span><span class="ez-demo__output"><span><span class="t-fg-2">..                                                                                       [100%]</span>
+</span><span><span class="t-fg-2 t-bold">2 passed</span><span class="t-fg-2"> in 0.01s</span>
+</span></span></pre>
+</figure>
+</div>
+<div class="ez-demo__column">
+<figure class="ez-window" data-command="0">
+<figcaption>hello-womm</figcaption>
+<ul class="ez-files">
+<li class="ez-files__folder"><span>.git/</span></li>
+<li class="ez-files__folder"><span>.github/</span></li>
+<li class="ez-files__folder"><span>.venv/</span></li>
+<li class="ez-files__folder"><span>.vscode/</span></li>
+<li class="ez-files__folder"><span>src/</span></li>
+<li class="ez-files__folder"><span>tests/</span></li>
+<li class="ez-files__file"><span>.gitignore</span></li>
+<li class="ez-files__file"><span>.pre-commit-config.yaml</span></li>
+<li class="ez-files__file"><span>.python-version</span></li>
+<li class="ez-files__file"><span>.womm-template.json</span></li>
+<li class="ez-files__file"><span>README.md</span></li>
+<li class="ez-files__file"><span>pyproject.toml</span></li>
+<li class="ez-files__file"><span>uv.lock</span></li>
+</ul>
+</figure>
+<div class="ez-window ez-window--config" data-command="0">
+<div class="language-toml highlight"><span class="filename">pyproject.toml</span><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">[build-system]</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="n">requires</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"hatchling"</span><span class="p">]</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">build-backend</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"hatchling.build"</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="k">[project]</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"hello-womm"</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">dynamic</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"version"</span><span class="p">]</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"A Python project"</span>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">readme</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"README.md"</span>
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">license</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"MIT"</span>
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">classifiers</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span>
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">    </span><span class="s2">"Development Status :: 3 - Alpha"</span><span class="p">,</span>
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">    </span><span class="s2">"Intended Audience :: Developers"</span><span class="p">,</span>
+</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">    </span><span class="s2">"Operating System :: OS Independent"</span><span class="p">,</span>
+</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">    </span><span class="s2">"Programming Language :: Python :: 3"</span><span class="p">,</span>
+</span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="w">    </span><span class="s2">"Programming Language :: Python :: 3.13"</span><span class="p">,</span>
+</span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="w">    </span><span class="s2">"Topic :: Software Development :: Libraries :: Python Modules"</span><span class="p">,</span>
+</span><span id="__span-0-18"><a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="p">]</span>
+</span><span id="__span-0-19"><a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="n">requires-python</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"&gt;=3.13"</span>
+</span><span id="__span-0-20"><a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="n">dependencies</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span>
+</span><span id="__span-0-21"><a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="p">]</span>
+</span><span id="__span-0-22"><a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>
+</span><span id="__span-0-23"><a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="k">[dependency-groups]</span>
+</span><span id="__span-0-24"><a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="n">dev</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span>
+</span><span id="__span-0-25"><a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="w">    </span><span class="s2">"ruff~=0.17.2"</span><span class="p">,</span>
+</span><span id="__span-0-26"><a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="w">    </span><span class="s2">"ty~=0.0.91"</span><span class="p">,</span>
+</span><span id="__span-0-27"><a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="w">    </span><span class="s2">"pre-commit~=4.7.0"</span><span class="p">,</span>
+</span><span id="__span-0-28"><a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a><span class="w">    </span><span class="s2">"pytest~=9.1.1"</span><span class="p">,</span>
+</span><span id="__span-0-29"><a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a><span class="w">    </span><span class="s2">"pytest-cov~=7.1.0"</span><span class="p">,</span>
+</span><span id="__span-0-30"><a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a><span class="p">]</span>
+</span><span id="__span-0-31"><a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>
+</span><span id="__span-0-32"><a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a><span class="k">[tool.hatch.version]</span>
+</span><span id="__span-0-33"><a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a><span class="n">path</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"src/hello_womm/__init__.py"</span>
+</span><span id="__span-0-34"><a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a>
+</span><span id="__span-0-35"><a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a><span class="k">[tool.hatch.build.targets.wheel]</span>
+</span><span id="__span-0-36"><a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a><span class="n">packages</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"src/hello_womm"</span><span class="p">]</span>
+</span><span id="__span-0-37"><a id="__codelineno-0-37" name="__codelineno-0-37" href="#__codelineno-0-37"></a>
+</span><span id="__span-0-38"><a id="__codelineno-0-38" name="__codelineno-0-38" href="#__codelineno-0-38"></a><span class="k">[tool.uv]</span>
+</span><span id="__span-0-39"><a id="__codelineno-0-39" name="__codelineno-0-39" href="#__codelineno-0-39"></a><span class="c1"># uv builds and installs this project into its environment.</span>
+</span><span id="__span-0-40"><a id="__codelineno-0-40" name="__codelineno-0-40" href="#__codelineno-0-40"></a><span class="n">package</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span>
+</span><span id="__span-0-41"><a id="__codelineno-0-41" name="__codelineno-0-41" href="#__codelineno-0-41"></a>
+</span><span id="__span-0-42"><a id="__codelineno-0-42" name="__codelineno-0-42" href="#__codelineno-0-42"></a><span class="k">[tool.ruff]</span>
+</span><span id="__span-0-43"><a id="__codelineno-0-43" name="__codelineno-0-43" href="#__codelineno-0-43"></a><span class="n">required-version</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"~=0.17.2"</span>
+</span><span id="__span-0-44"><a id="__codelineno-0-44" name="__codelineno-0-44" href="#__codelineno-0-44"></a><span class="n">target-version</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"py313"</span>
+</span><span id="__span-0-45"><a id="__codelineno-0-45" name="__codelineno-0-45" href="#__codelineno-0-45"></a><span class="n">line-length</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">88</span>
+</span><span id="__span-0-46"><a id="__codelineno-0-46" name="__codelineno-0-46" href="#__codelineno-0-46"></a>
+</span><span id="__span-0-47"><a id="__codelineno-0-47" name="__codelineno-0-47" href="#__codelineno-0-47"></a><span class="k">[tool.ruff.lint]</span>
+</span><span id="__span-0-48"><a id="__codelineno-0-48" name="__codelineno-0-48" href="#__codelineno-0-48"></a><span class="n">select</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"E"</span><span class="p">,</span><span class="w"> </span><span class="s2">"W"</span><span class="p">,</span><span class="w"> </span><span class="s2">"F"</span><span class="p">,</span><span class="w"> </span><span class="s2">"I"</span><span class="p">,</span><span class="w"> </span><span class="s2">"B"</span><span class="p">,</span><span class="w"> </span><span class="s2">"C4"</span><span class="p">,</span><span class="w"> </span><span class="s2">"UP"</span><span class="p">,</span><span class="w"> </span><span class="s2">"SIM"</span><span class="p">,</span><span class="w"> </span><span class="s2">"N"</span><span class="p">,</span><span class="w"> </span><span class="s2">"ANN"</span><span class="p">,</span><span class="w"> </span><span class="s2">"RUF"</span><span class="p">]</span>
+</span><span id="__span-0-49"><a id="__codelineno-0-49" name="__codelineno-0-49" href="#__codelineno-0-49"></a><span class="n">ignore</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"E501"</span><span class="p">]</span>
+</span><span id="__span-0-50"><a id="__codelineno-0-50" name="__codelineno-0-50" href="#__codelineno-0-50"></a>
+</span><span id="__span-0-51"><a id="__codelineno-0-51" name="__codelineno-0-51" href="#__codelineno-0-51"></a><span class="k">[tool.ruff.format]</span>
+</span><span id="__span-0-52"><a id="__codelineno-0-52" name="__codelineno-0-52" href="#__codelineno-0-52"></a><span class="n">quote-style</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"double"</span>
+</span><span id="__span-0-53"><a id="__codelineno-0-53" name="__codelineno-0-53" href="#__codelineno-0-53"></a><span class="n">docstring-code-format</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span>
+</span><span id="__span-0-54"><a id="__codelineno-0-54" name="__codelineno-0-54" href="#__codelineno-0-54"></a>
+</span><span id="__span-0-55"><a id="__codelineno-0-55" name="__codelineno-0-55" href="#__codelineno-0-55"></a><span class="k">[tool.ty.environment]</span>
+</span><span id="__span-0-56"><a id="__codelineno-0-56" name="__codelineno-0-56" href="#__codelineno-0-56"></a><span class="n">python-version</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"3.13"</span>
+</span><span id="__span-0-57"><a id="__codelineno-0-57" name="__codelineno-0-57" href="#__codelineno-0-57"></a><span class="n">root</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"src"</span><span class="p">]</span>
+</span><span id="__span-0-58"><a id="__codelineno-0-58" name="__codelineno-0-58" href="#__codelineno-0-58"></a>
+</span><span id="__span-0-59"><a id="__codelineno-0-59" name="__codelineno-0-59" href="#__codelineno-0-59"></a><span class="k">[tool.ty.src]</span>
+</span><span id="__span-0-60"><a id="__codelineno-0-60" name="__codelineno-0-60" href="#__codelineno-0-60"></a><span class="n">include</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"src/hello_womm"</span><span class="p">]</span>
+</span><span id="__span-0-61"><a id="__codelineno-0-61" name="__codelineno-0-61" href="#__codelineno-0-61"></a><span class="n">respect-ignore-files</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span>
+</span><span id="__span-0-62"><a id="__codelineno-0-62" name="__codelineno-0-62" href="#__codelineno-0-62"></a>
+</span><span id="__span-0-63"><a id="__codelineno-0-63" name="__codelineno-0-63" href="#__codelineno-0-63"></a><span class="k">[tool.pytest.ini_options]</span>
+</span><span id="__span-0-64"><a id="__codelineno-0-64" name="__codelineno-0-64" href="#__codelineno-0-64"></a><span class="n">minversion</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"7.0"</span>
+</span><span id="__span-0-65"><a id="__codelineno-0-65" name="__codelineno-0-65" href="#__codelineno-0-65"></a><span class="n">addopts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"--strict-markers"</span><span class="p">,</span><span class="w"> </span><span class="s2">"--strict-config"</span><span class="p">,</span><span class="w"> </span><span class="s2">"--cov=hello_womm"</span><span class="p">,</span><span class="w"> </span><span class="s2">"--cov-report=term-missing"</span><span class="p">]</span>
+</span><span id="__span-0-66"><a id="__codelineno-0-66" name="__codelineno-0-66" href="#__codelineno-0-66"></a><span class="n">testpaths</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"tests"</span><span class="p">]</span>
+</span><span id="__span-0-67"><a id="__codelineno-0-67" name="__codelineno-0-67" href="#__codelineno-0-67"></a><span class="n">python_files</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"test_*.py"</span><span class="p">]</span>
+</span><span id="__span-0-68"><a id="__codelineno-0-68" name="__codelineno-0-68" href="#__codelineno-0-68"></a><span class="n">python_functions</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"test_*"</span><span class="p">]</span>
+</span><span id="__span-0-69"><a id="__codelineno-0-69" name="__codelineno-0-69" href="#__codelineno-0-69"></a>
+</span><span id="__span-0-70"><a id="__codelineno-0-70" name="__codelineno-0-70" href="#__codelineno-0-70"></a><span class="k">[tool.coverage.run]</span>
+</span><span id="__span-0-71"><a id="__codelineno-0-71" name="__codelineno-0-71" href="#__codelineno-0-71"></a><span class="n">source</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"src/hello_womm"</span><span class="p">]</span>
+</span><span id="__span-0-72"><a id="__codelineno-0-72" name="__codelineno-0-72" href="#__codelineno-0-72"></a><span class="n">branch</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span>
+</span><span id="__span-0-73"><a id="__codelineno-0-73" name="__codelineno-0-73" href="#__codelineno-0-73"></a>
+</span><span id="__span-0-74"><a id="__codelineno-0-74" name="__codelineno-0-74" href="#__codelineno-0-74"></a><span class="k">[tool.coverage.report]</span>
+</span><span id="__span-0-75"><a id="__codelineno-0-75" name="__codelineno-0-75" href="#__codelineno-0-75"></a><span class="n">exclude_lines</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span>
+</span><span id="__span-0-76"><a id="__codelineno-0-76" name="__codelineno-0-76" href="#__codelineno-0-76"></a><span class="w">    </span><span class="s2">"pragma: no cover"</span><span class="p">,</span>
+</span><span id="__span-0-77"><a id="__codelineno-0-77" name="__codelineno-0-77" href="#__codelineno-0-77"></a><span class="w">    </span><span class="s2">"if TYPE_CHECKING:"</span><span class="p">,</span>
+</span><span id="__span-0-78"><a id="__codelineno-0-78" name="__codelineno-0-78" href="#__codelineno-0-78"></a><span class="w">    </span><span class="s2">"raise NotImplementedError"</span><span class="p">,</span>
+</span><span id="__span-0-79"><a id="__codelineno-0-79" name="__codelineno-0-79" href="#__codelineno-0-79"></a><span class="p">]</span>
+</span></code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<p class="ez-demo__caption">Recorded from a real run on Linux. Waiting times and tool paths are shortened.</p>
+<p><strong>Works On My Machine</strong> — a command-line tool that creates Python and
+JavaScript projects from templates, configures existing ones, and keeps the
+small things around them under control: your PATH, the Windows context menu,
+and the runtimes your work depends on.</p>
+<p><a href="https://pypi.org/project/womm-cli/"><img alt="PyPI version" src="https://img.shields.io/pypi/v/womm-cli?style=flat&amp;logo=pypi&amp;logoColor=white&amp;cacheSeconds=900" /></a>
+<a href="https://pypi.org/project/womm-cli/"><img alt="Python versions" src="https://img.shields.io/badge/python-3.13%20%7C%203.14%20%7C%203.15-blue?style=flat&amp;logo=python&amp;logoColor=white&amp;cacheSeconds=900" /></a>
+<a href="https://pypi.org/project/womm-cli/"><img alt="PyPI status" src="https://img.shields.io/pypi/status/womm-cli?style=flat&amp;logo=pypi&amp;logoColor=white&amp;cacheSeconds=900" /></a>
+<a href="https://github.com/neuraaak/WOMM/blob/main/LICENSE"><img alt="License" src="https://img.shields.io/badge/license-MIT-green?style=flat&amp;logo=github&amp;logoColor=white&amp;cacheSeconds=900" /></a>
+<a href="https://github.com/neuraaak/WOMM/actions/workflows/02-tag-sync.yml?query=branch%3Amain"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/neuraaak/WOMM/02-tag-sync.yml?branch=main&amp;style=flat&amp;label=ci&amp;logo=githubactions&amp;logoColor=white&amp;cacheSeconds=900" /></a>
+<a href="https://neuraaak.github.io/WOMM/"><img alt="Docs" src="https://img.shields.io/badge/docs-GitHub%20Pages-blue?style=flat&amp;logo=materialformkdocs&amp;logoColor=white&amp;cacheSeconds=900" /></a>
+<a href="https://github.com/astral-sh/uv"><img alt="uv" src="https://img.shields.io/badge/package%20manager-uv-DE5FE9?style=flat&amp;logo=uv&amp;logoColor=white&amp;cacheSeconds=900" /></a>
+<a href="https://github.com/astral-sh/ruff"><img alt="linter" src="https://img.shields.io/badge/linter-ruff-D7FF64?style=flat&amp;logo=ruff&amp;logoColor=white&amp;cacheSeconds=900" /></a>
+<a href="https://github.com/astral-sh/ty"><img alt="type checker" src="https://img.shields.io/badge/type%20checker-ty-261230?style=flat&amp;logo=astral&amp;logoColor=white&amp;cacheSeconds=900" /></a>
+<a href="https://github.com/pytest-dev/pytest"><img alt="tests" src="https://img.shields.io/badge/tests-pytest-0A9EDC?style=flat&amp;logo=pytest&amp;logoColor=white&amp;cacheSeconds=900" /></a></p>
+<h2 id="quick-start">🚀 Quick start<a class="headerlink" href="#quick-start" title="Anchor link to this section">&para;</a></h2>
+<p>Install the tool, then create a project that is ready to run — virtual
+environment, dependencies and git included.</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>uv<span class="w"> </span>tool<span class="w"> </span>install<span class="w"> </span>womm-cli
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>womm<span class="w"> </span>create<span class="w"> </span>official/python<span class="w"> </span>./hello-womm<span class="w"> </span>--setup
+</span></code></pre></div>
+<p><a data-preview="" href="get-started/">Get started</a> walks through it step by step, including what to
+do when <code>womm</code> is not found after the install.</p>
+<h2 id="documentation">📚 Documentation<a class="headerlink" href="#documentation" title="Anchor link to this section">&para;</a></h2>
+<div class="grid cards">
+<ul>
+<li>
+<p><span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m13.13 22.19-1.63-3.83c1.57-.58 3.04-1.36 4.4-2.27zM5.64 12.5l-3.83-1.63 6.1-2.77C7 9.46 6.22 10.93 5.64 12.5M21.61 2.39S16.66.269 11 5.93c-2.19 2.19-3.5 4.6-4.35 6.71-.28.75-.09 1.57.46 2.13l2.13 2.12c.55.56 1.37.74 2.12.46A19.1 19.1 0 0 0 18.07 13c5.66-5.66 3.54-10.61 3.54-10.61m-7.07 7.07c-.78-.78-.78-2.05 0-2.83s2.05-.78 2.83 0c.77.78.78 2.05 0 2.83s-2.05.78-2.83 0m-5.66 7.07-1.41-1.41zM6.24 22l3.64-3.64c-.34-.09-.67-.24-.97-.45L4.83 22zM2 22h1.41l4.77-4.76-1.42-1.41L2 20.59zm0-2.83 4.09-4.08c-.21-.3-.36-.62-.45-.97L2 17.76z"/></svg></span> <strong><a data-preview="" href="get-started/">Get started</a></strong></p>
+<hr />
+<p>Install WOMM and create your first project.</p>
+</li>
+<li>
+<p><span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m15 19-6-2.11V5l6 2.11M20.5 3h-.16L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5a.5.5 0 0 0 .5.5c.05 0 .11 0 .16-.03L9 18.9l6 2.1 5.64-1.9c.21-.1.36-.25.36-.48V3.5a.5.5 0 0 0-.5-.5"/></svg></span> <strong><a data-preview="" href="tasks/">Guides</a></strong></p>
+<hr />
+<p>One page per task: create, configure, templates, PATH, Windows.</p>
+</li>
+<li>
+<p><span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 6a6 6 0 0 1 6 6c0 2.22-1.21 4.16-3 5.2V19a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1v-1.8c-1.79-1.04-3-2.98-3-5.2a6 6 0 0 1 6-6m2 15v1a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1v-1zm6-10h3v2h-3zM1 11h3v2H1zM13 1v3h-2V1zM4.92 3.5l2.13 2.14-1.42 1.41L3.5 4.93zm12.03 2.13 2.12-2.13 1.43 1.43-2.13 2.12z"/></svg></span> <strong><a data-preview="" href="concepts/template-catalog/">Concepts</a></strong></p>
+<hr />
+<p>The template catalog, the dependency strata, your WOMM data.</p>
+</li>
+<li>
+<p><span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 19V7H4v12zm0-16a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm-7 14v-2h5v2zm-3.42-4L5.57 9H8.4l3.3 3.3c.39.39.39 1.03 0 1.42L8.42 17H5.59z"/></svg></span> <strong><a data-preview="" href="reference/commands/">Reference</a></strong></p>
+<hr />
+<p>Every command and option, file locations and variables.</p>
+</li>
+<li>
+<p><span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19.79 15.41c.95-2.17.95-4.66 0-6.82l-2.74 1.24c.6 1.38.6 2.95.01 4.34zm-4.37-11.2a8.54 8.54 0 0 0-6.83 0l1.24 2.73c1.39-.59 2.96-.59 4.35.01zM4.21 8.58a8.56 8.56 0 0 0 0 6.84l2.74-1.25c-.6-1.38-.6-2.96 0-4.35zm4.38 11.21a8.5 8.5 0 0 0 6.83-.01l-1.24-2.73a5.5 5.5 0 0 1-4.34.01zM12 2a10 10 0 0 1 10 10 10 10 0 0 1-10 10A10 10 0 0 1 2 12 10 10 0 0 1 12 2m0 6a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4"/></svg></span> <strong><a data-preview="" href="troubleshooting/">Troubleshooting</a></strong></p>
+<hr />
+<p>Symptoms, causes and fixes.</p>
+</li>
+<li>
+<p><span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m15.07 11.25-.9.92C13.45 12.89 13 13.5 13 15h-2v-.5c0-1.11.45-2.11 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41a2 2 0 0 0-2-2 2 2 0 0 0-2 2H8a4 4 0 0 1 4-4 4 4 0 0 1 4 4 3.2 3.2 0 0 1-.93 2.25M13 19h-2v-2h2M12 2A10 10 0 0 0 2 12a10 10 0 0 0 10 10 10 10 0 0 0 10-10c0-5.53-4.5-10-10-10"/></svg></span> <strong><a data-preview="" href="faq/">FAQ</a></strong></p>
+<hr />
+<p>Short answers to recurring questions.</p>
+</li>
+<li>
+<p><span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8H4a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h1v4a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-4h3l5 4V4zm9.5 4c0 1.71-.96 3.26-2.5 4V8c1.53.75 2.5 2.3 2.5 4"/></svg></span> <strong><a data-preview="" href="release-notes/">Release notes</a></strong></p>
+<hr />
+<p>What changed for you in each version.</p>
+</li>
+<li>
+<p><span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13.5 8H12v5l4.28 2.54.72-1.21-3.5-2.08zM13 3a9 9 0 0 0-9 9H1l3.96 4.03L9 12H6a7 7 0 0 1 7-7 7 7 0 0 1 7 7 7 7 0 0 1-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.9 8.9 0 0 0 13 21a9 9 0 0 0 9-9 9 9 0 0 0-9-9"/></svg></span> <strong><a data-preview="" href="changelog/">Changelog</a></strong></p>
+<hr />
+<p>The full technical history, generated from the commits.</p>
+</li>
+</ul>
+</div>
+<h2 id="requirements">📋 Requirements<a class="headerlink" href="#requirements" title="Anchor link to this section">&para;</a></h2>
+<ul>
+<li>Windows, macOS or Linux. The context menu commands and <code>womm system
+  refresh-env</code> are Windows-only.</li>
+<li>Python 3.13 or later. <code>uv tool install</code> provisions it for you if you do not
+  have it.</li>
+</ul>
+<h2 id="license">⚖️ License<a class="headerlink" href="#license" title="Anchor link to this section">&para;</a></h2>
+<p>WOMM is released under the
+<a href="https://github.com/neuraaak/WOMM/blob/main/LICENSE">MIT License</a>.</p>
+
+  
+
+
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+  
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+        
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+        
+          
+          <a href="./get-started/" class="md-footer__link md-footer__link--next" aria-label="Next: Get started">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Get started
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2026 Neuraaak - <a href="https://github.com/neuraaak/WOMM/blob/main/LICENSE">MIT License</a>
+
+    </div>
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+    <a href="https://github.com/neuraaak/WOMM" target="_blank" rel="noopener" title="GitHub Repository" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5v52c0 15 12.5 23.5 27.5 17.5C441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5v-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://pypi.org/project/womm-cli/" target="_blank" rel="noopener" title="PyPI Package" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.8 200.5c-7.7-30.9-22.3-54.2-53.4-54.2h-40.1v47.4c0 36.8-31.2 67.8-66.8 67.8H172.7c-29.2 0-53.4 25-53.4 54.3v101.8c0 29 25.2 46 53.4 54.3 33.8 9.9 66.3 11.7 106.8 0 26.9-7.8 53.4-23.5 53.4-54.3v-40.7H226.2v-13.6h160.2c31.1 0 42.6-21.7 53.4-54.2 11.2-33.5 10.7-65.7 0-108.6M286.2 444.7a20.4 20.4 0 1 1 0-40.7 20.4 20.4 0 1 1 0 40.7M167.8 248.1h106.8c29.7 0 53.4-24.5 53.4-54.3V91.9c0-29-24.4-50.7-53.4-55.6-35.8-5.9-74.7-5.6-106.8.1-45.2 8-53.4 24.7-53.4 55.6v40.7h106.9v13.6h-147c-31.1 0-58.3 18.7-66.8 54.2-9.8 40.7-10.2 66.1 0 108.6 7.6 31.6 25.7 54.2 56.8 54.2H101v-48.8c0-35.3 30.5-66.4 66.8-66.4m-6.6-183.4a20.4 20.4 0 1 1 0 40.8 20.4 20.4 0 1 1 0-40.8"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+      
+<div class="md-progress" data-md-component="progress" role="progressbar" aria-label="Loading"></div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":".","features":["announce.dismiss","navigation.instant","navigation.instant.prefetch","navigation.instant.progress","navigation.tabs","navigation.tabs.sticky","navigation.sections","navigation.path","navigation.top","navigation.footer","navigation.indexes","navigation.tracking","search.suggest","search.highlight","search.share","content.action.edit","content.code.copy","content.code.select","content.code.annotate","content.footnote.tooltips","content.tabs.link","content.tooltips","toc.follow"],"redirect":null,"search":"./assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"provider":"mike"}}</script>
+    
+    
+      <script src="./assets/javascripts/bundle.40ef154a.min.js"></script>
+      
+      
+        <script src="./javascripts/vendor/tablesort.min.js"></script>
+      
+        <script src="./javascripts/vendor/tablesort.number.min.js"></script>
+      
+        <script src="./javascripts/tablesort.js"></script>
+      
+        <script src="./javascripts/create-demo.js"></script>
+      
+        <script src="./javascripts/command-generator.js"></script>
+      
+    
+  </body>
+</html>
