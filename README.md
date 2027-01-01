@@ -11,7 +11,7 @@
 [![type checker](https://img.shields.io/badge/type%20checker-ty-261230?style=flat&logo=astral&logoColor=white&cacheSeconds=900)](https://github.com/astral-sh/ty)
 [![tests](https://img.shields.io/badge/tests-pytest-0A9EDC?style=flat&logo=pytest&logoColor=white&cacheSeconds=900)](https://github.com/pytest-dev/pytest)
 
-![Logo](https://raw.githubusercontent.com/neuraaak/WOMM/main/docs/assets/logo-min.png)
+<img src="https://raw.githubusercontent.com/neuraaak/WOMM/main/docs/assets/logo.svg" alt="WOMM logo" width="128">
 
 **WOMM** is a command-line tool that creates Python and JavaScript projects from
 templates, configures existing ones, and keeps your PATH and Windows context

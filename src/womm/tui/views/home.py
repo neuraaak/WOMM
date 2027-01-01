@@ -12,6 +12,7 @@ from textual.widgets import Label, Static
 from ...shared.results.dependency_results import DependencyCheckResult
 from ...shared.results.doctor_results import DoctorResult
 from ...shared.results.project_results import ProjectDetectionResult
+from ..widgets.logo import logo
 from .base import View
 from .doctor import doctor_checks
 from .marks import mark
@@ -34,9 +35,11 @@ class HomeView(View):
     DESCRIPTION = "development tools for Python and JavaScript"
 
     def compose(self) -> ComposeResult:
-        with Horizontal(classes="title-row"):
-            yield Label(self.TITLE, classes="view-title")
-            yield Label(self.DESCRIPTION, classes="view-description")
+        with Horizontal(id="home-header"):
+            yield Static(logo(), id="logo")
+            with Horizontal(classes="title-row"):
+                yield Label(self.TITLE, classes="view-title")
+                yield Label(self.DESCRIPTION, classes="view-description")
         with Grid(id="cards"):
             yield Static("checking…", id="card-runtime", classes="card")
             yield Static("probing…", id="card-toolchain", classes="card")

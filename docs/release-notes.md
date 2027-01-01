@@ -3,6 +3,15 @@
 What changed for you, newest version first. The full technical history, commit
 by commit, is in the [changelog](changelog.md).
 
+## 6.1.1 — 2027-01-01
+
+### Changed
+
+- WOMM has a new logo: a W whose right half is a check mark. It also appears on
+  the overview of the interface, when the window is large enough.
+- The browser tab opened by `womm serve` has the logo as its icon, and the title
+  "WOMM Web".
+
 ## 6.1.0 — 2026-12-30
 
 ### Added

@@ -52,6 +52,10 @@ Button.-primary { background: $primary; color: $background; text-style: bold; }
 DataTable { height: auto; max-height: 20; }
 LoadingIndicator { height: 1; }
 
+#home-header { height: auto; }
+#logo { display: none; width: 14; height: 6; }
+.-logo #logo { display: block; }
+.-logo #home-header > .title-row { margin-top: 2; }
 #cards { grid-size: 2; grid-gutter: 0 1; height: auto; }
 .hint { margin-top: 1; }
 
