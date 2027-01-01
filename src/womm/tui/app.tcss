@@ -53,8 +53,9 @@ DataTable { height: auto; max-height: 20; }
 LoadingIndicator { height: 1; }
 
 #home-header { height: auto; }
-#home-header > .title-row { margin-top: 3; }
-#logo { width: 18; height: 8; }
+#logo { display: none; width: 18; height: 8; }
+.-logo #logo { display: block; }
+.-logo #home-header > .title-row { margin-top: 3; }
 #cards { grid-size: 2; grid-gutter: 0 1; height: auto; }
 .hint { margin-top: 1; }
 
@@ -88,8 +89,6 @@ RichLog { scrollbar-size-vertical: 1; }
 .-narrow #nav-toggle { display: block; }
 .-narrow #cwd { display: none; }
 .-narrow .view-description { display: none; }
-.-narrow #logo, .-short #logo { display: none; }
-.-narrow #home-header > .title-row, .-short #home-header > .title-row { margin-top: 0; }
 .-narrow #cards { grid-size: 1; }
 .-narrow .split { layout: vertical; height: auto; }
 .-narrow .form { width: 1fr; height: auto; margin-right: 0; }

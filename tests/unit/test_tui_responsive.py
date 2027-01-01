@@ -259,7 +259,14 @@ def test_native_form_has_fixed_actions_and_keeps_fields_on_resize(size):
 
 
 @pytest.mark.parametrize(
-    "size,shown", [((120, 36), True), ((100, 30), True), ((120, 24), False)]
+    "size,shown",
+    [
+        ((120, 36), True),
+        ((100, 24), True),
+        ((120, 23), False),
+        ((80, 32), True),
+        ((80, 31), False),
+    ],
 )
 def test_overview_logo_leaves_room_for_the_cards(size, shown):
     async def scenario(app, pilot):  # noqa: ARG001
