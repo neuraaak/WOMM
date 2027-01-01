@@ -3,6 +3,13 @@
 What changed for you, newest version first. The full technical history, commit
 by commit, is in the [changelog](changelog.md).
 
+## 6.1.1 — 2027-01-01
+
+### Changed
+
+- WOMM has a new logo: a W whose right half is a check mark. It also appears on
+  the overview of the interface, when the window is large enough.
+
 ## 6.1.0 — 2026-12-30
 
 ### Added
